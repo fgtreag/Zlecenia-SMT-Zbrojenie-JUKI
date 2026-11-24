@@ -582,7 +582,7 @@ body:has(.overlay) .toast{max-width:340px}
    • arkusz dla każdej maszyny; numer zlecenia i ilość wpisuje się tylko na arkuszu RX
    • DRUKUJ → wydruk + zlecenia wysłane do Zlecenia SMT (folder „skrzynka”, ten sam format co makro Excela)
    ===================================================================== */
-const APP_VERSION = "1.11.3";
+const APP_VERSION = "1.11.4";
 // 2 w 1: Zbrojenie JUKI działa jako zakładka w oknie Zlecenia SMT (ramka) – okno, drukowanie i motyw należą do Zlecenia SMT
 const EMBED = (() => { try { return window.parent !== window && /[?&]embed=1/.test(location.search) && !!window.parent.document; } catch (e) { return false; } })();
 const WV = (() => { try { return EMBED ? (window.parent.chrome && window.parent.chrome.webview) || null : (window.chrome && window.chrome.webview) || null; } catch (e) { return null; } })();
@@ -3422,7 +3422,7 @@ function initEmbed() {
   // przełącznik Zlecenia SMT | Zbrojenie JUKI w miejscu nazwy (ten sam co w Zlecenia SMT)
   try {
     const st = document.createElement("style"); st.textContent = (P.APP_SW_CSS || "") + (P.HDR_CSS || "") + ".embed .brand>svg,.embed .brand>h1{display:none!important}"; document.head.appendChild(st);
-    const br = $(".brand"); br.insertAdjacentHTML("afterbegin", P.appSwHTML("zbrojenie").replace(/id="(lgHs|zgS|pgS)"/g, 'id="$1e"').replace(/url\(#(lgHs|zgS|pgS)\)/g, "url(#$1e)"));
+    const br = $(".brand"); br.insertAdjacentHTML("afterbegin", P.appSwHTML("zbrojenie").replace(/id="(lgHs|zgS)"/g, 'id="$1e"').replace(/url\(#(lgHs|zgS)\)/g, "url(#$1e)"));
     br.querySelector(".app-sw").addEventListener("click", e => { const b = e.target.closest("[data-app]"); if (b && b.dataset.app !== "zbrojenie") P.appSwitch(b.dataset.app); });
   } catch (e) {}
   // motyw jak w Zlecenia SMT (przełącznik motywu i „Zlecenia SMT” z górnego paska są zbędne)

@@ -1,11 +1,11 @@
-ZLECENIA SMT + ZBROJENIE JUKI v1.11.3
+ZLECENIA SMT + ZBROJENIE JUKI v1.11.4
 ===================================
 
 BUDOWANIE PLIKU .EXE (ok. 5 sekund)
 1. Rozpakuj pliki do folderu z aplikacją (nadpisz stare) – dane zostaną.
 2. Zamknij Zlecenia SMT i kliknij dwukrotnie  ZBUDUJ_EXE.bat
 3. Powstanie jeden program:  ZleceniaSMT.exe  (2 w 1)
-     U góry, w miejscu nazwy, przełączasz:  [Zlecenia SMT]  [Zbrojenie JUKI]  [Zbrojenie Panasonic – w przygotowaniu]
+     U góry, w miejscu nazwy, przełączasz:  [Zlecenia SMT]  [Zbrojenie JUKI]
      Zlecenia SMT  – ewidencja zleceń
      Zbrojenie JUKI – listy zbrojenia maszyn (RX / 2070 / 2080); DRUKUJ wysyła zlecenie do Zlecenia SMT
    (stary ZbrojenieSMT.exe i ZleceniaSMT-Admin.exe zostaną usunięte – wszystko jest w ZleceniaSMT.exe)

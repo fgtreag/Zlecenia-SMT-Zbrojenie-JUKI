@@ -1,7 +1,10 @@
 ZLECENIA SMT + ZBROJENIE JUKI – HISTORIA ZMIAN
 =============================================
 Każda nowa wersja jest dopisywana NA GÓRZE tego pliku (najnowsza pierwsza).
-Numer wersji widać w programie obok nazwy (np. v1.11.3).
+Numer wersji widać w programie obok nazwy (np. v1.11.4).
+
+v1.11.4 (24.11.2026)
+  - Usunięta część „Zbrojenie Panasonic” (strona „w przygotowaniu”) – w przełączniku u góry zostały Zlecenia SMT i Zbrojenie JUKI.
 
 v1.11.3 (24.11.2026)
   - Zbrojenie JUKI – druk wg ustawień drukarki w Windows: po wybraniu drukarki z listy program odczytuje jej obszar wydruku dla A4 i wybranej orientacji (od której krawędzi drukarka zaczyna drukować) i przesuwa listę tak, żeby od krawędzi kartki do tabelki było 5,5 mm z lewej i z prawej. Opcja „Wyrównaj wg ustawień drukarki w Windows” (domyślnie włączona) pokazuje odczytany obszar i przesunięcie; „Korekta w poziomie” dodaje własną poprawkę.
@@ -55,7 +58,7 @@ v1.10.0 (24.11.2026)
   - Górny pasek wygląda tak samo w 3 częściach (Zlecenia SMT, Zbrojenie JUKI, Zbrojenie Panasonic): licznik „N komputery”, przełącznik motywu Ciemny / Jasny (w Zlecenia SMT zamiast samej ikonki) i czerwony przycisk Zamknij – te same rozmiary, kolory i czcionki.
 
 v1.9.9 (24.11.2026)
-  - Zbrojenie JUKI: znaczek wersji (np. v1.11.3) wygląda tak samo jak w Zlecenia SMT.
+  - Zbrojenie JUKI: znaczek wersji (np. v1.11.4) wygląda tak samo jak w Zlecenia SMT.
 
 v1.9.8 (24.11.2026)
   - Nowa część „Zbrojenie Panasonic” w przełączniku u góry (obok Zlecenia SMT i Zbrojenie JUKI) – na razie strona „Work in progress” (w przygotowaniu); u góry: na ilu komputerach otwarty jest program, przełącznik motywu Ciemny / Jasny i przycisk Zamknij.
