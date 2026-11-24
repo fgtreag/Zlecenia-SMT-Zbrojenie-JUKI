@@ -1,0 +1,138 @@
+ZLECENIA SMT + ZBROJENIE JUKI v1.11.3
+===================================
+
+BUDOWANIE PLIKU .EXE (ok. 5 sekund)
+1. Rozpakuj pliki do folderu z aplikacją (nadpisz stare) – dane zostaną.
+2. Zamknij Zlecenia SMT i kliknij dwukrotnie  ZBUDUJ_EXE.bat
+3. Powstanie jeden program:  ZleceniaSMT.exe  (2 w 1)
+     U góry, w miejscu nazwy, przełączasz:  [Zlecenia SMT]  [Zbrojenie JUKI]  [Zbrojenie Panasonic – w przygotowaniu]
+     Zlecenia SMT  – ewidencja zleceń
+     Zbrojenie JUKI – listy zbrojenia maszyn (RX / 2070 / 2080); DRUKUJ wysyła zlecenie do Zlecenia SMT
+   (stary ZbrojenieSMT.exe i ZleceniaSMT-Admin.exe zostaną usunięte – wszystko jest w ZleceniaSMT.exe)
+
+WŁASNE OKNO (bez paska przeglądarki)
+  Przy pierwszym budowaniu ZBUDUJ_EXE.bat pobiera z internetu (nuget.org, Microsoft) komponent
+  WebView2 – 3 pliki .dll, które zostają obok ZleceniaSMT.exe. Dzięki temu program ma własne okno
+  z paskiem tytułu w wyglądzie aplikacji. Bez internetu program zbuduje się z oknem Microsoft Edge.
+
+Instrukcja obsługi jest w programie – zakładka „Instrukcja”.
+
+GDZIE SĄ DANE (obok pliku .exe)
+  zlecenia-dane.json         – zlecenia, joby, joby do przygotowania (+ kopia .bak)
+  zlecenia-ustawienia.json   – liczba cyfr numeru, statusy, rodzaje usług, kopie, logi
+  zlecenia-logi.jsonl        – logi
+  skrzynka\                  – zlecenia wysłane przez makro Excela
+  kopie\                     – kopie zapasowe (o wybranej godzinie, 10 najnowszych)
+  zlecenia-notatki.json      – notatki
+  notatki-zdjecia\, notatki-zalaczniki\ – zdjęcia i załączniki z notatek (załącznik do 5 GB, zdjęcie w treści do 2 GB; pliki > 1 GB nie trafiają do kopii)
+  historia-zapisow\          – 60 ostatnich wersji pliku zleceń (przywracanie w Ustawieniach)
+
+ZBROJENIE JUKI (zakładka „Zbrojenie JUKI” u góry w ZleceniaSMT.exe)
+  1. „Pobierz stany” – CSV z magazynu rozdzielany średnikiem: SYMBOL;ILOSC;OPIS
+  2. „Pobierz JOB CSV” – z Juki Job Optimizer: Save as Text (Component Histogram + Feeder Setup
+     Information), CSV rozdzielany średnikiem (tabulator i UTF-16 też są rozpoznawane).
+     Dla każdej maszyny z joba powstaje zakładka-arkusz (np. RX-7R-Single, 2070L, 2080L).
+  WKLEJANIE Z EXCELA (Ctrl+V): uwagi PSMD i powiązania nie są plikami – zaznacz w Excelu wiersze, Ctrl+C,
+     a w Zbrojeniu JUKI Ctrl+V (albo przycisk „Wklej z Excela”). Okno pokaże podgląd; „Dopisz / zaktualizuj”
+     zmienia tylko wklejone numery, „Zastąp całą listę” – wszystko. Wklejać można z nagłówkiem albo bez.
+  2a. „Uwagi PSMD” – kolumny PSMD i uwagi (jeden numer może mieć wiele wierszy,
+     numer można zapisać jako PSMD1151B, PSMD 1151B albo 1151B). Przy wgrywaniu JOB CSV program szuka
+     numeru PSMD i wpisuje znalezione uwagi na czerwono pod numerami zleceń (na wszystkich arkuszach i wydruku).
+     Własne uwagi: „Wpisz uwagi” na arkuszu RX albo „Dodaj / zmień własne uwagi” na ekranie Start;
+     tam też można wyłączyć pokazywanie uwag z importu dla programu.
+  2b. Plik uwag PSMD może mieć kolumny: PSMD;Uwagi Produkcyjne;Formatka;Szablon;PCB – uwagi rozdzielone „|”
+     są osobnymi uwagami; Szablon i Formatka wpisują się same (można je nadpisać na RX), PCB pokazuje się obok Szablonu.
+  2c. Zakładka „Powiązania” – CSV: Indeks SMD;Indeks GM (albo dodawanie ręczne). Po wgraniu JOB CSV każdy element
+     jest szukany w kolumnie Indeks SMD; gdy jest powiązanie, na liście wpisywany jest Indeks GM (oznaczony ⇄)
+     i według niego sprawdzany jest stan magazynu.
+  2d. Kolumna Comment = komentarz z JOB CSV + OPIS elementu z pliku stanów magazynowych + własny komentarz
+     (kliknij w komórkę Comment i wpisz; zapisuje się dla bieżącego joba, drukuje się pogrubiony).
+  Przycisk „Otwórz Zlecenia SMT” (u góry) uruchamia ZleceniaSMT.exe z tego samego folderu.
+  Uwagi PSMD – można też dodawać ręcznie (formularz w zakładce Uwagi PSMD: PSMD, szablon/sito, PCB, formatka,
+     uwagi) oraz edytować i usuwać każdą uwagę (przyciski Edytuj / Usuń). Ręcznie dodane / zmienione zostają po
+     „Zastąp całą listę”. Gdy dla programu z joba brakuje szablonu (sita), PCB albo formatki, przy wejściu na arkusz
+     RX pokazuje się okno „Uzupełnij dane programu” (puste pola na czerwono; „Później” albo „Nie pytaj dla tego joba”).
+  Po zamknięciu programu ostatni job, wpisane zlecenie, zaznaczenia i komentarze zostają (osobno dla komputera).
+  Po wczytaniu nowego JOB CSV program zawsze pyta o nowe stany magazynowe i pokazuje, jaki plik stanów jest teraz wczytany.
+  Nazwa programu na arkuszach jest bez „No.1 ” na początku i bez „.iss” na końcu.
+  Numer zlecenia: litera M wpisana na stałe, dopisujesz tylko cyfry; liczbę cyfr ustawia się w zakładce
+     Ustawienia (wspólna z Zlecenia SMT – zmiana w jednym programie zmienia ją w drugim).
+  Szablon (sito): przedrostek SPJ wpisany na stałe – dopisujesz tylko numer.
+  Szablon / PCB / Formatka uzupełnione w uwagach PSMD są na arkuszu RX tylko do odczytu (szare) – zmiana w zakładce
+     Uwagi PSMD (Edytuj). Puste pola (różowe) można uzupełnić na arkuszu.
+  DRUKUJ – okno w stylu programu: wybór drukarki, kopie, orientacja (poziomo / pionowo), „Dopasuj do strony”
+     (cała lista na jednej kartce), „Zawsze pokazuj okno drukowania”. Bez okna systemowego program drukuje od razu
+     na wybranej drukarce i pokazuje pasek postępu (która lista się drukuje). Domyślne ustawienia: zakładka Ustawienia.
+  DRUKUJ: maszyna z lewą i prawą stroną (LeftFront / RightFront) drukuje się jako dwie osobne listy
+     (można wyłączyć w oknie DRUKUJ albo w Ustawieniach).
+  Stany magazynowe wczytuje się tylko z pliku CSV.
+  Powiązania rozróżniają wielkość liter („RS 1206 2K7 1%” i „RS 1206 2k7 1%” to dwa różne indeksy).
+  Uwagi na arkuszu: każda linia zaczyna się od numeru PSMD (np. „PSMD30: …”) i nie zawija się – długa linia
+     dostaje mniejszą czcionkę. Nazwy elementów i komentarze też się nie zawijają (przy druku arkusz się pomniejsza).
+  Historia: ostatnie 5 jobów (z wpisanym zleceniem, rolkami, komentarzami) – Start → „Ostatnie joby” → Przywróć.
+  Zużycie materiałów: po każdym DRUKUJ zapisuje się lista materiałów z arkuszy (Component Name – po powiązaniu
+     Indeks GM – i ilość z kolumny QTY), nazwana numerami programów (np. „PSMD30, PSMD52”). W zakładce Stany
+     magazynowe zaznaczasz, które wydrukowane joby odjąć od stanu z pliku – MAG na arkuszach pokazuje stan po odjęciu.
+  Instrukcja (zakładka 📖): pusty dokument do samodzielnego uzupełnienia – tekst, nagłówki, listy, tabele, kolory,
+     zdjęcia (Ctrl+V, przeciągnięcie albo przycisk). Wspólna dla wszystkich komputerów: zbrojenie-instrukcja.json.
+  Powiązania: przycisk Edytuj przy każdym powiązaniu (zmiana Indeksu SMD i/lub GM).
+  Comment na arkuszu: krótki komentarz w jednej linii, dłuższy niż ok. 42 znaki zawija się w komórce.
+  Arkusz: czcionka Aptos Narrow, data dd.mm.rrrr, uwagi 13 pt (zawijane, gdy się nie mieszczą),
+     numer PSMD, numer zlecenia z M i ilość zawsze pogrubione.
+  Wydruk / podgląd / PDF wyglądają 1:1 jak arkusz w programie – arkusz jest tylko pomniejszany do szerokości kartki
+     (nigdy powiększany); „Dopasuj do strony” zmniejsza do jednej kartki tylko przy więcej niż 4 programach.
+  Uwagi wpisane z arkusza („Wpisz uwagi”) zapisują się od razu na liście Uwagi PSMD.
+  Stany magazynowe: pełna lista (bez limitu), opcja „kolumny joba” – QTY z arkuszy (po powiązaniach) i stan po
+     zbrojeniu, filtr Wszystkie / Tylko job / Braki joba.
+  Wielkość liter ma znaczenie w powiązaniach, stanach magazynowych i liście elementów.
+  Zakładki na górze: Start · Stany magazynowe · Uwagi PSMD · Powiązania · arkusze maszyn · Instrukcja · Ustawienia.
+  Stany magazynowe: wczytanie CSV albo wklejenie z Excela (Ctrl+V), porównanie QTY / MAG dla bieżącego joba, wyszukiwarka.
+  3. Na arkuszu RX wpisujesz numer zlecenia, ilość, szablon i formatkę (PWB = ilość / płytki w formatce).
+     Arkusze 2070 i 2080 pokazują te dane bez możliwości zmiany.
+     Szablon, formatka i uwagi zapamiętują się dla programu (PSMD) – wspólne dla wszystkich komputerów.
+  4. Kolumna MAG = stan magazynu; czarne pole = mniej niż QTY, czerwone „brak” = nie ma w pliku stanów.
+  5. DRUKUJ – wybór arkuszy, wydruk A4 poziomo i wysłanie zlecenia do Zlecenia SMT
+     (plik w folderze „skrzynka” – ten sam mechanizm co makro Excela; status „Wydrukowano listy”,
+     w kolumnie „Dodał”: Zbrojenie JUKI). Gdy Zlecenia SMT jest zamknięte, zlecenie doda się po jej uruchomieniu.
+     Ponowne wysłanie tego samego zlecenia jest oznaczone ostrzeżeniem.
+  6. PODGLĄD i PDF (PDF trafia do folderu Pobrane).
+  Pliki Zbrojenia JUKI (obok .exe):
+     zbrojenie-dane.json        – zaimportowane uwagi PSMD, własne uwagi / szablony / formatki programów, historia wysłanych zleceń (w kopiach zapasowych)
+     zbrojenie-stan\<KOMPUTER>.json – bieżący job, stany, wpisane zlecenie i zaznaczenia – osobno dla każdego komputera
+
+AKTUALIZACJA
+  Zawsze rozpakowuj nową wersję do TEGO SAMEGO folderu i uruchom ZBUDUJ_EXE.bat.
+  Nie twórz nowego folderu dla nowej wersji – program zacząłby z pustymi danymi.
+
+MAKRO EXCELA „DRUKUJ”
+  Ustawienia → Makro Excela: pobierz moduł ZleceniaSMT.bas, wczytaj plik .txt ze swoim
+  makrem – aplikacja sama dopisze potrzebne linijki.
+
+PLIKI
+  index.html, zbrojenie.html, ZleceniaSMT.cs, app.ico, zbrojenie.ico, logo.png, pdf.mjs, pdf.worker.mjs, ZBUDUJ_EXE.bat
+  pdf.mjs i pdf.worker.mjs – podgląd PDF w notatkach (płynne powiększanie); muszą leżeć obok
+  ZBUDUJ_EXE.bat – zostaną wbudowane w ZleceniaSMT.exe.
+
+BŁĄD BUDOWANIA
+  Jeśli ZBUDUJ_EXE.bat zgłosi błąd, jego treść jest w pliku BLAD_BUDOWANIA.txt.
+
+ZBROJENIE JUKI NA KILKU KOMPUTERACH
+- Zbrojenie JUKI (zakładka w ZleceniaSMT.exe) może być otwarte na wielu komputerach jednocześnie.
+- Ustawienie „tylko na 1 komputerze naraz” blokuje wtedy tylko zakładkę Zbrojenie JUKI – Zlecenia SMT działa dalej.
+- Każdy komputer ma własny job, arkusze i zaznaczenia (zbrojenie-stan\<KOMPUTER>.json),
+  a uwagi PSMD, powiązania, ustawienia i instrukcja są wspólne (zmiany widać po kilku sekundach).
+- Przycisk „N komputery” u góry pokazuje, na których komputerach program jest otwarty
+  (folder obecnosc-zbrojenie), z wersją programu – inna wersja jest zaznaczona na pomarańczowo.
+
+JOBY – NUMER GRUPY
+- Przy tworzeniu / edycji joba pole „Nr grupy” (1, 2, 3…). Nowy job dostaje kolejny wolny numer.
+- Numer widać na liście jobów, w nagłówku joba i przy zleceniach; sortowanie „Nr grupy 1, 2, 3…”.
+
+PLIKI ZBROJENIA SMT (w folderze programu)
+- zbrojenie-dane.json      – wspólne: uwagi PSMD, powiązania, wysłane zlecenia
+- zbrojenie-zuzycie.json   – wspólne: zużycie materiałów z wydrukowanych jobów (do 300 ostatnich)
+                             (przy pierwszym uruchomieniu nowej wersji historia przenosi się sama
+                             z zbrojenie-dane.json – dzięki temu ten plik jest ok. 3x mniejszy)
+- zbrojenie-instrukcja.json – instrukcja obsługi
+- zbrojenie-stan\<KOMPUTER>.json – job i arkusze danego komputera
+Wszystkie komputery powinny mieć tę samą wersję ZleceniaSMT.exe.

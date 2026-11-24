@@ -1,0 +1,374 @@
+ZLECENIA SMT + ZBROJENIE JUKI – HISTORIA ZMIAN
+=============================================
+Każda nowa wersja jest dopisywana NA GÓRZE tego pliku (najnowsza pierwsza).
+Numer wersji widać w programie obok nazwy (np. v1.11.3).
+
+v1.11.3 (24.11.2026)
+  - Zbrojenie JUKI – druk wg ustawień drukarki w Windows: po wybraniu drukarki z listy program odczytuje jej obszar wydruku dla A4 i wybranej orientacji (od której krawędzi drukarka zaczyna drukować) i przesuwa listę tak, żeby od krawędzi kartki do tabelki było 5,5 mm z lewej i z prawej. Opcja „Wyrównaj wg ustawień drukarki w Windows” (domyślnie włączona) pokazuje odczytany obszar i przesunięcie; „Korekta w poziomie” dodaje własną poprawkę.
+
+v1.11.2 (24.11.2026)
+  - Zbrojenie JUKI – druk: co druga linijka listy wyraźniej szara (#e4e4e4 → #d2d2d2), nadal czytelna.
+  - Zbrojenie JUKI – druk dopasowany do drukarki: program pyta drukarkę, jaki obszar kartki A4 potrafi zadrukować, i skaluje listę tak, żeby zmieściła się w tym obszarze z takim samym odstępem z lewej i prawej (oraz góra / dół) – nie mniej niż 5 mm. W ustawieniach druku widać, jaki odstęp wyszedł dla wybranej drukarki. Bez czarnych pasków (drukarka nadal drukuje bez własnych marginesów, odstęp robi biała strona).
+
+v1.11.1 (24.11.2026)
+  - Zbrojenie JUKI – druk: cofnięte marginesy drukarki z wersji 1.11.0 (drukowały czarny pasek). Drukarka znów drukuje bez własnych marginesów, a 5 mm odstępu robi biała strona – żadnych czarnych pasków ani ramek; lista zawsze mieści się na A4. „Korekta w poziomie (mm)” w ustawieniach druku przesuwa listę w obrębie kartki (gdy drukarka drukuje krzywo w bok: lewy 1 mm, prawy 10 mm → wpisz 4.5).
+
+v1.11.0 (24.11.2026)
+  - Zbrojenie JUKI – druk: marginesy 5 mm ustawia teraz sama drukarka (od brzegu kartki), a nie strona – sterownik drukarki sam uwzględnia swój pas niedrukowalny, więc lewy i prawy margines wychodzą równe. Nowe pole w ustawieniach druku „Korekta w poziomie (mm)” (od −5 do +5, na tym komputerze) – gdyby drukarka nadal przesuwała wydruk w bok (np. lewy 1 mm, prawy 10 mm → wpisz 4.5).
+
+v1.10.9 (24.11.2026)
+  - Zbrojenie JUKI: większa czcionka uwag PSMD pod numerami zleceń na arkuszach i wydruku (18 → 21 pt).
+
+v1.10.8 (24.11.2026)
+  ZLECENIA SMT
+  - Joby: nowa kolumna „Usługa” w liście zleceń joba – „Produkcja własna” albo „USŁUGA · nazwa” (jak na liście zleceń). Zmiana usługi: prawy przycisk myszy → Usługa.
+
+v1.10.7 (24.11.2026)
+  ZLECENIA SMT
+  - Joby: prawy przycisk myszy na zleceniu w jobie otwiera to samo menu co w Zleceniach (edycja, zmiana ilości, zakończ / wstrzymaj, cofnij zmianę ilości, job, status, usługa, notatka, duplikuj, kopiuj PSMD, usuń).
+
+v1.10.6 (24.11.2026)
+  ZLECENIA SMT
+  - Joby: postęp liczony z wykonanej ilości, a nie z liczby zakończonych zleceń – wstrzymane zlecenie z wykonanymi np. 50% od razu pokazuje to na pasku i w % (karta joba po lewej, szczegóły joba, kafelek „Wykonano w jobach”, historia joba). Pasek pokazuje wykonaną część w kolorze statusu (Zakończone / Wstrzymane).
+
+v1.10.5 (24.11.2026)
+  ZLECENIA SMT
+  - Poprawka ilości przy zmianie statusu: po Wstrzymanym (także gdy na wstrzymanym zmieniono ilość) ręczne Zakończone liczy wykonaną całą aktualną ilość – pasek postępu, kafelki i statystyki pokazują ją od razu. Ta sama zasada działa wszędzie: menu statusu, „Zakończ zlecenie”, zmiana statusu wielu zaznaczonych, zakończenie w jobie i okno edycji (gdy pole „Wykonano” nie zostało zmienione ręcznie). Przejście z Wstrzymane na status automatyczny (wg dat) albo inny usuwa ilość z chwili wstrzymania.
+
+v1.10.4 (24.11.2026)
+  ZLECENIA SMT
+  - Kontynuacja zlecenia bez limitu: to samo zlecenie można kontynuować dowolną liczbę razy (usunięty limit 4 części i wszystkie informacje o nim – w oknie „Kontynuować zlecenie?”, przy zleceniach, w instrukcji i historii zmian). Przy zleceniu widać teraz numer części, np. „cz. 5”.
+
+v1.10.3 (24.11.2026)
+  - Zbrojenie JUKI: zakładka „Instrukcja” przeniesiona do Ustawień – u góry Ustawień przyciski „⚙ Ustawienia · 📖 Instrukcja” (jak w Zlecenia SMT).
+
+v1.10.2 (24.11.2026)
+  - Zbrojenie JUKI: pasek zakładek ma tę samą czcionkę co w Zlecenia SMT (14 px, półgruba, ten sam kolor); zakładki maszyn zostają wyróżnione.
+
+v1.10.1 (24.11.2026)
+  - Górny pasek identyczny w 3 częściach – nic się nie przesuwa przy przełączaniu: wspólne style dla przełącznika części, wersji, licznika komputerów, motywu i przycisku Zamknij (ten sam rozmiar, odstępy i wysokość paska). Wybrana część nie ma już większej czcionki (to przesuwało cały pasek), jest tylko podświetlona. W Zlecenia SMT przełącznik motywu stoi tuż przed Zamknij – tak jak w Zbrojeniu.
+  - Szybsze działanie: lista zleceń nie odświeża się w tle, gdy otwarte jest Zbrojenie (odświeża się raz po powrocie); Zbrojenie JUKI nie przerysowuje arkuszy, gdy jest schowane; ukryte Zbrojenie nie sprawdza już stanu Zlecenia SMT co 15 s; GIF w Zbrojeniu Panasonic animuje się tylko, gdy jest na ekranie.
+  - Usunięte rozmycie tła pod oknami (blur) – na słabszych komputerach spowalniało otwieranie okien.
+  - Licznik „komputery” w Zbrojeniu JUKI liczy komputer tylko wtedy, gdy Zbrojenie jest na ekranie (przy przejściu do Zlecenia SMT komputer od razu znika z listy) – blokada „tylko 1 komputer” nie blokuje już nikogo, kto tylko ma program otwarty na Zleceniach.
+
+v1.10.0 (24.11.2026)
+  - Górny pasek wygląda tak samo w 3 częściach (Zlecenia SMT, Zbrojenie JUKI, Zbrojenie Panasonic): licznik „N komputery”, przełącznik motywu Ciemny / Jasny (w Zlecenia SMT zamiast samej ikonki) i czerwony przycisk Zamknij – te same rozmiary, kolory i czcionki.
+
+v1.9.9 (24.11.2026)
+  - Zbrojenie JUKI: znaczek wersji (np. v1.11.3) wygląda tak samo jak w Zlecenia SMT.
+
+v1.9.8 (24.11.2026)
+  - Nowa część „Zbrojenie Panasonic” w przełączniku u góry (obok Zlecenia SMT i Zbrojenie JUKI) – na razie strona „Work in progress” (w przygotowaniu); u góry: na ilu komputerach otwarty jest program, przełącznik motywu Ciemny / Jasny i przycisk Zamknij.
+  - Przełącznik części u góry mieści się na mniejszych ekranach (mniejsze przyciski poniżej 1560 px; w Zbrojeniu JUKI krótsze opisy stanów i joba).
+
+v1.9.7 (24.11.2026)
+  - Nowa nazwa: „Zbrojenie SMT” nazywa się teraz „Zbrojenie JUKI” – w przełączniku u góry, w programie, w komunikatach, wydrukach (stopka), dokumentacji i historii zmian. Zlecenia dodane wcześniej przez DRUKUJ też pokazują nową nazwę w kolumnie „Dodał”.
+  - Zbrojenie JUKI: przełącznik motywu Ciemny / Jasny u góry zakładki – zmienia wygląd całego programu (tak samo jak przycisk w Zlecenia SMT).
+  - Zbrojenie JUKI → Ustawienia → Wygląd list: nowa opcja „Pogrubiaj Component Name, gdy w kolumnie Chg jest „-”” (wspólna dla wszystkich komputerów; domyślnie wyłączona – jak w wersji 1.9.3).
+
+v1.9.6 (24.11.2026)
+  OBA PROGRAMY – 2 W 1
+  - 2 w 1: Zlecenia SMT i Zbrojenie JUKI to teraz jeden program (ZleceniaSMT.exe). U góry, w miejscu nazwy, przełącznik [Zlecenia SMT] [Zbrojenie JUKI] – kliknięcie przełącza całe okno. Program pamięta, która część była otwarta.
+  - Osobny ZbrojenieSMT.exe nie jest już budowany (ZBUDUJ_EXE.bat usuwa stary plik). Dane Zbrojenia zostają w tych samych plikach (zbrojenie-*.json, zbrojenie-stan\).
+  - Zbrojenie JUKI widzi każdy zalogowany użytkownik; po wylogowaniu program wraca do Zlecenia SMT.
+  - Zbrojenie JUKI w programie: ten sam motyw co Zlecenia SMT, przycisk Zamknij wyłącza cały program, DRUKUJ drukuje po cichu jak wcześniej (listy wyglądają tak samo).
+  - „Tylko na 1 komputerze naraz” blokuje teraz tylko zakładkę Zbrojenie JUKI (przycisk „Wróć do Zlecenia SMT”); lista komputerów Zbrojenia liczy komputery z otwartą zakładką Zbrojenie.
+
+v1.9.5 (24.11.2026)
+  OBA PROGRAMY
+  - Poprawka budowania programu: usunięta podwójna deklaracja IsWindowVisible w ZleceniaSMT.cs (błąd CS0111 w wersji 1.9.4).
+
+v1.9.4 (24.11.2026)
+  ZBROJENIE JUKI
+  - Zakładki maszyn (RX, 2070, 2080) zawsze pomarańczowe; otwarta maszyna ma dodatkowo ciemną (w trybie ciemnym białą) ramkę. Pasek zakładek mieści się też na mniejszych ekranach.
+  - Powiązania: usunięty tekst pod przyciskiem „Dodaj powiązanie”.
+  - Wklejanie / import uwag PSMD i powiązań: okno z paskiem postępu (odczyt → rozpoznawanie → zapis → sprawdzenie → odświeżenie). Po zapisie program sprawdza każdą pozycję z wklejonymi danymi i pokazuje wynik: ile wierszy, ile pozycji, ile pominiętych i powtórzonych. Szybsze rozpoznawanie wklejki (tekst dzielony na wiersze tylko raz, arkusze odświeżane raz na końcu).
+  - Okna wyboru pliku (JOB, stany, CSV z PM), folderu i zapisu pliku otwierają się na środku okna programu, a nie w rogu ekranu.
+  - Usunięty przycisk „Otwórz Zlecenia SMT” (Zlecenia SMT nadal otwiera się kliknięciem w „Zlecenia SMT” na górnym pasku).
+  - Nowa zakładka „NEW BOM JUKI” (zamiast makr w Excelu): 1. Pobierz CSV_Excel (plik z PM, sprawdzenie pliku, pominięcie płytki PCB i PSMD), 2. Przekonwertuj CSV (SymbolMat, Oznaczenia rozdzielone średnikiem, Ilość i Ilość oznaczeń, Długość, Lookup z Powiązań Indeks GM → Indeks SMD), 3. Przenieś powiązania, 4. Eksportuj CSV (blokada, gdy symbol ma więcej niż 20 znaków; zapis PSMDxxxBT_BOM.csv w Windows-1250, potem czyszczenie). Symbol można poprawić ręcznie w tabeli. Folder plików CSV z PM do ustawienia w Ustawieniach → Foldery plików.
+
+v1.9.3 (24.11.2026)
+  ZBROJENIE JUKI
+  - Gdy w kolumnie Chg jest „-”, nazwa w kolumnie Component Name nie jest pogrubiona (na arkuszu i na wydruku).
+
+v1.9.2 (24.11.2026)
+  ZBROJENIE JUKI
+  - Druk list: 5 mm od brzegu kartki do tabelki po lewej i po prawej; usunięty szary pasek przy brzegach (strona drukowana zawsze na białym tle).
+  - Druk list: gdy lista nie mieści się na jednej kartce, na następnej kartce nie ma już nagłówka tabeli (Supply, Nr, Rolki, Chg…).
+  - Zakładka „Start · import” nazywa się teraz „Import CSV JOB” – został sam przycisk importu, bez opisów.
+  - Stany magazynowe: sam przycisk „Import stanów”, bez opisów; usunięty opis przy „Odejmij zużycie z wydrukowanych jobów”.
+  - Import uwag PSMD i import powiązań przeniesione do Ustawień (bez opisów); w zakładkach Uwagi PSMD i Powiązania zostały listy i ręczne dodawanie. Ctrl+V z Excela działa jak wcześniej w każdej zakładce.
+  - „Ostatnie joby” i „Wysłane do Zlecenia SMT” przeniesione do Ustawień; usunięta ramka „Jak to działa”.
+  - Zakładki maszyn (RX, 2070, 2080) mocno wyróżnione: niebieskie, większa pogrubiona czcionka; otwarta maszyna na pomarańczowo.
+  ZLECENIA SMT
+  - Zakładki „Import z Excela”, „Logi” i „Instrukcja” przeniesione do zakładki Ustawienia (przyciski u góry: Ustawienia · Import z Excela · Logi · Instrukcja).
+  - Ustawienia → Numer zlecenia: podgląd numeru jako Mxxxxx zamiast przykładowych cyfr.
+
+v1.9.1 (21.11.2026)
+  - Filtr od – do: kalendarz w stylu aplikacji.
+  - Zlecenia: kafelki u góry liczą tylko bieżący miesiąc; wyszukiwanie po dacie rozpoczęcia od – do; filtry „Uzupełnij ilość”, „Niewykonane w 100%”, „Połączone” działają osobno.
+  - Statusy ręczne: „W trakcie” (i inne poza Zakończone / Wstrzymane) nie ma ilości wykonanej ani paska postępu; statystyki liczą wykonaną produkcję (Zakończone / Wstrzymane) w miesiącu daty zakończenia, a gdy jej brak – daty rozpoczęcia.
+  - Więcej miejsca na uwagi: szersze okno dodawania / edycji zlecenia i wyższe pole uwag (można je rozciągnąć), szersza kolumna Uwagi na liście zleceń.
+  - Usunięto zakładkę „Przygotowanie” (dane w pliku zostają nietknięte).
+  - Logi: osobna kategoria „Do przygotowania” (wcześniej mieszała się z „Przygotowanie”).
+  - Szybsza lista zleceń: wynik filtrowania i sortowania oraz grupy połączonych zleceń liczone tylko po zmianie danych; zegar nie liczy się przy zminimalizowanym oknie.
+  - Bez animacji (lżej dla komputera): nic nie miga ani nie wjeżdża – pilne / gotowe / niepełne zlecenia i zakładki są podświetlone na stałe, liczby w kafelkach od razu.
+  - Szybsze działanie przy długiej liście zleceń: sortowanie, liczby i daty liczone bez tworzenia formaterów przy każdym wierszu (lista 4000 zleceń ok. 3× szybciej).
+  - Joby: numer grupy (1, 2, 3…) – pole „Nr grupy” przy tworzeniu / edycji joba (nowy job dostaje kolejny wolny numer), numer widoczny na liście jobów i przy zleceniach, sortowanie „Nr grupy 1, 2, 3…”.
+  - Ilość miesiąca (kafelek u góry): liczona ze zleceń, które w tym miesiącu dostały status Zakończone (wykonana ilość) albo Wstrzymane (ilość zrobiona do chwili wstrzymania).
+  - Nowy program Zbrojenie JUKI (ZbrojenieSMT.exe w tym samym folderze): import stanów magazynowych i JOB CSV z Juki Job Optimizer, arkusze zbrojenia dla każdej maszyny linii (RX, 2070, 2080)
+  - Zbrojenie JUKI → DRUKUJ: zlecenia (numer, PSMD, ilość) trafiają automatycznie do Zlecenia SMT przez skrzynkę – status „Wydrukowano listy”, w kolumnie „Dodał”: Zbrojenie JUKI
+  - Przycisk „Zbrojenie JUKI” na górnym pasku otwiera drugi program
+
+v1.9.0 (21.11.2026)
+  - Historia zleceń: ikona historii przy numerze zlecenia – pełna historia od utworzenia (statusy, ilości, uwagi, job, usługa, daty, kto i na jakim komputerze); historia nie znika po archiwizacji ani usunięciu
+  - Historia jobów: ikona na karcie joba i przycisk „Historia” (utworzenie, edycja, przypisane i odłączone zlecenia)
+  - Kontynuacja zlecenia: to samo zlecenie można kontynuować wielokrotnie (okno pokazuje wcześniejsze części); ilość w oknie kontynuacji liczona automatycznie, bez edycji
+  - Kontynuacja zlecenia: gdy makro wyśle drugi raz to samo zlecenie (numer + PSMD), program pyta o kontynuację – pierwsze zlecenie: Zakończone z ilością z chwili wstrzymania, drugie: „Kontynuacja zlecenia”; pytanie wraca po ponownym uruchomieniu
+  - Ustawienia: uruchamianie programu razem z Windows (dla tego komputera)
+  - Przygotowanie: „Kopiuj numery” (rozdzielone #) i „Kopiuj sumę” ilości; usunięto dolny panel podsumowania
+  - Lista zleceń: koło zębate w polu „Szukaj” – szybki wybór, po czym szukać (PSMD, numer, uwagi, wszędzie)
+  - Notatki: odtwarzacz wideo i dźwięku w stylu programu
+  - Kopie: prostszy wybór godziny (kolumny godzin i minut); w logach i komunikacie – z którego komputera wykonano kopię
+  - Ikona programu na pasku zadań Windows 10 (także w oknie Edge)
+  - Usunięto opcję „Σ Zsumuj ilości” w grupach oraz autora i przycisk „Historia zmian” z ustawień
+
+v1.8.1 (19.11.2026)
+  - Notatki: załącznik do 5 GB, zdjęcie w treści notatki do 2 GB; wysyłanie z paskiem postępu (%), pobieranie i podgląd dużych plików bez wczytywania do pamięci
+  - Kopie zapasowe zapisywane strumieniowo (bez limitu pamięci); załączniki powyżej 1 GB nie trafiają do kopii – zostają w folderze notatki-zalaczniki
+  - Instrukcja obsługi zaktualizowana – nowy rozdział „Załączniki w notatkach – jakie pliki” (formaty z podglądem, limit 100 MB)
+  - Notatki: załączniki wyświetlane jeden pod drugim z pełną nazwą pliku
+  - Notatki: podgląd PDF bez paska przeglądarki – własny pasek w stylu programu (strony, powiększenie, dopasowanie, drukowanie); powiększanie płynne, bez mrugania (także Ctrl + kółko myszy)
+  - Notatki: przycisk spinacza w pasku edytora ma podpis „Załącznik”
+  - Kolumna „Wykonane”: zlecenia zakończone (także od razu po imporcie ze statusem Zakończone) pokazują pełny zielony pasek, np. 100 / 100
+  - Import z Excela: okno postępu z paskiem i licznikiem „wykonano X z Y” (zapis partiami) oraz wskaźnik wczytywania pliku
+
+v1.8.0 (19.11.2026)
+  - Lista zleceń: filtr kilku statusów naraz (np. Zbrojenie + Wydrukowano listy) – kliknięcie dodaje / usuwa status, „Wszystkie” czyści wybór
+  - Lista zleceń: zaznaczanie kilku zleceń kwadracikami i akcje dla wszystkich naraz – Zakończ, Status, Usługa, Job, Usuń
+  - Ustawienia → Statusy: kolejność statusów strzałkami ↑↓ – ta sama kolejność na pasku filtrów i w menu
+  - Import z Excela: uwagi dzielone wg numeru zlecenia (linia z numerem trafia tylko do tego zlecenia, kolejne linie bez numeru – do ostatnio wymienionego); zachowane pogrubienie i kolory z Excela
+  - Kopie zapasowe: usuwanie wybranej kopii (kosz przy kopii); własne okienko wyboru godziny w stylu programu
+  - Okno „Uzupełnij ilość” w stylu pola zmiany ilości (duża liczba)
+  - Ikona programu na pasku zadań wbudowana w program – poprawna także przy uruchamianiu z dysku sieciowego (\\serwer\…)
+  - Własny pasek okna nie nachodzi już na nagłówek programu
+  - Pola tekstowe nie podpowiadają ostatnich wpisów
+  - Ustawienia → Informacje: autor Kamil Sobierajski, licencja bezpłatna; kliknięcie w numer wersji nie otwiera już historii zmian
+
+v1.7.6 (18.11.2026)
+  - Notatki: po usunięciu lub zarchiwizowaniu notatki oznaczonej jako WAŻNE znika żółta ramka edytora
+
+v1.7.5 (18.11.2026)
+  - Notatki: podgląd załączników w programie – PDF, zdjęcia (PNG, JPG, GIF, BMP, WEBP), Excel (XLSX z arkuszami), CSV, Word (DOCX), pliki tekstowe (TXT, LOG, JSON, XML…), wideo (MP4, WEBM) i dźwięk (MP3, WAV)
+  - Kliknięcie załącznika (albo ikona oka) otwiera podgląd; przewijanie między załącznikami strzałkami ← →, Pobierz, Esc zamyka
+
+v1.7.4 (18.11.2026)
+  - Zakładka „Przygotowanie” bez licznika na górnym pasku
+
+v1.7.3 (18.11.2026)
+  - Kopie zapasowe: zaległa kopia powstaje tylko wtedy, gdy zaplanowana godzina naprawdę minęła przy wyłączonym programie – w nowym (pustym) folderze kopii program czeka na najbliższą zaplanowaną godzinę
+  - Komunikat o zaległej kopii podaje dokładny termin (np. „zaplanowana dziś o 08:00”)
+
+v1.7.2 (18.11.2026)
+  - Mniejsze, jednowierszowe kafelki podsumowania na liście zleceń (więcej miejsca na listę)
+  - Naprawiono błąd budowania programu z wersji 1.7.1
+
+v1.7.1 (18.11.2026)
+  - Przygotowanie: kolumna Status (statusy przygotowania i własne – „+ Nowy status…”); po ustawieniu „Przygotowane” propozycja archiwizacji
+  - Własne okno programu (WebView2): gdy na komputerze brakuje składnika Microsoft WebView2, program sam go instaluje (jednorazowo)
+  - Licznik komputerów i Ustawienia pokazują, dlaczego komputer działa w oknie Edge; ZBUDUJ_EXE.bat zapisuje błędy budowania do pliku BLAD_BUDOWANIA.txt
+  - Usunięto zegar z górnego paska
+
+v1.7.0 (18.11.2026)
+  - Nowa zakładka „Przygotowanie” – tabela uzupełniana na miejscu (bez okienka): PSMD, numery zleceń z osobną ilością (kilka w jednym wierszu), nazwa PCB, ilość na formatce (np. 2x1), ilość, ilość formatek, nazwa sita (SPJ…), usługa, uwagi
+  - Przygotowanie: ilość formatek liczona automatycznie, suma formatek do produkcji na dole; grupowanie zaznaczonych wierszy, dodawanie wierszy, archiwum przygotowanych
+  - Grupy „Połączone”: przycisk „Σ Zsumuj ilości” – zlecenie niepełne liczy się wykonaną ilością, a drugie je dokańcza; dalej 2 osobne pozycje, bez szarego mrugania
+  - Notatki: załączniki (dowolne pliki) z przyciskiem pobierania; przeciąganie i wklejanie plików; odświeżony wygląd notatek
+  - Ustawienia: wybór wyszukiwania zleceń – PSMD i numer, tylko PSMD albo tylko numer zlecenia
+  - Pasek zadań: przypinanie (skrót na pulpicie i w menu Start), stała ikona programu; gdy coś jest PILNE, ikona miga czerwonym wykrzyknikiem
+  - Ponowne uruchomienie programu przełącza do otwartego okna z komunikatem w stylu aplikacji
+  - Kopie zapasowe: przechowywanych jest 10 ostatnich automatycznych kopii; nowy komunikat o wykonanej kopii
+  - Czytelniejszy numer zlecenia; usunięto z górnego paska status „Wczytano” i odliczanie do kopii
+
+v1.6.7 (18.11.2026)
+  - Dodawanie zleceń: po przełączeniu „Jedno zlecenie” → „Kilka zleceń” wpisane dane trafiają do pierwszego wiersza (numer, PSMD, ilość, uwagi), a data, status, job i usługa – do pól wspólnych; działa też w drugą stronę
+
+v1.6.6 (18.11.2026)
+  - Przycisk „Zamknij” w prawym górnym rogu – cały czerwony, z napisem
+
+v1.6.5 (18.11.2026)
+  - Prawy przycisk w polach tekstowych zawsze otwiera menu programu (Cofnij, Wytnij, Kopiuj, Wklej, Zaznacz wszystko) – menu przeglądarki (Emoji, Importuj hasła, Kierunek pisania…) nie pojawia się nigdzie
+
+v1.6.4 (18.11.2026)
+  - Edycja zlecenia: przycisk „Popraw ilość” (albo kliknięcie liczby) – poprawia ilość bazową bez przekreślania i bez historii zmian, np. przy pomyłce
+
+v1.6.3 (18.11.2026)
+  - Uwagi zleceń i jobów do przygotowania: mały pasek formatowania – pogrubienie, podkreślenie, kursywa, przekreślenie, czerwony tekst, zakreślacz, wyczyść (skróty Ctrl+B / Ctrl+U / Ctrl+I); formatowanie widać na liście
+  - Menu pod prawym przyciskiem w polach tekstowych w stylu programu (Cofnij, Wytnij, Kopiuj, Wklej, Wklej jako zwykły tekst, Zaznacz wszystko, formatowanie) zamiast menu przeglądarki
+  - Okno programu: wyłączone menu przeglądarki, pasek adresu linków, autouzupełnianie i skróty przeglądarki (F5, Ctrl+P, Ctrl+F)
+
+v1.6.2 (18.11.2026)
+  - Notatki: Archiwum – notatkę można przenieść do archiwum (znika z listy) i przywrócić; przełącznik Notatki / Archiwum
+  - Menu pod prawym przyciskiem na notatce: Ważne, Przypnij, Archiwizuj / Przywróć, Usuń
+  - Własne podpowiedzi w stylu programu zamiast podpowiedzi przeglądarki (PSMD, numer PCB) – maks. 3, wybór strzałkami, Enter lub kliknięciem; wyłączone podpowiedzi przeglądarki we wszystkich polach
+  - Edycja zlecenia: ołówek przy „pierwotnie” – można poprawić ilość bazową (pierwotną) po zmianie ilości
+
+v1.6.1 (18.11.2026)
+  - Ręczne dodanie zlecenia z numerem, który już jest – zlecenie od razu dołącza do grupy Połączone (bez ostrzeżenia i drugiego kliknięcia); pod polem numeru widać podpowiedź
+  - Połączone zlecenia: zlecenie oznaczone jako zakończone nie świeci na szaro, nawet jeśli wykonano mniej niż 100%
+  - Notatki: oznaczenie WAŻNE (trójkąt z wykrzyknikiem) – ważna notatka mruga na żółto na liście, filtr „Ważne” i licznik na zakładce
+
+v1.6.0 (18.11.2026)
+  - Nowa zakładka „Notatki” – notatnik na wiele notatek, widoczny na wszystkich komputerach
+  - Każda notatka ma nazwę, kolor, przypinanie i automatyczny zapis
+  - Edytor jak w Wordzie: pogrubienie, kursywa, podkreślenie, przekreślenie, nagłówki, kolor tekstu, zakreślacz, listy (także lista zadań do odhaczania), wyrównanie, linia, cofnij/ponów
+  - Zdjęcia w notatkach: przycisk, wklejanie Ctrl+V (np. zrzut ekranu) i przeciąganie; rozmiar 25–100%, powiększenie, usuwanie. Zdjęcia trafiają też do kopii zapasowych
+  - Przypisanie notatki do zleceń, jobów i jobów do przygotowania – ikonka notatki przy PSMD, „Dodaj notatkę / Notatki” w menu pod prawym przyciskiem i przy jobie
+
+v1.5.9 (17.11.2026)
+  - Makro Excel: program dodaje wszystko, co wyśle makro – także identyczne linie (przerywane zlecenie z tą samą uwagą); wszystkie trafiają do grupy Połączone
+  - Nowy moduł ZleceniaSMT.bas: identyczne linie w arkuszu „PSMD historia” są wysyłane za każdym razem (trzeba podmienić moduł w Excelu)
+  - Import z Excela: identyczne linie w pliku (przerywane zlecenie) dodają się wszystkie; jako duplikat pomijane są tylko linie, które już są w programie
+  - Ochrona przed podwójnym dodaniem tego samego pliku skrzynki przez dwa komputery naraz
+
+v1.5.8 (17.11.2026)
+  - Makro Excel i Import: ten sam numer zlecenia wysłany ponownie (inna godzina wydruku, ilość lub uwagi) nie jest już pomijany – dodaje się i trafia do grupy Połączone; pomijana jest tylko identyczna linia
+  - Import z Excela: wiersze z numerem, który już jest, oznaczone „Ten sam nr → Połączone” (zaznaczone domyślnie)
+
+v1.5.7 (17.11.2026)
+  - Połączone zlecenia: zlecenia o tym samym numerze (M…) tworzą grupę na liście – nagłówek z numerem, liczbą PSMD i sumą ilości, wykonanych i statusów
+  - Nowa kategoria „Połączone” na pasku filtrów – pokazuje tylko zlecenia o wspólnym numerze
+  - Nagłówek grupy liczy ją jako 1 zlecenie (ten sam numer) i pokazuje liczbę różnych PSMD oraz pozycji; „Połączone” na pasku liczy zlecenia (numery)
+  - Każde zlecenie w grupie zachowuje swoje uwagi, ilość, status i usługę; grupę można zwinąć i ustawić status całej grupy
+
+v1.5.6 (17.11.2026)
+  - Górny pasek: na ilu komputerach jest teraz otwarta aplikacja – kliknij, aby zobaczyć listę (komputer, użytkownik Windows, od kiedy, wersja)
+  - Ostrzeżenie, gdy na innym komputerze działa inna wersja programu
+
+v1.5.5 (17.11.2026)
+  - Przycisk „Zamknij aplikację” (ikona zasilania w prawym górnym rogu) – całkowicie wyłącza program i wszystkie jego procesy (okno, WebView2/Edge, serwer)
+
+v1.5.4 (17.11.2026)
+  - Joby do przygotowania: kolumna „Data dodania” (data i godzina) oraz data dodania w nagłówku grupy
+  - Sortowanie po dacie dodania (najnowsze / najstarsze) – wybór „Sortuj” lub kliknięcie nagłówka kolumny
+  - Joby: data dodania na każdej karcie joba i sortowanie (data dodania, termin, nazwa)
+  - Instrukcja obsługi zaktualizowana: nowy rozdział „Usługi”, sortowanie i data dodania w Jobach, zapisywanie plików, komunikaty
+  - Pliki (kopie, eksport, CSV, logi, PDF, moduł .bas) zapisuje program – bez okienka „Pobrane” przeglądarki; komunikat w stylu aplikacji ze ścieżką i przyciskiem „Pokaż w folderze”
+
+v1.5.3 (17.11.2026)
+  - Nowa usługa: „+ Nowa usługa…” w menu pod prawym przyciskiem (zlecenia i Joby do przygotowania)
+  - Ustawienia: panel „Rodzaje usług” – dodawanie, zmiana nazwy i koloru, usuwanie
+  - Joby do przygotowania: usunięto podpowiedź „w aplikacji: N” (ilość zleceń już dodanych)
+
+v1.5.2 (17.11.2026)
+  - Kopie zapasowe: wybór godziny i dni tygodnia – kopia powtarza się w każdy zaznaczony dzień
+  - Zaległa kopia: jeśli o zaplanowanej godzinie komputer był wyłączony, kopia robi się od razu po uruchomieniu programu
+  - Komunikat po wykonaniu kopii – z pełną ścieżką i przyciskiem „Otwórz lokalizację”
+  - Przycisk „Otwórz lokalizację kopii” oraz „Pokaż w folderze” przy każdej kopii
+
+v1.5.1 (17.11.2026)
+  - Własne okno aplikacji bez paska przeglądarki – pasek tytułu z przyciskami w wyglądzie aplikacji (przeciąganie, dwuklik = maksymalizacja)
+  - Joby do przygotowania: przygotowane nie są już liczone na zakładce i nie mrugają na zielono
+
+v1.5.0 (17.11.2026)
+  - Joby do przygotowania dodane razem („Kilka naraz”) tworzą grupę z nazwą – na liście mają wspólny nagłówek
+  - Edycja grupy w tej samej tabeli co przy dodawaniu – zmiana wszystkich jobów naraz, dopisywanie i usuwanie wierszy
+  - Grupa: zwijanie, status całej grupy, rozgrupowanie, usuwanie; prawy przycisk – edycja grupy lub tylko jednego joba
+
+v1.4.9 (17.11.2026)
+  - Usunięto całkowicie logowanie – po przywróceniu danych program nie prosi już o konto
+  - „Dodał”: zlecenia dodane ręcznie pokazują nazwę komputera, a dodane przez makro – „Makro Excel”
+
+v1.4.8 (17.11.2026)
+  - Menu pod prawym przyciskiem: „Wstrzymaj zlecenie” (z pytaniem, ile wykonano); status „Wstrzymane” jest teraz wbudowany
+  - Kopie zapasowe: lista pokazuje liczbę zleceń w każdej kopii; kopia bez pliku zleceń nie jest już tworzona
+  - Historia zapisów: można przywrócić także poprzednią wersję pliku (.bak)
+
+v1.4.7 (17.11.2026)
+  - Ochrona danych przy pracy na kilku komputerach: przy błędzie odczytu program NIE startuje z pustą listą – pokazuje błąd i ponawia
+  - Bezpieczny zapis na dysku sieciowym (plik zleceń nigdy nie znika podczas zapisu) i blokada zapisu pustej listy zleceń
+  - Historia zapisów – 60 ostatnich wersji pliku zleceń do przywrócenia (Ustawienia → Historia zapisów)
+  - „Uzupełnij” otwiera tylko małe okienko do wpisania ilości
+  - Zaktualizowana instrukcja obsługi
+
+v1.4.6 (17.11.2026)
+  - Zlecenia wykonane w mniej niż 100% lekko świecą na szaro – na liście zleceń, w jobach i przy przypisywaniu
+  - Nowy filtr „Niewykonane w 100%”
+
+v1.4.5 (17.11.2026)
+  - Zlecenia: wybór „Usługa” (AIUT, C-E, Hybryd, własne) lub „Produkcja własna” – nowa kolumna i filtry na liście zleceń
+  - Usunięto pozostałości kont (kategoria logów „Konta”, plik kont w informacjach)
+
+v1.4.4 (17.11.2026)
+  - Zlecenia rozdzielone znakiem # (z makra i importu) nie dostają ilości – zamiast niej czerwony napis „Uzupełnij”
+  - Kliknięcie „Uzupełnij” otwiera okno z polem ilości; filtr „Uzupełnij ilość” na liście zleceń
+
+v1.4.3 (17.11.2026)
+  - Moduł ZleceniaSMT.bas i przerobione makro zapisują się od razu w folderze z ZleceniaSMT.exe (z przyciskiem „Pokaż w folderze”)
+
+v1.4.2 (17.11.2026)
+  - Pilne joby do przygotowania – zakładka na górnym pasku i wiersze lekko pulsują na czerwono
+  - Joby „Przygotowane” – zakładka i wiersze lekko pulsują na zielono
+
+v1.4.1 (17.11.2026)
+  - Joby do przygotowania: dodawanie kilku naraz (tabela, wklejanie z Excela)
+  - Joby do przygotowania: nowe pole „Ilość zleceń” – ile zleceń jest dla danego PSMD
+
+v1.4.0 (17.11.2026)
+  - Jedna aplikacja bez logowania – usunięto konta i osobny program administratora; ustawienia, kopie zapasowe i logi są w ZleceniaSMT.exe
+  - „Dodał” = użytkownik Windows (przy makrze – osoba, która drukowała w Excelu)
+  - Ustawienia → Makro Excela: wczytaj swoje makro z pliku .txt, a aplikacja sama dopisze potrzebne linijki
+  - Nowa zakładka „Instrukcja” – pełna instrukcja obsługi z wyszukiwarką
+
+v1.3.0 (17.11.2026)
+  - Nowa zakładka „Joby do przygotowania” – PSMD, numer PCB, ilość, uwagi przed przygotowaniem produkcji, status (także własny), oznaczenie PILNE i USŁUGA (AIUT, C-E, Hybryd, własne)
+  - Pole PSMD z na stałe wpisanym „PSMD” – dopisuje się tylko numer
+  - Kolumna „Wykonane” – przy statusie „Wstrzymane” program pyta, ile sztuk wykonano
+  - Zlecenia z makra Excela dostają status „Wydrukowano listy”
+  - Zlecenia z makra: „Dodał” = zalogowany użytkownik, a gdy nikt nie jest zalogowany – SYSTEM
+  - Uwagi z makra trafiają do nowego pola „Uwaga automatyczna”
+  - Licznik czasu do następnej kopii zapasowej (panel administratora) i zegar na pasku u góry
+  - Przeglądarka nie pyta już o zapisanie hasła
+
+v1.2.2 (17.11.2026)
+  - Moduł VBA: makro ZleceniaSMT_Test sprawdza arkusz, kolumny i folder skrzynki
+  - Moduł VBA: komunikat w pasku stanu Excela po wysłaniu zleceń i ostrzeżenie, gdy brak arkusza „PSMD historia”
+
+v1.2.1 (17.11.2026)
+  - Moduł VBA dopasowany do makra Drukuj_RX_2070_2080 – po wydruku nowe linie z arkusza „PSMD historia” same trafiają do aplikacji
+  - Nie trzeba zmieniać makra Przenies_Do_PSMD_Historia – moduł porównuje arkusz przed i po wydruku
+
+v1.2.0 (17.11.2026)
+  - Dodawanie kilku zleceń naraz – szersze okno z tabelą, wklejanie wierszy z Excela
+  - Zakładka Joby – przypisywanie zleceń do jobów, status każdego zlecenia zmieniany w jobie i na liście głównej
+  - Makro Excela „Drukuj” – zlecenia dodają się do aplikacji automatycznie (skrzynka + gotowy kod VBA)
+  - Kopie zapasowe: wybór folderu, automatycznie codziennie o 8:00, przechowywane 5 najnowszych, ręczny eksport i import danych
+  - Ustawienia logów – administrator wybiera, co ma być zapisywane i wyświetlane
+  - Kolumna „Dodał” – kto dodał zlecenie
+  - Pasek stanu u góry pokazuje ostatnią czynność w aplikacji
+  - Realistyczny ekran ładowania – prawdziwe etapy, rozmiary plików i czasy
+  - Bez ponownych animacji przy automatycznym odświeżaniu danych
+  - Znak # w danych z Excela rozdziela zlecenia (każdy numer to osobne zlecenie)
+  - Cofanie zmiany ilości – po cofnięciu widać zwykłą, pierwotną ilość
+  - Panel administratora: karta dostępu nowego konta i lista kont do PDF
+  - Usunięto licznik przy zakładce Logi
+
+v1.1.0 (17.11.2026)
+  - Logowanie użytkowników, rejestracja nowych kont i pierwsze konto administratora
+  - Osobny program ZleceniaSMT-Admin.exe do akceptowania kont (akceptuj, odrzuć, zablokuj, reset hasła, role)
+  - Zakładka Ustawienia dla administratora – liczba cyfr numeru zlecenia i zarządzanie statusami
+  - Numer zlecenia zawsze zaczyna się od litery M, potem tylko cyfry w ustalonej liczbie
+  - Własne statusy zleceń – tworzenie przy dodawaniu zlecenia, widoczne na pasku filtrów
+  - Menu pod prawym przyciskiem: zakończenie zlecenia i wybór statusu
+  - Import z Excela (.xlsx / CSV / wklejanie) – rozdzielanie daty, numeru zlecenia, ilości i uwag
+  - Uwagi widoczne w całości na liście zleceń
+  - Nowy wygląd zmiany ilości – przekreślenie na ukos, wyróżniona pierwotna ilość
+  - Pasek okna w kolorach aplikacji (zmienia się z motywem)
+  - Praca wielu osób na tych samych plikach – automatyczne odświeżanie zmian z innych komputerów
+  - Przykłady w polach: PSMD XXXX oraz MXXXXX
+
+v1.0.0 (17.11.2026)
+  - Pierwsza wersja aplikacji Zlecenia SMT – własne okno Windows, plik .exe z logo
+  - Dodawanie zleceń, przekreślanie ilości z historią, wyszukiwarka PSMD, sortowanie
+  - Statystyki miesięczne i roczne, logi zapisywane na stałe, motyw ciemny/jasny, animacje
+

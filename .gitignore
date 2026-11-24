@@ -1,0 +1,42 @@
+# ==== Zbudowane programy (powstają z ZBUDUJ_EXE.bat) ====
+*.exe
+*.pdb
+BLAD_BUDOWANIA*.txt
+
+# ==== Biblioteki WebView2 (ZBUDUJ_EXE.bat pobiera je sam) ====
+Microsoft.Web.WebView2.Core.dll
+Microsoft.Web.WebView2.WinForms.dll
+WebView2Loader.dll
+*.nupkg
+webview2/
+
+# ==== DANE FIRMY – nigdy do repozytorium ====
+zlecenia-dane.json
+zlecenia-konta.json
+zlecenia-notatki.json
+zlecenia-ustawienia.json
+zlecenia-logi.jsonl
+zlecenia-*.lock
+zlecenia.lock
+zbrojenie-dane.json
+zbrojenie-instrukcja.json
+zbrojenie-zuzycie.json
+zbrojenie-stan/
+skrzynka/
+kopie/
+historia-zapisow/
+notatki-zalaczniki/
+notatki-zdjecia/
+obecnosc/
+obecnosc-zbrojenie/
+*.bak
+*.tmp
+
+# ==== Pliki robocze (stany, joby, eksporty) ====
+*.csv
+*.xlsx
+*.zip
+
+# ==== Windows ====
+Thumbs.db
+desktop.ini

@@ -1,2 +1,12 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Pliki .bat muszą mieć końce linii Windows (CRLF), inaczej cmd.exe źle je czyta
+*.bat   text eol=crlf
+*.cs    text eol=crlf
+*.txt   text eol=crlf
+*.html  text
+*.mjs   text
+*.md    text
+
+# Pliki binarne
+*.ico   binary
+*.png   binary
+*.jpg   binary
