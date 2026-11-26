@@ -1,4 +1,4 @@
-ZLECENIA SMT + ZBROJENIE JUKI v1.11.4
+ZLECENIA SMT + ZBROJENIE JUKI v1.11.8
 ===================================
 
 BUDOWANIE PLIKU .EXE (ok. 5 sekund)
@@ -80,7 +80,7 @@ ZBROJENIE JUKI (zakładka „Zbrojenie JUKI” u góry w ZleceniaSMT.exe)
   Arkusz: czcionka Aptos Narrow, data dd.mm.rrrr, uwagi 13 pt (zawijane, gdy się nie mieszczą),
      numer PSMD, numer zlecenia z M i ilość zawsze pogrubione.
   Wydruk / podgląd / PDF wyglądają 1:1 jak arkusz w programie – arkusz jest tylko pomniejszany do szerokości kartki
-     (nigdy powiększany); „Dopasuj do strony” zmniejsza do jednej kartki tylko przy więcej niż 4 programach.
+     (nigdy powiększany); „Dopasuj do strony” zmniejsza do jednej kartki przy każdej liczbie programów (czcionka nie mniejsza niż 11 pt).
   Uwagi wpisane z arkusza („Wpisz uwagi”) zapisują się od razu na liście Uwagi PSMD.
   Stany magazynowe: pełna lista (bez limitu), opcja „kolumny joba” – QTY z arkuszy (po powiązaniach) i stan po
      zbrojeniu, filtr Wszystkie / Tylko job / Braki joba.
@@ -107,6 +107,9 @@ AKTUALIZACJA
 MAKRO EXCELA „DRUKUJ”
   Ustawienia → Makro Excela: pobierz moduł ZleceniaSMT.bas, wczytaj plik .txt ze swoim
   makrem – aplikacja sama dopisze potrzebne linijki.
+  Przy każdym wydruku makro wysyła też uwagi PSMD z arkusza z nagłówkami PSMD i Uwagi
+  (np. „PSMD uwagi”) do Uwag PSMD w Zbrojeniu JUKI: takie same – bez zmian, inne – z Excela,
+  nowe – dopisane. Po aktualizacji do 1.11.8 zaimportuj w Excelu nowy moduł ZleceniaSMT.bas.
 
 PLIKI
   index.html, zbrojenie.html, ZleceniaSMT.cs, app.ico, zbrojenie.ico, logo.png, pdf.mjs, pdf.worker.mjs, ZBUDUJ_EXE.bat

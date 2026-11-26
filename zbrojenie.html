@@ -582,7 +582,7 @@ body:has(.overlay) .toast{max-width:340px}
    • arkusz dla każdej maszyny; numer zlecenia i ilość wpisuje się tylko na arkuszu RX
    • DRUKUJ → wydruk + zlecenia wysłane do Zlecenia SMT (folder „skrzynka”, ten sam format co makro Excela)
    ===================================================================== */
-const APP_VERSION = "1.11.4";
+const APP_VERSION = "1.11.8";
 // 2 w 1: Zbrojenie JUKI działa jako zakładka w oknie Zlecenia SMT (ramka) – okno, drukowanie i motyw należą do Zlecenia SMT
 const EMBED = (() => { try { return window.parent !== window && /[?&]embed=1/.test(location.search) && !!window.parent.document; } catch (e) { return false; } })();
 const WV = (() => { try { return EMBED ? (window.parent.chrome && window.parent.chrome.webview) || null : (window.chrome && window.chrome.webview) || null; } catch (e) { return null; } })();
@@ -3051,7 +3051,9 @@ async function sendOrders(list) {
 }
 
 /* ---------- ustawienia druku (osobno dla komputera) ---------- */
-const PRN_DEF = { printer: "", copies: 1, orient: "landscape", fit: true, dialog: false, shiftX: 0, autoShift: true };
+const PRN_DEF = { printer: "", copies: 1, orient: "landscape", fit: true, dialog: false, shiftX: 0, autoShift: true, setupDone: false };
+// pierwszy wydruk na tym komputerze idzie przez okno drukowania (jak w Edge); potem program pyta, czy zapamiętać – następne DRUKUJ od razu na tej drukarce
+const needSetup = () => HOSTWIN && !prn().dialog && !prn().setupDone;
 const prn = () => Object.assign({}, PRN_DEF, S.prn || {});
 function setPrn(patch) { S.prn = Object.assign(prn(), patch); saveLocal(); }
 const PAGE_PX = o => o === "portrait" ? { w: 794, h: 1123 } : { w: 1123, h: 794 };   // A4 przy 96 dpi
@@ -3086,11 +3088,10 @@ async function loadPrinters() {
 }
 // strony do wydruku: każda lista z wyliczonym powiększeniem (dopasuj do strony = cała lista na jednej kartce)
 // wydruk wygląda 1:1 jak arkusz w aplikacji: arkusz ma stałą szerokość SHEET_W i jest tylko POMNIEJSZANY do szerokości kartki
-// (nigdy powiększany); „Dopasuj do strony” zmniejsza dodatkowo całość do jednej kartki tylko przy więcej niż 4 programach
+// (nigdy powiększany); „Dopasuj do strony” zmniejsza dodatkowo całość do jednej kartki (przy każdej liczbie programów, czcionka ≥ 11 pt)
 const SHEET_W = 1460;
 function buildPages(list, opt) {
   const mg = marginsFor(opt), pg = PAGE_PX(opt.orient), W = pg.w - 2 * mg.px, H = pg.h - 2 * mg.px - 6;
-  const many = S.job && S.job.programs.length > 4;
   const box = document.createElement("div");
   box.style.cssText = "position:absolute;left:-30000px;top:0;visibility:hidden;background:#fff;width:" + SHEET_W + "px";
   document.body.appendChild(box);
@@ -3099,8 +3100,8 @@ function buildPages(list, opt) {
     fitNotes(box);
     const z = box.firstElementChild, w = Math.max(SHEET_W, z.scrollWidth), h = z.scrollHeight;
     let k = Math.min(1, W / w);
-    // >4 programy: dopasuj do strony, ale tekst listy (15,5 pt) nie mniejszy niż 11 pt – reszta przechodzi na następną stronę
-    if (opt.fit && many && h * k > H) k = Math.min(k, Math.max(H / h, MIN_FONT_K));
+    // dopasuj do strony (przy każdej liczbie programów), ale tekst listy (15,5 pt) nie mniejszy niż 11 pt – reszta przechodzi na następną stronę
+    if (opt.fit && h * k > H) k = Math.min(k, Math.max(H / h, MIN_FONT_K));
     return { x: x, k: k, w: w, html: box.innerHTML };
   });
   box.remove();
@@ -3178,6 +3179,12 @@ function parentPrintArea(opt) {
 }
 async function printSheets(nos) {
   const opt = prn(); await loadPrintArea(opt);   // marginesy wg drukarki
+  if (needSetup()) {
+    $("#pageCss").textContent = "@media print{" + pageCss(opt) + "}";
+    await printSheetsTo(nos, $("#printArea"), true);
+    await askRememberPrint();
+    return;
+  }
   if (EMBED && HOSTWIN && !opt.dialog) {
     const d = window.parent.document;
     let area; try { area = parentPrintArea(opt); } catch (e) { toast("Nie udało się przygotować wydruku: " + e.message, "err"); return; }
@@ -3190,12 +3197,12 @@ async function printSheets(nos) {
   $("#pageCss").textContent = "@media print{" + pageCss(opt) + "}";
   return printSheetsTo(nos, $("#printArea"));
 }
-async function printSheetsTo(nos, area) {
+async function printSheetsTo(nos, area, viaDialog) {
   const opt = prn(), list = sheetList(nos);
   if (!list.length) return;
   const pages = buildPages(list, opt);
   const pr = printProgress(list, opt);
-  if (!HOSTWIN || opt.dialog) {
+  if (!HOSTWIN || opt.dialog || viaDialog) {
     list.forEach((x, i) => pr.step(i, "Otwieram okno drukowania…"));
     area.innerHTML = pages.map(pageWrap).join("");
     await sleep(120);
@@ -3212,7 +3219,7 @@ async function printSheetsTo(nos, area) {
     const r = await hostPrint(opt);
     if (r !== "ok") {
       area.innerHTML = "";
-      pr.fail(i, "Nie wydrukowano „" + listName(list[i]) + "”: " + r.replace(/^err:/, "") + ". Zmień drukarkę w oknie DRUKUJ albo włącz „Pokaż okno drukowania”.");
+      pr.fail(i, "Nie wydrukowano „" + listName(list[i]) + "”: " + r.replace(/^err:/, "") + (opt.printer ? " (zapamiętana drukarka: " + opt.printer + " – program nie drukuje na innej)" : "") + ". Włącz drukarkę albo w Ustawieniach → Drukowanie kliknij „Ustaw drukowanie od nowa”.");
       return;
     }
     pr.ok(i);
@@ -3254,9 +3261,11 @@ function prnFields(isPdf) {
       '<label class="fld"><span>Kopie</span><input id="prCopies" type="number" min="1" max="20" value="' + o.copies + '"' + (silent && !o.dialog ? "" : " disabled") + '></label>';
   }
   h += '<div class="fld"><span>Orientacja</span><div class="seg" id="prOrient"><button data-o="landscape" class="' + (o.orient !== "portrait" ? "on" : "") + '">▭ Poziomo</button><button data-o="portrait" class="' + (o.orient === "portrait" ? "on" : "") + '">▯ Pionowo</button></div></div>';
-  h += '</div><label class="chk"><input type="checkbox" id="prFit"' + (o.fit ? " checked" : "") + '><span class="t"><b>Dopasuj do strony przy więcej niż 4 programach</b><br><small>Wydruk zawsze wygląda jak arkusz w programie (tylko pomniejszony do szerokości kartki, nigdy powiększany). Gdy job ma więcej niż 4 programy i lista się nie mieści – całość zmniejsza się do jednej kartki. Inaczej lista może zająć kilka kartek (dalsze kartki bez nagłówka tabeli).</small></span></label>';
+  h += '</div><label class="chk"><input type="checkbox" id="prFit"' + (o.fit ? " checked" : "") + '><span class="t"><b>Dopasuj do strony</b><br><small>Wydruk zawsze wygląda jak arkusz w programie (tylko pomniejszony do szerokości kartki, nigdy powiększany). Gdy lista się nie mieści na kartce – całość zmniejsza się do jednej kartki (przy każdej liczbie programów), ale czcionka nie spada poniżej 11 pt; wtedy reszta przechodzi na następną kartkę (bez nagłówka tabeli). Wyłączone – lista może zająć kilka kartek.</small></span></label>';
   if (!isPdf) h += '<label class="fld"><span>Korekta w poziomie (mm)</span><input id="prShift" type="number" min="-5" max="5" step="0.5" value="' + (Number(o.shiftX) || 0) + '" title="Gdy drukarka przesuwa wydruk w bok: liczba dodatnia przesuwa listę w prawo, ujemna w lewo (np. po lewej 1 mm, po prawej 10 mm → wpisz 4.5)"><small class="help">0 = bez korekty. Dodatnia → w prawo, ujemna → w lewo (np. lewy 1 mm / prawy 10 mm → 4.5).</small></label>' +
     '<label class="chk" style="grid-column:1/-1"><input type="checkbox" id="prAuto"' + (o.autoShift !== false ? " checked" : "") + '><span class="t"><b>Wyrównaj wg ustawień drukarki w Windows</b><br><small id="prMarg">' + margInfo(o) + '</small></span></label>';
+  if (!isPdf && HOSTWIN) h += '<div class="help" style="grid-column:1/-1;margin:4px 0 8px">' + (o.setupDone ? "Zapamiętane: DRUKUJ drukuje od razu na drukarce <b>" + esc(o.printer || "domyślna drukarka Windows") + "</b> (tylko na niej). " : "Przy następnym DRUKUJ pokaże się okno drukowania (jak w Edge), a potem program zapyta, czy zapamiętać ustawienia. ") +
+    '<button class="btn sm" id="prReset" type="button">Ustaw drukowanie od nowa</button></div>';
   if (!isPdf) h += '<label class="chk"><input type="checkbox" id="prDialog"' + (o.dialog || !silent ? " checked" : "") + (silent ? "" : " disabled") + '><span class="t"><b>Zawsze pokazuj okno drukowania</b><br><small>' + (silent ? "Wyłączone – program drukuje od razu na wybranej drukarce i pokazuje postęp. Włączone – otwiera się okno drukowania Windows / przeglądarki." : "W tym trybie (okno przeglądarki) drukowanie zawsze idzie przez okno drukowania.") + '</small></span></label>';
   return h;
 }
@@ -3270,7 +3279,18 @@ function bindPrnFields(root, onChange) {
   $("#prOrient", root).onclick = e => { const b = e.target.closest("[data-o]"); if (!b) return; setPrn({ orient: b.dataset.o }); $$("#prOrient [data-o]", root).forEach(x => x.classList.toggle("on", x === b)); showMarg(); onChange && onChange(); };
   $("#prFit", root).onchange = e => { setPrn({ fit: e.target.checked }); onChange && onChange(); };
   const sh = $("#prShift", root); if (sh) sh.onchange = () => { let v = Math.round((parseFloat(String(sh.value).replace(",", ".")) || 0) * 2) / 2; v = Math.max(-5, Math.min(5, v)); sh.value = v; setPrn({ shiftX: v }); onChange && onChange(); };
+  const rs = $("#prReset", root); if (rs) rs.onclick = () => { setPrn({ setupDone: false, dialog: false }); toast("Przy następnym DRUKUJ pokaże się okno drukowania – ustaw w nim drukarkę i parametry", "info", { duration: 6000 }); if (root.closest && root.closest("#main")) render(); };
   if (dg && HOSTWIN) dg.onchange = () => { setPrn({ dialog: dg.checked }); if (sel) sel.disabled = dg.checked; if (cp) cp.disabled = dg.checked; onChange && onChange(); };
+}
+async function askRememberPrint() {
+  await loadPrinters();
+  const list = (printers && printers.list) || [], def = (printers && printers.default) || "", cur = prn().printer || def;
+  const md = modal('<div class="mh"><h3>Zapamiętać ustawienia drukowania?</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb">' +
+    '<p>Jeśli wydruk wyszedł dobrze, wybierz drukarkę, na której drukowałeś. Od teraz <b>DRUKUJ</b> na tym komputerze będzie drukować od razu na niej, bez okna i bez ustawiania – dopóki tego nie zmienisz (Ustawienia → Drukowanie).</p>' +
+    '<label class="fld"><span>Drukarka</span><select id="rmPrinter">' + (list.length ? list.map(n => '<option' + (n === cur ? " selected" : "") + '>' + esc(n) + '</option>').join("") : '<option value="">Domyślna drukarka Windows</option>') + '</select></label>' +
+    '<p class="help">Program drukuje tylko na zapamiętanej drukarce – gdy będzie niedostępna, pokaże błąd zamiast drukować na innej. Ustawienia są zapisane tylko na tym komputerze (każdy komputer ma swoje).</p></div>' +
+    '<div class="mf"><button class="btn" data-x>Nie – następnym razem znowu okno</button><button class="btn primary" id="rmOk">Tak, zapamiętaj</button></div>');
+  $("#rmOk", md.el).onclick = () => { setPrn({ printer: $("#rmPrinter", md.el).value, setupDone: true, dialog: false }); md.close(); toast("Zapamiętano – następne DRUKUJ od razu na drukarce „" + (prn().printer || "domyślna") + "”", "ok", { duration: 6000 }); if (S.tab === "settings") render(); };
 }
 function pdfName(nos) {
   const p = S.job.programs[0], o = p ? ord(p.no) : {};

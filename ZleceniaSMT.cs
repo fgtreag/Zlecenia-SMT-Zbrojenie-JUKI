@@ -40,12 +40,12 @@ using Microsoft.Web.WebView2.Core;
 #endif
 [assembly: AssemblyProduct("Zlecenia SMT")]
 [assembly: AssemblyDescription("Ewidencja zleceń SMT")]
-[assembly: AssemblyVersion("1.11.4.0")]
-[assembly: AssemblyFileVersion("1.11.4.0")]
+[assembly: AssemblyVersion("1.11.8.0")]
+[assembly: AssemblyFileVersion("1.11.8.0")]
 
 static class Program
 {
-    const string VERSION = "1.11.4";
+    const string VERSION = "1.11.8";
     const string BK_PREFIX = "ZleceniaSMT_kopia_";
     const int BK_KEEP = 10;
 #if ADMIN
@@ -1477,6 +1477,9 @@ static class Program
                 ReadBody(req);
                 WriteLog("system", "info", "Zamknięto aplikację przyciskiem „Zamknij aplikację” – wyłączono wszystkie procesy programu");
                 SendJson(res, 200, "{\"ok\":true}");
+#if WEBVIEW2
+                try { if (mainForm != null && !mainForm.IsDisposed) mainForm.Invoke((MethodInvoker)delegate { mainForm.SaveWindowNow(); }); } catch { }   // zapamiętaj okno (pełny ekran / wielkość)
+#endif
                 Thread q = new Thread(QuitAll); q.IsBackground = true; q.Start();
                 return;
             }
@@ -1953,9 +1956,53 @@ class AppForm : Form
         wv.Dock = DockStyle.Fill;
         wv.DefaultBackgroundColor = BackColor;
         Controls.Add(wv);
+        RestoreWindowState();
         Load += async (s, e) => { await InitAsync(); };
-        Shown += delegate { Program.ApplyWindowIdentity(Handle); };
+        Shown += delegate { Program.ApplyWindowIdentity(Handle); winReady = true; };
+        winTimer.Interval = 600;
+        winTimer.Tick += delegate { winTimer.Stop(); SaveWindowState(); };
     }
+
+    // ---------- okno zapamiętane na tym komputerze (pełny ekran albo wielkość i położenie) ----------
+    // plik %LOCALAPPDATA%\ZleceniaSMT\okno.txt: max|x|y|szerokość|wysokość – zapis chwilę po każdej zmianie okna
+    bool winReady = false;
+    readonly System.Windows.Forms.Timer winTimer = new System.Windows.Forms.Timer();
+    string WinFile() { try { return Path.Combine(Path.GetDirectoryName(dataDir), "okno.txt"); } catch { return null; } }
+    void RestoreWindowState()
+    {
+        try
+        {
+            string f = WinFile(); if (f == null || !File.Exists(f)) return;
+            string[] p = File.ReadAllText(f).Trim().Split('|');
+            if (p.Length < 5) return;
+            int x, y, w, h;
+            if (!int.TryParse(p[1], out x) || !int.TryParse(p[2], out y) || !int.TryParse(p[3], out w) || !int.TryParse(p[4], out h)) return;
+            Rectangle r = new Rectangle(x, y, Math.Max(w, MinimumSize.Width), Math.Max(h, MinimumSize.Height));
+            // tylko gdy okno jest choć częściowo na którymś z ekranów (np. po odłączeniu drugiego monitora – na środku głównego)
+            bool vis = false;
+            foreach (Screen sc in Screen.AllScreens) { Rectangle i = Rectangle.Intersect(sc.WorkingArea, r); if (i.Width >= 200 && i.Height >= 100) { vis = true; break; } }
+            if (vis) { StartPosition = FormStartPosition.Manual; Bounds = r; }
+            if (p[0] == "max") WindowState = FormWindowState.Maximized;
+        }
+        catch { }
+    }
+    void SaveWindowState()
+    {
+        try
+        {
+            if (!winReady || WindowState == FormWindowState.Minimized) return;
+            string f = WinFile(); if (f == null) return;
+            Rectangle r = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            if (r.Width < 200 || r.Height < 100) return;
+            string t = (WindowState == FormWindowState.Maximized ? "max" : "normal") + "|" + r.X + "|" + r.Y + "|" + r.Width + "|" + r.Height;
+            Directory.CreateDirectory(Path.GetDirectoryName(f));
+            File.WriteAllText(f, t);
+        }
+        catch { }
+    }
+    void WinChanged() { if (!winReady) return; winTimer.Stop(); winTimer.Start(); }
+    public void SaveWindowNow() { winTimer.Stop(); SaveWindowState(); }
+    protected override void OnFormClosing(FormClosingEventArgs e) { winTimer.Stop(); SaveWindowState(); base.OnFormClosing(e); }
 
     protected override CreateParams CreateParams
     {
@@ -1987,13 +2034,14 @@ class AppForm : Form
         catch { }
     }
 
-    protected override void OnMove(EventArgs e) { base.OnMove(e); UpdateMaxBounds(); }
+    protected override void OnMove(EventArgs e) { base.OnMove(e); UpdateMaxBounds(); WinChanged(); }
 
     protected override void OnResize(EventArgs e)
     {
         base.OnResize(e);
         Padding = WindowState == FormWindowState.Maximized ? new Padding(0) : new Padding(GRIP);
         try { if (wv != null && wv.CoreWebView2 != null) wv.CoreWebView2.PostWebMessageAsString(WindowState == FormWindowState.Maximized ? "state:max" : "state:normal"); } catch { }
+        WinChanged();
     }
 
     // zmiana rozmiaru za krawędzie okna (wąski margines wokół widoku)
@@ -2113,14 +2161,24 @@ class AppForm : Form
         string result;
         try
         {
+            // te same ustawienia co w oknie drukowania Edge (Rzeczywisty rozmiar, marginesy ze strony, bez grafiki tła, bez nagłówków):
+            // tło okna programu nie trafia na papier (wcześniej drukowało się jako czarne paski z boków), kolory tabeli wymusza strona
             CoreWebView2PrintSettings ps = envRef.CreatePrintSettings();
             SetPS(ps, "Orientation", orient == "portrait" ? "Portrait" : "Landscape");
-            SetPS(ps, "ShouldPrintBackgrounds", true);
+            SetPS(ps, "ShouldPrintBackgrounds", false);
             SetPS(ps, "ShouldPrintHeaderAndFooter", false);
-            SetPS(ps, "MarginTop", 0); SetPS(ps, "MarginBottom", 0); SetPS(ps, "MarginLeft", 0); SetPS(ps, "MarginRight", 0);   // bez marginesów drukarki – 5 mm robi biała strona (bez czarnych pasków)
+            SetPS(ps, "ShouldPrintSelectionOnly", false);
+            SetPS(ps, "ScaleFactor", 1.0);
+            SetPS(ps, "PagesPerSide", 1);
+            SetPS(ps, "PageWidth", orient == "portrait" ? 8.27 : 11.69); SetPS(ps, "PageHeight", orient == "portrait" ? 11.69 : 8.27);   // A4
+            SetPS(ps, "MarginTop", 0); SetPS(ps, "MarginBottom", 0); SetPS(ps, "MarginLeft", 0); SetPS(ps, "MarginRight", 0);
             SetPS(ps, "Copies", copies);
             if (printer.Length > 0) SetPS(ps, "PrinterName", printer);
-            CoreWebView2PrintStatus st = await wv.CoreWebView2.PrintAsync(ps);
+            Color bgWas = wv.DefaultBackgroundColor;
+            try { wv.DefaultBackgroundColor = Color.White; } catch { }
+            CoreWebView2PrintStatus st;
+            try { st = await wv.CoreWebView2.PrintAsync(ps); }
+            finally { try { wv.DefaultBackgroundColor = bgWas; } catch { } }
             result = st == CoreWebView2PrintStatus.Succeeded ? "ok" : (st == CoreWebView2PrintStatus.PrinterUnavailable ? "err:Drukarka niedostępna" : "err:Błąd drukowania (" + st + ")");
         }
         catch (Exception ex) { result = "err:" + ex.Message; }
