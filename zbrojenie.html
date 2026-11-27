@@ -208,6 +208,10 @@ main{flex:1;min-height:0;overflow:auto;position:relative}
 
 /* ===== karty startu ===== */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+/* kilka kart w jednej kolumnie – rozdzielone linią (Ustawienia: numer zlecenia + importy) */
+.card.multi{display:flex;flex-direction:column}
+.card.multi>.card{background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+.card.multi>.card+.card{border-top:1px solid var(--border);margin-top:18px;padding-top:18px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-sm);min-width:0}
 .card h3{margin:0 0 4px;font-size:16.5px;display:flex;align-items:center;gap:9px}
 .card h3 .num{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent2);font-size:13px}
@@ -579,10 +583,10 @@ body:has(.overlay) .toast{max-width:340px}
    ZBROJENIE JUKI – listy zbrojenia maszyn linii SMT (Juki RX / 2070 / 2080)
    • import stanów magazynowych (CSV ; – SYMBOL;ILOSC;OPIS)
    • import JOB CSV z Juki Job Optimizer (Component Histogram + Feeder Setup Information)
-   • arkusz dla każdej maszyny; numer zlecenia i ilość wpisuje się tylko na arkuszu RX
+   • arkusz dla każdej maszyny; numer zlecenia, ilość, szablon i formatkę wpisuje się na każdym arkuszu (RX, 2070, 2080) – dane są wspólne
    • DRUKUJ → wydruk + zlecenia wysłane do Zlecenia SMT (folder „skrzynka”, ten sam format co makro Excela)
    ===================================================================== */
-const APP_VERSION = "1.11.8";
+const APP_VERSION = "1.11.12";
 // 2 w 1: Zbrojenie JUKI działa jako zakładka w oknie Zlecenia SMT (ramka) – okno, drukowanie i motyw należą do Zlecenia SMT
 const EMBED = (() => { try { return window.parent !== window && /[?&]embed=1/.test(location.search) && !!window.parent.document; } catch (e) { return false; } })();
 const WV = (() => { try { return EMBED ? (window.parent.chrome && window.parent.chrome.webview) || null : (window.chrome && window.chrome.webview) || null; } catch (e) { return null; } })();
@@ -1094,6 +1098,9 @@ const progLabel = p => String((p && (p.name || p.full)) || "").replace(/^No\.?\s
 const mLabel = m => m.sub || m.name || ("Maszyna #" + m.no);
 const mTitle = m => "JUKI " + (m.sub || m.name || ("#" + m.no));
 // zlecenie i ilość wpisuje się tylko na arkuszu RX (gdy w linii nie ma RX – na pierwszej maszynie)
+// Ustawienia → „Blokuj arkusze 2070 i 2080” (wspólne): włączone – dane wpisuje się tylko na RX; wyłączone (domyślnie) – na każdym arkuszu
+const lockOther = () => !!(SH.cfg && SH.cfg.lockOther);
+const canEditMachine = no => !lockOther() || no === editableMachineNo();
 function editableMachineNo() {
   if (!S.job || !S.job.machines.length) return null;
   const rx = S.job.machines.find(m => /RX/i.test(m.sub + " " + m.name));
@@ -1497,8 +1504,8 @@ function renderTabs() {
     const ed = editableMachineNo();
     for (const m of S.job.machines) {
       const sn = machineShortN(m);
-      h += '<button class="tab mach' + (S.tab === "m" + m.no ? " on" : "") + '" data-tab="m' + m.no + '" title="' + esc(mTitle(m)) + (m.no === ed ? " – tu wpisujesz zlecenie i ilość" : " – zlecenie i ilość z arkusza " + esc(mLabel(machineByNo(ed)))) + '">' +
-        esc(mLabel(m)) + ' <span class="cnt' + (sn ? " red" : "") + '" title="' + (sn ? sn + " braków" : m.rows.length + " podajników") + '">' + (sn ? "⚠ " + sn : m.rows.length) + '</span>' + (m.no === ed ? "" : '<span class="lock">' + ICON.lock + '</span>') + '</button>';
+      h += '<button class="tab mach' + (S.tab === "m" + m.no ? " on" : "") + '" data-tab="m' + m.no + '" title="' + esc(mTitle(m)) + (canEditMachine(m.no) ? " – tu wpisujesz zlecenie, ilość, szablon, PCB i formatkę" : " – zablokowany: dane wpisujesz na arkuszu " + esc(mLabel(machineByNo(ed)))) + '">' +
+        esc(mLabel(m)) + ' <span class="cnt' + (sn ? " red" : "") + '" title="' + (sn ? sn + " braków" : m.rows.length + " podajników") + '">' + (sn ? "⚠ " + sn : m.rows.length) + '</span>' + (canEditMachine(m.no) ? "" : '<span class="lock">' + ICON.lock + '</span>') + '</button>';
     }
   }
   h += '<button class="tab' + (S.tab === "bom" ? " on" : "") + '" data-tab="bom" title="Przygotowanie BOM do JUKI z pliku CSV_Excel z PM">NEW BOM JUKI' + (S.bom ? ' <span class="cnt">' + (S.bom.items || S.bom.raw).length + '</span>' : "") + '</button>';
@@ -1515,7 +1522,7 @@ const setSubNav = () => '<div class="subnav">' + [["settings", "⚙ Ustawienia"]
 const MISS_F = [["szablon", "Szablon (sito)"], ["pcb", "PCB"], ["formatka", "Formatka"]];
 function missingInfo() { return S.job ? S.job.programs.map(p => ({ p: p, v: pv(p.psmd) })).map(x => Object.assign(x, { miss: MISS_F.filter(f => !x.v[f[0]]).map(f => f[0]) })).filter(x => x.miss.length) : []; }
 function checkMissing() {
-  if (!S.job || $(".overlay") || S.tab !== "m" + editableMachineNo() || S.skipMiss === S.job.at) return;
+  if (!S.job || $(".overlay") || !/^m\d/.test(S.tab || "") || !canEditMachine(Number(S.tab.slice(1))) || (SH.cfg && SH.cfg.noFillOther && Number(S.tab.slice(1)) !== editableMachineNo()) || S.skipMiss === S.job.at) return;
   const ms = missingInfo(); if (ms.length) openFillDialog();
 }
 function openFillDialog() {
@@ -1923,12 +1930,12 @@ function renderSettings() {
   if (srv.on && !printers) { loadPrinters().then(() => { if (S.tab === "settings") renderSettings(); }); }
   const n = CFG.digits;
   let h = '<section class="view">' + setSubNav() + '<div class="grid">';
-  h += '<div class="card"><h3><span class="num">M</span>Numer zlecenia</h3><div class="sub">Pierwszy znak numeru to zawsze litera <b>M</b>, potem dokładnie tyle cyfr. Na arkuszu RX nie da się wpisać więcej. ' +
+  h += '<div class="card multi"><div class="card"><h3><span class="num">M</span>Numer zlecenia</h3><div class="sub">Pierwszy znak numeru to zawsze litera <b>M</b>, potem dokładnie tyle cyfr. Na arkuszach nie da się wpisać więcej. ' +
     (CFG.fromSmt ? 'Ustawienie jest <b>wspólne z aplikacją Zlecenia SMT</b> – zmiana tutaj zmienia je też tam.' : 'Nie znaleziono ustawień Zlecenia SMT w tym folderze – ustawienie zapisze się tylko dla Zbrojenia JUKI.') + '</div>' +
     '<div style="display:flex;align-items:center;gap:16px;margin:8px 0 14px"><b style="flex:1">Liczba cyfr po literze M</b><div class="seg"><button data-act="digMinus" style="min-width:44px;font-size:18px">−</button><button class="on" style="min-width:56px;font-size:17px;pointer-events:none">' + n + '</button><button data-act="digPlus" style="min-width:44px;font-size:18px">+</button></div></div>' +
     '<div class="nr-prev">' + ['<i class="m">M</i>'].concat("x".repeat(n).split("").map(d => '<i>' + d + '</i>')).join("") + '</div>' +
     '<div class="help" style="text-align:center;margin-top:8px">Przykład: <b>M' + "x".repeat(n) + '</b> · dozwolone 3–10 cyfr</div></div>';
-  h += notesImportCardHTML() + linksImportCardHTML();
+  h += notesImportCardHTML() + linksImportCardHTML() + '</div>';
   h += '<div class="card"><h3><span class="num">' + ICON.print + '</span>Drukowanie</h3><div class="sub">Domyślne ustawienia okna DRUKUJ na tym komputerze (można je zmienić przy każdym wydruku).</div>' + prnFields(false) +
     '<label class="chk"><input type="checkbox" id="setSplit"' + (CFG.splitLR ? " checked" : "") + '><span class="t"><b>Osobne listy dla LeftFront i RightFront</b><br><small>Maszyna z lewą i prawą stroną (np. RX) drukuje się jako dwie listy</small></span></label></div>';
   // foldery plików (na tym komputerze)
@@ -1941,8 +1948,10 @@ function renderSettings() {
   const single = !!(SH.cfg && SH.cfg.singlePc);
   h += '<div class="card"><h3><span class="num">' + ICON_PC + '</span>Praca na jednym komputerze</h3><div class="sub">Ustawienie wspólne dla wszystkich komputerów.</div>' +
     '<label class="chk"><input type="checkbox" id="setSingle"' + (single ? " checked" : "") + '><span class="t"><b>Zbrojenie JUKI tylko na 1 komputerze naraz</b><br><small>Jeśli program jest już otwarty na innym komputerze, przy uruchomieniu pojawi się komunikat z nazwą tego komputera i program nie da się używać, dopóki tamten go nie zamknie.</small></span></label></div>';
-  h += '<div class="card"><h3><span class="num">B</span>Wygląd list</h3><div class="sub">Ustawienie wspólne dla wszystkich komputerów (arkusze i wydruk).</div>' +
-    '<label class="chk"><input type="checkbox" id="setBoldDash"' + (SH.cfg && SH.cfg.boldDash ? " checked" : "") + '><span class="t"><b>Pogrubiaj Component Name, gdy w kolumnie Chg jest „-”</b><br><small>Wyłączone – nazwa elementu bez zmiany („-”) jest zwykłą czcionką, a pogrubione są tylko elementy ze zmianą (Yes).</small></span></label></div>';
+  h += '<div class="card"><h3><span class="num">B</span>Arkusze</h3><div class="sub">Ustawienia wspólne dla wszystkich komputerów (arkusze i wydruk).</div>' +
+    '<label class="chk"><input type="checkbox" id="setBoldDash"' + (SH.cfg && SH.cfg.boldDash ? " checked" : "") + '><span class="t"><b>Pogrubiaj Component Name, gdy w kolumnie Chg jest „-”</b><br><small>Wyłączone – nazwa elementu bez zmiany („-”) jest zwykłą czcionką, a pogrubione są tylko elementy ze zmianą (Yes).</small></span></label>' +
+    '<label class="chk"><input type="checkbox" id="setLockOther"' + (lockOther() ? " checked" : "") + '><span class="t"><b>Blokuj arkusze 2070 i 2080</b><br><small>Włączone – numer zlecenia, ilość, szablon, PCB, formatkę i uwagi wpisujesz tylko na arkuszu RX, a 2070 / 2080 pokazują je bez możliwości zmiany. Wyłączone – wpisujesz na każdym arkuszu (dane są wspólne).</small></span></label>' +
+    '<label class="chk"><input type="checkbox" id="setFillOther"' + (SH.cfg && SH.cfg.noFillOther ? "" : " checked") + (lockOther() ? " disabled" : "") + '><span class="t"><b>Okno „Uzupełnij dane programu” na arkuszach 2070 i 2080</b><br><small>Włączone – okno z uzupełnieniem szablonu, PCB, formatki i uwag pojawia się też po przełączeniu na 2070 / 2080 (gdy czegoś brakuje). Wyłączone – pojawia się tylko na RX; na 2070 / 2080 można uzupełnić przyciskiem ⚠ Uzupełnij.' + (lockOther() ? " Nie dotyczy, gdy arkusze 2070 i 2080 są zablokowane." : "") + '</small></span></label></div>';
   h += histCardHTML() + sentCardHTML();
   h += '</div></section>';
   $("#main").innerHTML = h;
@@ -1957,6 +1966,16 @@ function renderSettings() {
   $("#setBoldDash").onchange = async e => {
     const on = e.target.checked;
     try { await mutateShared(sh => { sh.cfg = Object.assign({}, sh.cfg || {}, { boldDash: on }); }); toast(on ? "Component Name przy „-” będzie pogrubiony" : "Component Name przy „-” będzie zwykłą czcionką", "ok"); }
+    catch (er) { e.target.checked = !on; toast("Nie zapisano: " + er.message, "err"); }
+  };
+  $("#setLockOther").onchange = async e => {
+    const on = e.target.checked;
+    try { await mutateShared(sh => { sh.cfg = Object.assign({}, sh.cfg || {}, { lockOther: on }); }); render(); toast(on ? "Arkusze 2070 i 2080 zablokowane – dane wpisujesz na RX" : "Arkusze 2070 i 2080 odblokowane – dane wpisujesz na każdym arkuszu", "ok"); }
+    catch (er) { e.target.checked = !on; toast("Nie zapisano: " + er.message, "err"); }
+  };
+  $("#setFillOther").onchange = async e => {
+    const on = e.target.checked;
+    try { await mutateShared(sh => { sh.cfg = Object.assign({}, sh.cfg || {}, { noFillOther: !on }); }); toast(on ? "Okno uzupełniania pojawi się też na 2070 i 2080" : "Okno uzupełniania tylko na RX", "ok"); }
     catch (er) { e.target.checked = !on; toast("Nie zapisano: " + er.message, "err"); }
   };
   $("#setSingle").onchange = async e => {
@@ -2392,7 +2411,7 @@ function notesImportCardHTML() {
 function linksImportCardHTML() {
   const L = SH.links, n = L && L.map ? Object.keys(L.map).length : 0;
   return '<div class="card"><h3><span class="num">⇄</span>Import powiązań</h3>' +
-    '<div class="drop" data-drop="links"><div class="ic">' + ICON.up + '</div><div class="tx"><b>' + (L && L.file ? esc(L.file) : "Brak powiązań") + '</b><small>' + (L && L.at ? "wczytano " + dtPL(L.at) + (L.pc ? " (" + esc(L.pc) + ")" : "") + " · " + n + " powiązań" : "") + '</small></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn primary" data-act="pasteLinks">' + ICON.paste + 'Wklej z Excela</button><button class="btn sm" data-act="pickLinks">z pliku CSV…</button></div></div></div>';
+    '<div class="drop" data-drop="links"><div class="ic">' + ICON.up + '</div><div class="tx"><b>' + (L && L.file ? esc(L.file) : "Brak powiązań") + '</b><small>' + (L && (L.xlAt || L.at) ? (L.xlAt && (!L.at || L.xlAt > L.at) ? "z Excela " + dtPL(L.xlAt) : "wczytano " + dtPL(L.at) + (L.pc ? " (" + esc(L.pc) + ")" : "")) + " · " + n + " powiązań" : n ? n + " powiązań" : "") + '</small></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn primary" data-act="pasteLinks">' + ICON.paste + 'Wklej z Excela</button><button class="btn sm" data-act="pickLinks">z pliku CSV…</button></div></div></div>';
 }
 let notesQ = "";
 let NS = { col: "psmd", desc: false };   // sortowanie listy uwag
@@ -2605,7 +2624,7 @@ function sheetList(nos) {
   return out;
 }
 function sheetHTML(m, print, fo, side) {
-  const ed = editableMachineNo(), canEdit = !print && m.no === ed;
+  const ed = editableMachineNo(), canEdit = !print && canEditMachine(m.no);   // 2070 / 2080 – wg ustawienia „Blokuj arkusze 2070 i 2080”
   const f = fo || filt(m), rows = rowsFor(m, f);
   const progs = S.job.programs;
   const multiCl = m.clusters.length > 1;
@@ -2713,7 +2732,7 @@ function fitNotes(root) {
 let fitNotesT = null;
 window.addEventListener("resize", () => { clearTimeout(fitNotesT); fitNotesT = setTimeout(() => { const p = $("#paper"); if (p) { fitPaper(); fitNotes(p); } }, 120); });
 function renderSheet(m) {
-  const ed = editableMachineNo(), isEd = m.no === ed, f = filt(m), groups = supplyGroups(m);
+  const ed = editableMachineNo(), isEd = canEditMachine(m.no), f = filt(m), groups = supplyGroups(m);
   let h = '<section class="view"><div class="sheet-tools">';
   if (groups.length) h += '<div class="seg" title="Strona maszyny">' + groups.map(g => '<button data-g="' + esc(g[0]) + '" class="' + (f.g === g[0] ? "on" : "") + '" title="' + esc(g[2]) + '">' + esc(g[1]) + '</button>').join("") + '</div>';
   h += '<button class="tgl' + (f.short ? " on" : "") + '" data-act="short" title="Pokaż tylko elementy, których brakuje w magazynie">⚠ Tylko braki</button>';

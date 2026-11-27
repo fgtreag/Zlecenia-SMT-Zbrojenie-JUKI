@@ -1,7 +1,24 @@
 ZLECENIA SMT + ZBROJENIE JUKI – HISTORIA ZMIAN
 =============================================
 Każda nowa wersja jest dopisywana NA GÓRZE tego pliku (najnowsza pierwsza).
-Numer wersji widać w programie obok nazwy (np. v1.11.8).
+Numer wersji widać w programie obok nazwy (np. v1.11.12).
+
+v1.11.12 (27.11.2026)
+  - Zbrojenie JUKI – Ustawienia → Arkusze: nowa opcja „Okno »Uzupełnij dane programu« na arkuszach 2070 i 2080”. Włączona (domyślnie, jak dotąd) – okno uzupełniania szablonu, PCB, formatki i uwag pojawia się też po przełączeniu na 2070 / 2080. Wyłączona – tylko na RX; na 2070 / 2080 zostaje przycisk ⚠ Uzupełnij.
+
+v1.11.11 (27.11.2026)
+  - Zbrojenie JUKI – Ustawienia: nowa opcja „Blokuj arkusze 2070 i 2080” (karta „Arkusze”, wspólna dla wszystkich komputerów). Włączona – numer zlecenia, ilość, szablon, PCB, formatkę i uwagi wpisujesz tylko na RX, a 2070 / 2080 są zablokowane (kłódka na zakładce). Wyłączona (domyślnie) – wpisujesz na każdym arkuszu.
+
+v1.11.10 (27.11.2026)
+  - Zbrojenie JUKI – Ustawienia: „Numer zlecenia”, „Import uwag PSMD” i „Import powiązań” są teraz w jednej kolumnie (jedna karta, części rozdzielone linią) zamiast trzech kart rozrzuconych na cały ekran. Przy powiązaniach widać też datę ostatniej aktualizacji z Excela.
+
+v1.11.9 (27.11.2026)
+  - Makro Excela „Drukuj” wysyła przy każdym wydruku także powiązania (arkusz z nagłówkami Indeks SMD i Indeks GM) do Zbrojenia JUKI: nowe – dopisywane, takie same – bez zmian, zmienione – poprawiane tak, jak w Excelu. Pozostałe powiązania w programie zostają.
+  - Makro Excela „Drukuj” sprawdza przy każdym wydruku kolumnę Uwagi arkusza PSMD historia: gdy jest tam coś dla zlecenia, które jest w programie (ten sam numer M i PSMD), dopisuje to do zlecenia jako zwykłą uwagę (nie automatyczną). Raz dopisana linia nie wraca, jeśli ktoś ją usunie w programie. Gdy w uwagach jest numer M – linia trafia tylko do tego zlecenia.
+  - Wymaga nowego modułu ZleceniaSMT.bas 1.11.9 (Ustawienia → Makro Excela → pobierz i zaimportuj ponownie w Excelu). Makro ZleceniaSMT_Test pokazuje, skąd bierze powiązania i uwagi z historii.
+  - Joby: nowe pole „Usługa” w oknie joba (Nowy job / Edytuj) – Produkcja własna albo rodzaj usługi, jak w zleceniach (także + Nowy rodzaj usługi). Usługa joba ustawia się we wszystkich zleceniach joba i w zleceniach przypisanych później (gdy nie mają własnej usługi); widać ją na karcie joba i w nagłówku.
+  - Pasek zadań: program uruchamiany z dysku sieciowego (NAS) da się przypiąć do paska zadań – program sam tworzy skrót w menu Start z tym samym identyfikatorem okna, a na NAS skrót i przypięta ikona uruchamiają program przez lokalny Eksplorator Windows. Po aktualizacji odepnij starą ikonę i przypnij ponownie.
+  - Zbrojenie JUKI: arkusze 2070 i 2080 nie są już zablokowane – numer zlecenia, ilość, szablon (sito), PCB, formatkę i uwagi wpisujesz na każdym arkuszu, tak jak na RX. Dane są wspólne – zmiana na jednym arkuszu od razu widać na pozostałych.
 
 v1.11.8 (26.11.2026)
   - Okno programu zapamiętywane na każdym komputerze: pełny ekran albo wielkość i położenie okna – po zamknięciu programu (także „Zamknij”) i ponownym uruchomieniu, również po restarcie komputera, okno otwiera się tak samo. Gdy zapamiętane miejsce jest poza ekranem (np. odłączony drugi monitor), okno otwiera się na środku.
@@ -72,7 +89,7 @@ v1.10.0 (24.11.2026)
   - Górny pasek wygląda tak samo w 3 częściach (Zlecenia SMT, Zbrojenie JUKI, Zbrojenie Panasonic): licznik „N komputery”, przełącznik motywu Ciemny / Jasny (w Zlecenia SMT zamiast samej ikonki) i czerwony przycisk Zamknij – te same rozmiary, kolory i czcionki.
 
 v1.9.9 (24.11.2026)
-  - Zbrojenie JUKI: znaczek wersji (np. v1.11.8) wygląda tak samo jak w Zlecenia SMT.
+  - Zbrojenie JUKI: znaczek wersji (np. v1.11.12) wygląda tak samo jak w Zlecenia SMT.
 
 v1.9.8 (24.11.2026)
   - Nowa część „Zbrojenie Panasonic” w przełączniku u góry (obok Zlecenia SMT i Zbrojenie JUKI) – na razie strona „Work in progress” (w przygotowaniu); u góry: na ilu komputerach otwarty jest program, przełącznik motywu Ciemny / Jasny i przycisk Zamknij.

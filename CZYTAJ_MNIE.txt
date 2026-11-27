@@ -1,4 +1,4 @@
-ZLECENIA SMT + ZBROJENIE JUKI v1.11.8
+ZLECENIA SMT + ZBROJENIE JUKI v1.11.12
 ===================================
 
 BUDOWANIE PLIKU .EXE (ok. 5 sekund)
@@ -38,7 +38,7 @@ ZBROJENIE JUKI (zakładka „Zbrojenie JUKI” u góry w ZleceniaSMT.exe)
   2a. „Uwagi PSMD” – kolumny PSMD i uwagi (jeden numer może mieć wiele wierszy,
      numer można zapisać jako PSMD1151B, PSMD 1151B albo 1151B). Przy wgrywaniu JOB CSV program szuka
      numeru PSMD i wpisuje znalezione uwagi na czerwono pod numerami zleceń (na wszystkich arkuszach i wydruku).
-     Własne uwagi: „Wpisz uwagi” na arkuszu RX albo „Dodaj / zmień własne uwagi” na ekranie Start;
+     Własne uwagi: „Wpisz uwagi” na arkuszu maszyny albo „Dodaj / zmień własne uwagi” na ekranie Start;
      tam też można wyłączyć pokazywanie uwag z importu dla programu.
   2b. Plik uwag PSMD może mieć kolumny: PSMD;Uwagi Produkcyjne;Formatka;Szablon;PCB – uwagi rozdzielone „|”
      są osobnymi uwagami; Szablon i Formatka wpisują się same (można je nadpisać na RX), PCB pokazuje się obok Szablonu.
@@ -87,8 +87,9 @@ ZBROJENIE JUKI (zakładka „Zbrojenie JUKI” u góry w ZleceniaSMT.exe)
   Wielkość liter ma znaczenie w powiązaniach, stanach magazynowych i liście elementów.
   Zakładki na górze: Start · Stany magazynowe · Uwagi PSMD · Powiązania · arkusze maszyn · Instrukcja · Ustawienia.
   Stany magazynowe: wczytanie CSV albo wklejenie z Excela (Ctrl+V), porównanie QTY / MAG dla bieżącego joba, wyszukiwarka.
-  3. Na arkuszu RX wpisujesz numer zlecenia, ilość, szablon i formatkę (PWB = ilość / płytki w formatce).
-     Arkusze 2070 i 2080 pokazują te dane bez możliwości zmiany.
+  3. Na arkuszu RX, 2070 albo 2080 wpisujesz numer zlecenia, ilość, szablon i formatkę (PWB = ilość / płytki w formatce).
+     Dane są wspólne – zmiana na jednym arkuszu od razu widać na pozostałych.
+     Ustawienia → Arkusze → „Blokuj arkusze 2070 i 2080” – wtedy dane wpisuje się tylko na RX.
      Szablon, formatka i uwagi zapamiętują się dla programu (PSMD) – wspólne dla wszystkich komputerów.
   4. Kolumna MAG = stan magazynu; czarne pole = mniej niż QTY, czerwone „brak” = nie ma w pliku stanów.
   5. DRUKUJ – wybór arkuszy, wydruk A4 poziomo i wysłanie zlecenia do Zlecenia SMT
@@ -109,7 +110,7 @@ MAKRO EXCELA „DRUKUJ”
   makrem – aplikacja sama dopisze potrzebne linijki.
   Przy każdym wydruku makro wysyła też uwagi PSMD z arkusza z nagłówkami PSMD i Uwagi
   (np. „PSMD uwagi”) do Uwag PSMD w Zbrojeniu JUKI: takie same – bez zmian, inne – z Excela,
-  nowe – dopisane. Po aktualizacji do 1.11.8 zaimportuj w Excelu nowy moduł ZleceniaSMT.bas.
+  nowe – dopisane. Po aktualizacji do 1.11.9 zaimportuj w Excelu nowy moduł ZleceniaSMT.bas.
 
 PLIKI
   index.html, zbrojenie.html, ZleceniaSMT.cs, app.ico, zbrojenie.ico, logo.png, pdf.mjs, pdf.worker.mjs, ZBUDUJ_EXE.bat
@@ -139,3 +140,6 @@ PLIKI ZBROJENIA SMT (w folderze programu)
 - zbrojenie-instrukcja.json – instrukcja obsługi
 - zbrojenie-stan\<KOMPUTER>.json – job i arkusze danego komputera
 Wszystkie komputery powinny mieć tę samą wersję ZleceniaSMT.exe.
+
+  Od 1.11.9 makro przy wydruku wysyła też powiązania (Indeks SMD → Indeks GM) i uwagi z kolumny Uwagi arkusza PSMD historia
+  (dopisywane do zleceń jako zwykła uwaga). Program na NAS: przypinanie do paska zadań działa przez skrót w menu Start.

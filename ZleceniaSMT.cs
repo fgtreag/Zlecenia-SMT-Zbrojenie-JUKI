@@ -40,12 +40,12 @@ using Microsoft.Web.WebView2.Core;
 #endif
 [assembly: AssemblyProduct("Zlecenia SMT")]
 [assembly: AssemblyDescription("Ewidencja zleceń SMT")]
-[assembly: AssemblyVersion("1.11.8.0")]
-[assembly: AssemblyFileVersion("1.11.8.0")]
+[assembly: AssemblyVersion("1.11.12.0")]
+[assembly: AssemblyFileVersion("1.11.12.0")]
 
 static class Program
 {
-    const string VERSION = "1.11.8";
+    const string VERSION = "1.11.12";
     const string BK_PREFIX = "ZleceniaSMT_kopia_";
     const int BK_KEEP = 10;
 #if ADMIN
@@ -205,7 +205,7 @@ static class Program
                 Guid fmt = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3");
                 if (ico != null) SetProp(ps, fmt, 3, ico + ",0");                     // RelaunchIconResource
                 SetProp(ps, fmt, 4, TITLE);                                             // RelaunchDisplayNameResource
-                SetProp(ps, fmt, 2, "\"" + Application.ExecutablePath + "\"");          // RelaunchCommand
+                SetProp(ps, fmt, 2, RelaunchCommand());                                 // RelaunchCommand (na NAS – przez lokalny explorer.exe)
                 SetProp(ps, fmt, 5, APPID);                         // ID (na końcu)
                 ps.Commit();
                 Marshal.ReleaseComObject(ps);
@@ -213,6 +213,76 @@ static class Program
         }
         catch { }
     }
+    // program na dysku sieciowym (NAS, \\serwer\... albo litera zmapowanego dysku)
+    public static bool OnNetwork()
+    {
+        try
+        {
+            string exe = Application.ExecutablePath;
+            if (exe.StartsWith(@"\\")) return true;
+            return new DriveInfo(Path.GetPathRoot(exe)).DriveType == DriveType.Network;
+        }
+        catch { return false; }
+    }
+    // Windows nie pozwala przypiąć do paska zadań programu uruchomionego z dysku sieciowego –
+    // wtedy przypięty skrót uruchamia program przez lokalny explorer.exe (ten sam program na NAS)
+    static string ExplorerExe() { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"); }
+    static string RelaunchCommand()
+    {
+        string exe = Application.ExecutablePath;
+        return OnNetwork() ? "\"" + ExplorerExe() + "\" \"" + exe + "\"" : "\"" + exe + "\"";
+    }
+    // skrót w menu Start z tym samym AppUserModelID co okno – dzięki niemu „Przypnij do paska zadań” działa także na NAS
+    public static string EnsureStartShortcut(string dir)
+    {
+        string exe = Application.ExecutablePath, lnk = Path.Combine(dir, TITLE + ".lnk");
+        bool net = OnNetwork();
+        string target = net ? ExplorerExe() : exe, args = net ? "\"" + exe + "\"" : "";
+        Directory.CreateDirectory(dir);
+        IShellLinkW sl = (IShellLinkW)new ShellLinkCo();
+        try
+        {
+            if (File.Exists(lnk))
+            {
+                try
+                {
+                    ((IPersistFile)sl).Load(lnk, 0);
+                    StringBuilder tp = new StringBuilder(1024), ar = new StringBuilder(2048);
+                    sl.GetPath(tp, tp.Capacity, IntPtr.Zero, 0); sl.GetArguments(ar, ar.Capacity);
+                    string id = GetLinkId(sl);
+                    if (string.Equals(tp.ToString(), target, StringComparison.OrdinalIgnoreCase) && ar.ToString() == args && id == APPID) return lnk;   // aktualny – nic nie zmieniamy
+                }
+                catch { }
+                Marshal.ReleaseComObject(sl); sl = (IShellLinkW)new ShellLinkCo();
+            }
+            sl.SetPath(target);
+            sl.SetArguments(args);
+            sl.SetWorkingDirectory(Path.GetDirectoryName(exe));
+            string ico = LocalIconPath();
+            sl.SetIconLocation(ico ?? exe, 0);
+            sl.SetDescription("Zlecenia SMT – zlecenia produkcyjne SMT");
+            IPropertyStore ps = (IPropertyStore)sl;
+            SetProp(ps, new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), 5, APPID);   // System.AppUserModel.ID
+            ps.Commit();
+            ((IPersistFile)sl).Save(lnk, true);
+            return lnk;
+        }
+        finally { try { Marshal.ReleaseComObject(sl); } catch { } }
+    }
+    static string GetLinkId(IShellLinkW sl)
+    {
+        try
+        {
+            PropertyKey k = new PropertyKey(); k.fmtid = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"); k.pid = 5;
+            PropVariant v = new PropVariant();
+            if (((IPropertyStore)sl).GetValue(ref k, v) != 0 || v.vt != 31 || v.p == IntPtr.Zero) return "";
+            string r = Marshal.PtrToStringUni(v.p);
+            Marshal.FreeCoTaskMem(v.p);
+            return r;
+        }
+        catch { return ""; }
+    }
+    static string StartMenuDir() { return Environment.GetFolderPath(Environment.SpecialFolder.Programs); }
     static void SetProp(IPropertyStore ps, Guid fmt, uint pid, string val)
     {
         PropertyKey k = new PropertyKey(); k.fmtid = fmt; k.pid = pid;
@@ -340,6 +410,8 @@ static class Program
 #endif
             // licznik komputerów (Zbrojenie JUKI ma osobną listę: folder „obecnosc-zbrojenie”)
             Thread pr = new Thread(PresenceLoop); pr.IsBackground = true; pr.Start();
+            // skrót w menu Start z AppUserModelID – przypinanie do paska zadań działa także z dysku NAS
+            Thread lnkT = new Thread(delegate () { try { EnsureStartShortcut(StartMenuDir()); } catch { } }); lnkT.IsBackground = true; lnkT.SetApartmentState(ApartmentState.STA); lnkT.Start();
 
             // 1) własne okno aplikacji (WebView2, bez paska przeglądarki); 2) awaryjnie okno Edge
             if (!TryRunAppWindow(url))
@@ -1352,8 +1424,10 @@ static class Program
                 // skrót na pulpicie i w menu Start (potem: prawy przycisk → Przypnij do paska zadań)
                 string exe = Application.ExecutablePath, made = "";
                 string[] dirs = { Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "") };
+                try { made = EnsureStartShortcut(StartMenuDir()); } catch { }
                 foreach (string d in dirs)
                 {
+                    if (d == dirs[1]) continue;   // menu Start – wyżej (z AppUserModelID, działa też na NAS)
                     try
                     {
                         string lnk = Path.Combine(d, "Zlecenia SMT.lnk");
@@ -1361,7 +1435,9 @@ static class Program
                         object sh = Activator.CreateInstance(t);
                         object sc = t.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, sh, new object[] { lnk });
                         Type st = sc.GetType();
-                        st.InvokeMember("TargetPath", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { exe });
+                        bool net = OnNetwork();
+                        st.InvokeMember("TargetPath", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { net ? ExplorerExe() : exe });
+                        if (net) st.InvokeMember("Arguments", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { "\"" + exe + "\"" });
                         st.InvokeMember("WorkingDirectory", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { Path.GetDirectoryName(exe) });
                         st.InvokeMember("IconLocation", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { (LocalIconPath() ?? exe) + ",0" });
                         st.InvokeMember("Description", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { "Zlecenia SMT – zlecenia produkcyjne SMT" });
@@ -2306,6 +2382,42 @@ class StyledBox : Form
         MouseMove += delegate (object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Location = new Point(Location.X + e.X - drag.X, Location.Y + e.Y - drag.Y); };
         Paint += delegate (object s, PaintEventArgs e) { using (Pen p = new Pen(Color.FromArgb(51, 65, 85))) e.Graphics.DrawRectangle(p, 0, 0, Width - 1, Height - 1); };
     }
+}
+
+// skrót .lnk (IShellLink) – do skrótu w menu Start z AppUserModelID
+[ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+class ShellLinkCo { }
+[ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IShellLinkW
+{
+    void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszFile, int cch, IntPtr pfd, uint fFlags);
+    void GetIDList(out IntPtr ppidl);
+    void SetIDList(IntPtr pidl);
+    void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszName, int cch);
+    void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string pszName);
+    void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszDir, int cch);
+    void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string pszDir);
+    void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszArgs, int cch);
+    void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string pszArgs);
+    void GetHotkey(out short pwHotkey);
+    void SetHotkey(short wHotkey);
+    void GetShowCmd(out int piShowCmd);
+    void SetShowCmd(int iShowCmd);
+    void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszIconPath, int cch, out int piIcon);
+    void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string pszIconPath, int iIcon);
+    void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string pszPathRel, uint dwReserved);
+    void Resolve(IntPtr hwnd, uint fFlags);
+    void SetPath([MarshalAs(UnmanagedType.LPWStr)] string pszFile);
+}
+[ComImport, Guid("0000010b-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IPersistFile
+{
+    void GetClassID(out Guid pClassID);
+    [PreserveSig] int IsDirty();
+    void Load([MarshalAs(UnmanagedType.LPWStr)] string pszFileName, uint dwMode);
+    void Save([MarshalAs(UnmanagedType.LPWStr)] string pszFileName, [MarshalAs(UnmanagedType.Bool)] bool fRemember);
+    void SaveCompleted([MarshalAs(UnmanagedType.LPWStr)] string pszFileName);
+    void GetCurFile([MarshalAs(UnmanagedType.LPWStr)] out string ppszFileName);
 }
 
 // interfejs właściwości okna (ikona i nazwa programu na pasku zadań)
