@@ -40,12 +40,12 @@ using Microsoft.Web.WebView2.Core;
 #endif
 [assembly: AssemblyProduct("Zlecenia SMT")]
 [assembly: AssemblyDescription("Ewidencja zleceń SMT")]
-[assembly: AssemblyVersion("1.11.12.0")]
-[assembly: AssemblyFileVersion("1.11.12.0")]
+[assembly: AssemblyVersion("1.11.13.0")]
+[assembly: AssemblyFileVersion("1.11.13.0")]
 
 static class Program
 {
-    const string VERSION = "1.11.12";
+    const string VERSION = "1.11.13";
     const string BK_PREFIX = "ZleceniaSMT_kopia_";
     const int BK_KEEP = 10;
 #if ADMIN
@@ -224,20 +224,65 @@ static class Program
         }
         catch { return false; }
     }
-    // Windows nie pozwala przypiąć do paska zadań programu uruchomionego z dysku sieciowego –
-    // wtedy przypięty skrót uruchamia program przez lokalny explorer.exe (ten sam program na NAS)
-    static string ExplorerExe() { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"); }
-    static string RelaunchCommand()
+    // Windows 10/11 nie pozwala przypiąć do paska zadań programu z dysku sieciowego – dlatego przy uruchomieniu z NAS
+    // program kopiuje się jako mały lokalny starter do %LOCALAPPDATA%\...\Start (plik start.txt = ścieżka na NAS);
+    // przypięta ikona i skrót w menu Start uruchamiają starter, a ten od razu uruchamia program z NAS i się zamyka
+    static string LauncherDir() { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), LOCALDIR, "Start"); }
+    static string LauncherExe() { return Path.Combine(LauncherDir(), Path.GetFileName(Application.ExecutablePath)); }
+    static string LauncherTarget()
     {
-        string exe = Application.ExecutablePath;
-        return OnNetwork() ? "\"" + ExplorerExe() + "\" \"" + exe + "\"" : "\"" + exe + "\"";
+        try
+        {
+            string me = Path.GetFullPath(Application.ExecutablePath), dir = Path.GetFullPath(LauncherDir());
+            if (!string.Equals(Path.GetDirectoryName(me).TrimEnd('\\'), dir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return null;
+            string f = Path.Combine(dir, "start.txt");
+            if (!File.Exists(f)) return null;
+            string t = File.ReadAllText(f, Encoding.UTF8).Trim();
+            if (t.Length == 0 || string.Equals(Path.GetFullPath(t), me, StringComparison.OrdinalIgnoreCase)) return null;
+            return t;
+        }
+        catch { return null; }
     }
+    static readonly object launcherLock = new object();
+    static bool launcherOk = false;
+    // przygotuj lokalny starter (tylko gdy program działa z NAS); true = starter gotowy
+    static bool EnsureLauncher()
+    {
+        lock (launcherLock)
+        {
+            if (launcherOk) return true;
+            if (!OnNetwork()) return false;
+            try
+            {
+                string exe = Application.ExecutablePath, dst = LauncherExe(), txt = Path.Combine(LauncherDir(), "start.txt");
+                Directory.CreateDirectory(LauncherDir());
+                FileInfo a = new FileInfo(exe), b = new FileInfo(dst);
+                if (!b.Exists || b.Length != a.Length || b.LastWriteTimeUtc != a.LastWriteTimeUtc)
+                {
+                    try { File.Copy(exe, dst, true); File.SetLastWriteTimeUtc(dst, a.LastWriteTimeUtc); }
+                    catch { if (!b.Exists) return false; }   // starter akurat uruchomiony – zostaje poprzednia kopia (też działa)
+                }
+                // biblioteki WebView2 obok startera (program w nim tylko przekazuje uruchomienie, ale bez nich .NET mógłby nie wystartować)
+                foreach (string dll in Directory.GetFiles(Path.GetDirectoryName(exe), "*.dll"))
+                {
+                    try { string d2 = Path.Combine(LauncherDir(), Path.GetFileName(dll)); if (!File.Exists(d2) || new FileInfo(d2).Length != new FileInfo(dll).Length) File.Copy(dll, d2, true); } catch { }
+                }
+                string cur = File.Exists(txt) ? File.ReadAllText(txt, Encoding.UTF8).Trim() : "";
+                if (cur != exe) File.WriteAllText(txt, exe, new UTF8Encoding(false));
+                launcherOk = true;
+                return true;
+            }
+            catch { return false; }
+        }
+    }
+    // co uruchamia przypięta ikona: na NAS – lokalny starter, lokalnie – sam program
+    static string StartExe() { return EnsureLauncher() ? LauncherExe() : Application.ExecutablePath; }
+    static string RelaunchCommand() { return "\"" + StartExe() + "\""; }
     // skrót w menu Start z tym samym AppUserModelID co okno – dzięki niemu „Przypnij do paska zadań” działa także na NAS
     public static string EnsureStartShortcut(string dir)
     {
         string exe = Application.ExecutablePath, lnk = Path.Combine(dir, TITLE + ".lnk");
-        bool net = OnNetwork();
-        string target = net ? ExplorerExe() : exe, args = net ? "\"" + exe + "\"" : "";
+        string target = StartExe(), args = "";
         Directory.CreateDirectory(dir);
         IShellLinkW sl = (IShellLinkW)new ShellLinkCo();
         try
@@ -257,7 +302,7 @@ static class Program
             }
             sl.SetPath(target);
             sl.SetArguments(args);
-            sl.SetWorkingDirectory(Path.GetDirectoryName(exe));
+            sl.SetWorkingDirectory(Path.GetDirectoryName(target));
             string ico = LocalIconPath();
             sl.SetIconLocation(ico ?? exe, 0);
             sl.SetDescription("Zlecenia SMT – zlecenia produkcyjne SMT");
@@ -324,6 +369,18 @@ static class Program
     [STAThread]
     static int Main()
     {
+        // lokalny starter (kopia w %LOCALAPPDATA%) – uruchamia program z dysku NAS i od razu się zamyka
+        string fwd = LauncherTarget();
+        if (fwd != null)
+        {
+            if (File.Exists(fwd))
+            {
+                try { Process.Start(new ProcessStartInfo(fwd) { WorkingDirectory = Path.GetDirectoryName(fwd), UseShellExecute = true }); return 0; }
+                catch (Exception ex) { StyledBox.Show(TITLE, "Nie udało się uruchomić programu z dysku sieciowego.", fwd + "\n" + ex.Message); return 1; }
+            }
+            StyledBox.Show(TITLE, "Brak dostępu do programu na dysku sieciowym (NAS).", "Sprawdź, czy dysk sieciowy jest podłączony:\n" + fwd);
+            return 1;
+        }
         bool created;
         Mutex mutex = new Mutex(true, MUTEX, out created);
         if (!created)
@@ -1435,9 +1492,7 @@ static class Program
                         object sh = Activator.CreateInstance(t);
                         object sc = t.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, sh, new object[] { lnk });
                         Type st = sc.GetType();
-                        bool net = OnNetwork();
-                        st.InvokeMember("TargetPath", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { net ? ExplorerExe() : exe });
-                        if (net) st.InvokeMember("Arguments", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { "\"" + exe + "\"" });
+                        st.InvokeMember("TargetPath", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { StartExe() });
                         st.InvokeMember("WorkingDirectory", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { Path.GetDirectoryName(exe) });
                         st.InvokeMember("IconLocation", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { (LocalIconPath() ?? exe) + ",0" });
                         st.InvokeMember("Description", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { "Zlecenia SMT – zlecenia produkcyjne SMT" });
@@ -2246,7 +2301,8 @@ class AppForm : Form
             SetPS(ps, "ShouldPrintSelectionOnly", false);
             SetPS(ps, "ScaleFactor", 1.0);
             SetPS(ps, "PagesPerSide", 1);
-            SetPS(ps, "PageWidth", orient == "portrait" ? 8.27 : 11.69); SetPS(ps, "PageHeight", orient == "portrait" ? 11.69 : 8.27);   // A4
+            // rozmiar papieru: NIE wymuszamy (wcześniej 8,27 × 11,69 cala) – sterownik traktował to jako papier niestandardowy i zmniejszał
+            // cały wydruk do obszaru wydruku (szersze białe pasy po bokach niż przy drukowaniu z okna); teraz papier drukarki (A4), jak w oknie drukowania
             SetPS(ps, "MarginTop", 0); SetPS(ps, "MarginBottom", 0); SetPS(ps, "MarginLeft", 0); SetPS(ps, "MarginRight", 0);
             SetPS(ps, "Copies", copies);
             if (printer.Length > 0) SetPS(ps, "PrinterName", printer);

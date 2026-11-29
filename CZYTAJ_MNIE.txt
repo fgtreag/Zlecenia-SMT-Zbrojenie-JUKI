@@ -1,4 +1,4 @@
-ZLECENIA SMT + ZBROJENIE JUKI v1.11.12
+ZLECENIA SMT + ZBROJENIE JUKI v1.11.13
 ===================================
 
 BUDOWANIE PLIKU .EXE (ok. 5 sekund)
@@ -142,4 +142,4 @@ PLIKI ZBROJENIA SMT (w folderze programu)
 Wszystkie komputery powinny mieć tę samą wersję ZleceniaSMT.exe.
 
   Od 1.11.9 makro przy wydruku wysyła też powiązania (Indeks SMD → Indeks GM) i uwagi z kolumny Uwagi arkusza PSMD historia
-  (dopisywane do zleceń jako zwykła uwaga). Program na NAS: przypinanie do paska zadań działa przez skrót w menu Start.
+  (dopisywane do zleceń jako zwykła uwaga). Program na NAS: przypinanie do paska zadań działa przez lokalny starter (%LOCALAPPDATA%\ZleceniaSMT\Start) – od 1.11.13.

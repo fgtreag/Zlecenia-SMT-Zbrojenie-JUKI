@@ -1,7 +1,11 @@
 ZLECENIA SMT + ZBROJENIE JUKI – HISTORIA ZMIAN
 =============================================
 Każda nowa wersja jest dopisywana NA GÓRZE tego pliku (najnowsza pierwsza).
-Numer wersji widać w programie obok nazwy (np. v1.11.12).
+Numer wersji widać w programie obok nazwy (np. v1.11.13).
+
+v1.11.13 (28.11.2026)
+  - Zbrojenie JUKI – cichy wydruk (DRUKUJ po zapamiętaniu ustawień) wygląda teraz tak samo jak pierwszy wydruk z okna drukowania. Program nie wymusza już rozmiaru papieru 8,27 × 11,69 cala – sterownik traktował to jako papier niestandardowy i zmniejszał cały wydruk (szersze białe pasy po bokach, mniejsza tabela). Teraz używany jest papier drukarki (A4), tak jak w oknie drukowania.
+  - Pasek zadań na NAS (Windows 10/11): przy uruchomieniu z dysku sieciowego program kopiuje się jako mały lokalny starter do %LOCALAPPDATA%\ZleceniaSMT\Start (start.txt = ścieżka na NAS). Przypięta ikona i skrót w menu Start uruchamiają ten lokalny starter, a on od razu uruchamia program z NAS – Windows pozwala przypiąć program tak samo jak z folderu Pobrane. Zamiast Eksploratora Windows (wersja 1.11.9 – Windows 10 tego nie przyjmował). Gdy NAS jest niedostępny – komunikat ze ścieżką. Odepnij starą ikonę, uruchom program z NAS i przypnij ponownie.
 
 v1.11.12 (27.11.2026)
   - Zbrojenie JUKI – Ustawienia → Arkusze: nowa opcja „Okno »Uzupełnij dane programu« na arkuszach 2070 i 2080”. Włączona (domyślnie, jak dotąd) – okno uzupełniania szablonu, PCB, formatki i uwag pojawia się też po przełączeniu na 2070 / 2080. Wyłączona – tylko na RX; na 2070 / 2080 zostaje przycisk ⚠ Uzupełnij.
@@ -89,7 +93,7 @@ v1.10.0 (24.11.2026)
   - Górny pasek wygląda tak samo w 3 częściach (Zlecenia SMT, Zbrojenie JUKI, Zbrojenie Panasonic): licznik „N komputery”, przełącznik motywu Ciemny / Jasny (w Zlecenia SMT zamiast samej ikonki) i czerwony przycisk Zamknij – te same rozmiary, kolory i czcionki.
 
 v1.9.9 (24.11.2026)
-  - Zbrojenie JUKI: znaczek wersji (np. v1.11.12) wygląda tak samo jak w Zlecenia SMT.
+  - Zbrojenie JUKI: znaczek wersji (np. v1.11.13) wygląda tak samo jak w Zlecenia SMT.
 
 v1.9.8 (24.11.2026)
   - Nowa część „Zbrojenie Panasonic” w przełączniku u góry (obok Zlecenia SMT i Zbrojenie JUKI) – na razie strona „Work in progress” (w przygotowaniu); u góry: na ilu komputerach otwarty jest program, przełącznik motywu Ciemny / Jasny i przycisk Zamknij.

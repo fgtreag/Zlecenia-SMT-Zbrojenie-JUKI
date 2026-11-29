@@ -586,7 +586,7 @@ body:has(.overlay) .toast{max-width:340px}
    • arkusz dla każdej maszyny; numer zlecenia, ilość, szablon i formatkę wpisuje się na każdym arkuszu (RX, 2070, 2080) – dane są wspólne
    • DRUKUJ → wydruk + zlecenia wysłane do Zlecenia SMT (folder „skrzynka”, ten sam format co makro Excela)
    ===================================================================== */
-const APP_VERSION = "1.11.12";
+const APP_VERSION = "1.11.13";
 // 2 w 1: Zbrojenie JUKI działa jako zakładka w oknie Zlecenia SMT (ramka) – okno, drukowanie i motyw należą do Zlecenia SMT
 const EMBED = (() => { try { return window.parent !== window && /[?&]embed=1/.test(location.search) && !!window.parent.document; } catch (e) { return false; } })();
 const WV = (() => { try { return EMBED ? (window.parent.chrome && window.parent.chrome.webview) || null : (window.chrome && window.chrome.webview) || null; } catch (e) { return null; } })();

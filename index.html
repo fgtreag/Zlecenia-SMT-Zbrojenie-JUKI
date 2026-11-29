@@ -1838,8 +1838,12 @@ tr.partial td{background-color:rgba(148,163,184,.13)}
    Przy KAŻDEJ zmianie aplikacji: podnieś APP_VERSION i dopisz wpis
    na początek CHANGELOG (pierwszy wpis = AKTUALNA).
    ===================================================================== */
-const APP_VERSION = "1.11.12";
+const APP_VERSION = "1.11.13";
 const CHANGELOG = [
+  { v:"1.11.13", date:"28.11.2026", items:[
+    "Zbrojenie JUKI – cichy wydruk (DRUKUJ po zapamiętaniu ustawień) wygląda teraz tak samo jak pierwszy wydruk z okna drukowania. Program nie wymusza już rozmiaru papieru 8,27 × 11,69 cala – sterownik traktował to jako papier niestandardowy i zmniejszał cały wydruk (szersze białe pasy po bokach, mniejsza tabela). Teraz używany jest papier drukarki (A4), tak jak w oknie drukowania.",
+    "Pasek zadań na NAS (Windows 10/11): przy uruchomieniu z dysku sieciowego program kopiuje się jako mały lokalny starter do %LOCALAPPDATA%\\ZleceniaSMT\\Start (start.txt = ścieżka na NAS). Przypięta ikona i skrót w menu Start uruchamiają ten lokalny starter, a on od razu uruchamia program z NAS – Windows pozwala przypiąć program tak samo jak z folderu Pobrane. Zamiast Eksploratora Windows (wersja 1.11.9 – Windows 10 tego nie przyjmował). Gdy NAS jest niedostępny – komunikat ze ścieżką. Odepnij starą ikonę, uruchom program z NAS i przypnij ponownie."
+  ]},
   { v:"1.11.12", date:"27.11.2026", items:[
     "Zbrojenie JUKI – Ustawienia → Arkusze: nowa opcja „Okno »Uzupełnij dane programu« na arkuszach 2070 i 2080”. Włączona (domyślnie, jak dotąd) – okno uzupełniania szablonu, PCB, formatki i uwag pojawia się też po przełączeniu na 2070 / 2080. Wyłączona – tylko na RX; na 2070 / 2080 zostaje przycisk ⚠ Uzupełnij."
   ]},
@@ -7313,7 +7317,7 @@ renderSettings = function () {
     '<div><b>1</b><span>Uruchom program i kliknij <b>prawym przyciskiem</b> jego ikonę na pasku zadań.</span></div>' +
     '<div><b>2</b><span>Wybierz <b>Przypnij do paska zadań</b> – ikona zostanie na stałe.</span></div>' +
     '<div><b>3</b><span>Albo utwórz skrót poniżej (pulpit + menu Start) i przypnij go z menu Start.</span></div></div>' +
-    '<small class="tb-note">Program na dysku sieciowym (NAS): przypinanie też działa – skrót i przypięta ikona uruchamiają program z NAS przez Eksplorator Windows. Po aktualizacji do 1.11.9 odepnij starą ikonę i przypnij ponownie.</small>' +
+    '<small class="tb-note">Program na dysku sieciowym (NAS): przypinanie też działa – przypięta ikona uruchamia lokalny starter, a on program z NAS. Po aktualizacji do 1.11.13 odepnij starą ikonę, uruchom program z NAS i przypnij ponownie.</small>' +
     '<div class="row" style="gap:8px;margin-top:12px"><button class="btn primary" id="tbShortcut">Utwórz skrót na pulpicie i w menu Start</button><span class="tb-mode" id="tbMode"></span></div>' +
     '<small class="tb-note">Gdy coś jest <b>PILNE</b>, ikona programu na pasku zadań miga czerwonym wykrzyknikiem (tylko gdy program jest otwarty).</small></div></div>');
   $$("#srchPanel .srch-opt").forEach(b => b.onclick = async () => {
