@@ -40,12 +40,12 @@ using Microsoft.Web.WebView2.Core;
 #endif
 [assembly: AssemblyProduct("Zlecenia SMT")]
 [assembly: AssemblyDescription("Ewidencja zleceń SMT")]
-[assembly: AssemblyVersion("1.11.13.0")]
-[assembly: AssemblyFileVersion("1.11.13.0")]
+[assembly: AssemblyVersion("1.13.19.0")]
+[assembly: AssemblyFileVersion("1.13.19.0")]
 
 static class Program
 {
-    const string VERSION = "1.11.13";
+    const string VERSION = "1.13.19";
     const string BK_PREFIX = "ZleceniaSMT_kopia_";
     const int BK_KEEP = 10;
 #if ADMIN
@@ -410,7 +410,8 @@ static class Program
             // Zbrojenie JUKI: wspólne dane (uwagi i szablony programów, historia wysłanych zleceń, stany magazynu)
             files["zbrojenie"] = Path.Combine(baseDir, "zbrojenie-dane.json");
             files["instrukcja"] = Path.Combine(baseDir, "zbrojenie-instrukcja.json");   // instrukcja obsługi (tekst + zdjęcia)
-            files["zuzycie"] = Path.Combine(baseDir, "zbrojenie-zuzycie.json");          // zużycie materiałów z wydrukowanych jobów (osobno – wspólny plik zostaje mały)
+            files["zuzycie"] = Path.Combine(baseDir, "zbrojenie-zuzycie.json");
+            files["zbrojenie-historia"] = Path.Combine(baseDir, "zbrojenie-historia.json");   // ostatnie joby ze wszystkich komputerów          // zużycie materiałów z wydrukowanych jobów (osobno – wspólny plik zostaje mały)
             // stan bieżącego joba Zbrojenia – osobno dla każdego komputera (dwie linie nie nadpisują sobie arkuszy)
             {
                 string pcName = Environment.MachineName;
@@ -448,12 +449,9 @@ static class Program
             }
             catch { }
 
-            int port = FreePort();
-            listener = new HttpListener();
-            listener.Prefixes.Add("http://localhost:" + port + "/");
-            // duże załączniki (do 5 GB) – dłuższy czas na przesłanie treści żądania
-            try { listener.TimeoutManager.EntityBody = TimeSpan.FromHours(2); listener.TimeoutManager.DrainEntityBody = TimeSpan.FromHours(2); } catch { }
-            listener.Start();
+            // stały port dla tego komputera i użytkownika Windows – ustawienia okna (tryb ciemny/jasny, sortowanie, ostatnia zakładka…)
+            // są zapisane w przeglądarce dla adresu http://localhost:PORT, więc przy losowym porcie ginęły po każdym uruchomieniu
+            int port = StartListener();
             try { listener.TimeoutManager.EntityBody = TimeSpan.FromHours(2); } catch { }
             try { Directory.CreateDirectory(Path.GetDirectoryName(PortFile())); File.WriteAllText(PortFile(), port.ToString()); } catch { }
             Thread srv = new Thread(Serve); srv.IsBackground = true; srv.Start();
@@ -710,6 +708,33 @@ static class Program
         }
     }
 
+    static string StablePortFile() { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), LOCALDIR, "port-staly.txt"); }
+    static int StartListener()
+    {
+        List<int> tryPorts = new List<int>();
+        try { int sp; if (File.Exists(StablePortFile()) && int.TryParse(File.ReadAllText(StablePortFile()).Trim(), out sp) && sp > 1024 && sp < 65536) tryPorts.Add(sp); } catch { }
+        int h = 0; foreach (char c in (Environment.UserName + "|" + LOCALDIR).ToLowerInvariant()) h = (h * 31 + c) & 0x7fffffff;
+        int basePort = 47100 + (h % 700) * 3;
+        for (int i = 0; i < 4; i++) if (!tryPorts.Contains(basePort + i)) tryPorts.Add(basePort + i);
+        tryPorts.Add(0);   // ostatecznie – dowolny wolny port
+        foreach (int tp in tryPorts)
+        {
+            int port = tp == 0 ? FreePort() : tp;
+            HttpListener l = new HttpListener();
+            try
+            {
+                l.Prefixes.Add("http://localhost:" + port + "/");
+                // duże załączniki (do 5 GB) – dłuższy czas na przesłanie treści żądania
+                try { l.TimeoutManager.EntityBody = TimeSpan.FromHours(2); l.TimeoutManager.DrainEntityBody = TimeSpan.FromHours(2); } catch { }
+                l.Start();
+            }
+            catch { try { l.Close(); } catch { } continue; }
+            listener = l;
+            if (tp != 0) try { Directory.CreateDirectory(Path.GetDirectoryName(StablePortFile())); File.WriteAllText(StablePortFile(), port.ToString()); } catch { }
+            return port;
+        }
+        throw new Exception("Nie udało się uruchomić lokalnego serwera programu (brak wolnego portu)");
+    }
     static int FreePort()
     {
         TcpListener l = new TcpListener(IPAddress.Loopback, 0);
@@ -891,6 +916,25 @@ static class Program
                 Send(res, 200, "text/javascript; charset=utf-8", lb); return;
             }
 
+            // ustawienia tego komputera i użytkownika Windows (motyw jasny/ciemny, sortowanie…) – plik lokalny, nie na dysku wspólnym
+            if (path == "/api/pcprefs")
+            {
+                string pf = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), LOCALDIR, "ustawienia-komputera.json");
+                if (method == "POST")
+                {
+                    string txt; using (StreamReader sr = new StreamReader(req.InputStream, Encoding.UTF8)) txt = sr.ReadToEnd();
+                    if (txt.Length > 200000 || !txt.TrimStart().StartsWith("{")) { SendJson(res, 400, "{\"error\":\"zły format\"}"); return; }
+                    try { Directory.CreateDirectory(Path.GetDirectoryName(pf)); string tmp = pf + ".tmp"; File.WriteAllText(tmp, txt, Utf8); if (File.Exists(pf)) File.Delete(pf); File.Move(tmp, pf); }
+                    catch (Exception ex) { SendJson(res, 500, "{\"error\":" + Js(ex.Message) + "}"); return; }
+                    SendJson(res, 200, "{\"ok\":true}");
+                    return;
+                }
+                string cur = "{}";
+                try { if (File.Exists(pf)) cur = File.ReadAllText(pf, Encoding.UTF8); } catch { }
+                if (!cur.TrimStart().StartsWith("{")) cur = "{}";
+                SendJson(res, 200, cur);
+                return;
+            }
             if (path == "/api/ping")
             {
                 SendJson(res, 200, "{\"ok\":true,\"version\":\"" + VERSION + "\",\"mode\":\"" + MODE + "\",\"dir\":" + Js(baseDir) +
@@ -1046,7 +1090,7 @@ static class Program
             {
                 // Zbrojenie JUKI → Zlecenia SMT: ten sam format co makro Excela (ZLECENIE=PSMD<TAB>data, numer, ilość szt)
                 string body = ReadBody(req).Replace("\r\n", "\n").Replace("\n", "\r\n").Trim();
-                if (body.Length == 0 || body.IndexOf("ZLECENIE=", StringComparison.OrdinalIgnoreCase) < 0) { SendJson(res, 400, "{\"error\":\"Brak zleceń do wysłania\"}"); return; }
+                if (body.Length == 0 || (body.IndexOf("ZLECENIE=", StringComparison.OrdinalIgnoreCase) < 0 && body.IndexOf("PRZYGOTOWANY=", StringComparison.OrdinalIgnoreCase) < 0)) { SendJson(res, 400, "{\"error\":\"Brak zleceń do wysłania\"}"); return; }
                 Directory.CreateDirectory(inboxDir);
                 string pcn = Environment.MachineName;
                 foreach (char ch in Path.GetInvalidFileNameChars()) pcn = pcn.Replace(ch, '_');

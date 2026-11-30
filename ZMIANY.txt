@@ -1,7 +1,93 @@
 ZLECENIA SMT + ZBROJENIE JUKI – HISTORIA ZMIAN
 =============================================
 Każda nowa wersja jest dopisywana NA GÓRZE tego pliku (najnowsza pierwsza).
-Numer wersji widać w programie obok nazwy (np. v1.11.13).
+Numer wersji widać w programie obok nazwy (np. v1.13.19).
+
+v1.13.19 (30.11.2026)
+  - Zlecenia: zlecenie ze statusem Wstrzymane nie dostaje koloru joba – ma własny różowy kolor wiersza z różowym paskiem po lewej (jak status Wstrzymane), więc od razu odróżnia się od pozostałych zleceń grupy.
+
+v1.13.18 (30.11.2026)
+  - Historia zlecenia: gdy zlecenie powstaje z wydruku (Zbrojenie JUKI albo makro Excela) dla PSMD, które było na liście „Joby do przygotowania”, historia pokazuje cały przebieg: najpierw „Job do przygotowania – dodany” (grupa, kolejność, PCB, ilości, usługa, pilne, uwagi – z datą i osobą), zmiany statusu przygotowania, potem „Przygotowano – wydrukowano listy” i dalej utworzenie zlecenia.
+
+v1.13.17 (30.11.2026)
+  - Zbrojenie JUKI – „Wymuś zamknięcie na tamtym komputerze”: pasek postępu z krokami Wysłano polecenie → Tamten komputer potwierdził → Zbrojenie JUKI zamknięte (z licznikiem sekund). Po zamknięciu blokada znika sama; gdy tamten komputer nie odpowiada 45 s – komunikat i można spróbować ponownie.
+
+v1.13.16 (30.11.2026)
+  - Kolory grup jobów bez różowego i czerwonego – nie mylą się ze statusem Wstrzymane. Kolejność: 1 fioletowy, 2 morski, 3 pomarańczowy, 4 zielony, 5 niebieski, 6 żółty, 7 turkusowy, 8 limonkowy, 9 indygo, 10 bursztynowy, 11 szmaragdowy, 12 błękitny.
+
+v1.13.15 (30.11.2026)
+  - Kolory grup jobów na liście zleceń mocniejsze – zwłaszcza w trybie jasnym (tło wiersza i pasek po lewej).
+
+v1.13.14 (30.11.2026)
+  - Zlecenia: cały wiersz zlecenia przypisanego do joba jest podświetlony kolorem jego grupy (z kolorowym paskiem po lewej) – grupy 1, 2, 3… odróżniają się na całej szerokości listy.
+
+v1.13.13 (30.11.2026)
+  - Zbrojenie JUKI: przycisk „Wymuś zamknięcie na tamtym komputerze” jest czerwony.
+
+v1.13.12 (30.11.2026)
+  - Joby do przygotowania: kolumny od Nazwy PSMD do Statusu zajmują tylko tyle miejsca, ile potrzebują (przesunięte w lewo) – kolumna „Uwagi przed przygotowaniem produkcji” jest dużo szersza.
+
+v1.13.11 (30.11.2026)
+  - Joby do przygotowania – grupy (Kilka naraz): kolejność przygotowania. W oknie „Kilka naraz” / „Edytuj grupę” strzałkami ▲▼ przy numerze wiersza ustawiasz, w jakiej kolejności joby mają być zrobione; na liście każdy job grupy ma pomarańczowy numer kolejności (1., 2., 3.…) i strzałki ▲▼ do zmiany kolejności bez otwierania okna.
+
+v1.13.10 (30.11.2026)
+  - Zbrojenie JUKI – Powiązania: gdy nazwa skrócona ma ponad 20 znaków, przycisk „Dodaj powiązanie” (i „Zapisz zmiany” w edycji) jest nieaktywny – takiego powiązania nie da się dodać ani zapisać.
+  - Zbrojenie JUKI – Powiązania: przy każdej nazwie skróconej (lista wszystkich powiązań i „Zmienione w bieżącym jobie”) ikonka kopiowania – kliknięcie kopiuje nazwę skróconą do schowka.
+
+v1.13.9 (30.11.2026)
+  - Zbrojenie JUKI: elementy zmontowane (TotalComponent) i zużycie materiałów zapisują się tylko przy wydruku – DRUKUJ (drukuj i wyślij) oraz Tylko drukuj. „Tylko wyślij” (bez drukowania) ich nie liczy.
+
+v1.13.8 (30.11.2026)
+  - Zlecenia z Excela (makro Drukuj) i ze Zbrojenia JUKI pojawiają się w aplikacji prawie od razu: skrzynka jest sprawdzana co 1 sekundę (wcześniej co 4 s).
+  - Makro Excela (moduł 1.13.8) wysyła szybciej: arkusze z powiązaniami i elementami są szukane tylko po nagłówkach (pierwsze wiersze), a całe czytany jest tylko znaleziony arkusz. Wymaga ponownego zaimportowania ZleceniaSMT.bas.
+  - Zbrojenie JUKI: elementy zmontowane (suma TotalComponent z pliku JOB) zapisują się do statystyk przy każdym DRUKUJ / Tylko wyślij – także gdy arkusze nie mają ilości do zużycia materiałów; po zapisie pokazuje się komunikat z liczbą elementów.
+
+v1.13.7 (30.11.2026)
+  - Job bez zleceń znika od razu, gdy usuniesz (albo odłączysz) wszystkie jego zlecenia – także świeżo utworzony – więc kolejny job dostaje znowu numer 1. Przy tworzeniu jobów z wydruku puste joby są usuwane przed nadaniem numeru.
+  - Makro Excela „Drukuj” (moduł 1.13.7): przy wydruku wysyła też elementy zmontowane do statystyk – z tabeli z nagłówkami Data i Suma Total Component (wszystkie wiersze, aplikacja dopisuje tylko nowe) albo sumę kolumny TotalComponent z zaimportowanego pliku JOB (z nazwą pliku i programami). Wpisy widać w Ustawienia → Elementy zmontowane (można usunąć ze statystyk). Wymaga ponownego zaimportowania ZleceniaSMT.bas.
+
+v1.13.6 (30.11.2026)
+  - Nazwa joba przy zleceniu: po 4 numery programów w linii, kolejne w następnej linii (np. 8 programów = 2 linie). Gdy nazwa ma więcej niż 4 numery (nie mieści się pod PSMD), plakietka joba jest pod numerem zlecenia.
+  - Job, którego wszystkie zlecenia zostały usunięte albo odłączone, sam znika (numer grupy znowu wolny) – koniec z komunikatem „Nr 1 ma już job…” dla nieistniejącej grupy.
+
+v1.13.5 (30.11.2026)
+  - Joby do przygotowania: usuwanie po wydruku działa pewniej – program co kilkanaście sekund (i po każdym odczycie skrzynki) szuka po numerze PSMD, czy job z listy został wydrukowany PO dodaniu do listy: w Zbrojeniu JUKI (zapis zużycia z DRUKUJ) albo makrem Excela „Drukuj” (zlecenie z tym PSMD). Jeśli tak – usuwa go z „Joby do przygotowania” (wpis w logach i komunikat).
+
+v1.13.4 (30.11.2026)
+  - Usunięte podpowiedzi „Wcześniej użyte PSMD” i „Wcześniej użyte numery PCB” w całej aplikacji (Joby do przygotowania, dodawanie i edycja zleceń, dodawanie kilku naraz).
+  - Joby przy zleceniach: każdy numer grupy ma własny kolor (grupa 1 fioletowa, 2 morska, 3 pomarańczowa, 4 różowa, 5 zielona, 6 niebieska…) – sąsiednie joby się nie zlewają.
+
+v1.13.3 (30.11.2026)
+  - Nazwa automatycznego joba (wydruk w Zbrojeniu JUKI albo makrem Excela): same numery programów po przecinku, w kolejności programów – bez „PSMD” (np. „996, 953, 1018”).
+
+v1.13.2 (30.11.2026)
+  - Edycja joba z listy zleceń: kliknięcie plakietki joba przy zleceniu albo prawy przycisk na zleceniu → „Edytuj job”. W oknie joba: nazwa, opis, termin, numer grupy, usługa, lista zleceń w jobie (× odłącza zlecenie, ↶ cofa), „+ Dodaj zlecenia do joba…” i „Usuń job”.
+
+v1.13.1 (30.11.2026)
+  - Makro Excela „Drukuj”: zlecenia z jednego wydruku od razu trafiają do nowego joba (grupy) o nazwie z ich numerów PSMD – tak samo jak po wydruku w Zbrojeniu JUKI (najmniejszy wolny numer grupy, job znika, gdy wszystkie zlecenia są Zakończone albo Wstrzymane). Nie wymaga nowego modułu .bas.
+  - Instrukcja: spis rozdziałów po lewej przewija się osobno (kółkiem myszy nad spisem), a nie razem z całą stroną.
+
+v1.13.0 (30.11.2026)
+  - Joby tworzą się same: po wydrukowaniu arkuszy w Zbrojeniu JUKI z wysłaniem zleceń powstaje job o nazwie z numerów PSMD programów z arkuszy, z wysłanymi zleceniami od razu przypisanymi. Numer grupy = najmniejszy wolny (jest grupa 1 → nowa to 2). Gdy wszystkie zlecenia joba są Zakończone albo Wstrzymane – job znika razem z nazwą i numerem grupy.
+  - Zakładka Joby usunięta – job widać przy zleceniu pod nazwą PSMD (plakietka z numerem grupy i nazwą); kliknięcie plakietki otwiera edycję joba (nazwa, numer grupy, termin, usługa, Usuń job).
+  - Zbrojenie JUKI – DRUKUJ: zlecenie, które w Zlecenia SMT ma status Wstrzymane, jest od razu zaznaczone do wysłania (kontynuacja).
+  - Pytanie „Kontynuować zlecenie?” pojawia się tylko na komputerze, z którego wysłano zlecenie (Zbrojenie JUKI albo makro Excela), gdy program jest tam otwarty – nie na pozostałych.
+  - Jedna instrukcja obsługi dla całego programu (Ustawienia → Instrukcja): dopisane rozdziały o Zbrojeniu JUKI (start, arkusze, drukowanie i wysyłanie, uwagi PSMD i powiązania, kilka komputerów), Narzędziach, automatycznych jobach i statystyce elementów. W Zbrojeniu JUKI przycisk „📖 Instrukcja” otwiera tę samą instrukcję; dawna edytowalna instrukcja Zbrojenia jest jako „📝 Dodatkowe opisy”.
+  - Motyw jasny/ciemny i pozostałe ustawienia komputera zapisują się też w pliku %LOCALAPPDATA%\ZleceniaSMT\ustawienia-komputera.json – zostają po wyłączeniu komputera i przy każdym uruchomieniu.
+  - Statystyki – Ustawienia → Elementy zmontowane: import statystyki elementów z Excela (kolumny Data, Nazwa pliku, Program, Suma Total Component – ilość przypisywana do miesiąca z daty, ponowny import nie dubluje) oraz lista wszystkich wpisów (nazwa z programów joba, plik, data, ilość) z przyciskiem „Usuń ze statystyk” / „Przywróć”.
+  - Zbrojenie JUKI – Powiązania: „Dodaj powiązanie ręcznie” pod tabelą „Zmienione w bieżącym jobie”; kierunek Nazwa magazynowa → Nazwa skrócona. Makro Excela (moduł 1.13.0) rozpoznaje nagłówki Indeks SMD / Nazwa skrócona i Indeks GM / Nazwa magazynowa.
+
+v1.12.0 (30.11.2026)
+  - Zbrojenie JUKI – komunikat „Zbrojenie JUKI jest już otwarte na innym komputerze” (tryb „tylko 1 komputer”): nowy przycisk „Wymuś zamknięcie na tamtym komputerze”. Tamten komputer zamyka Zbrojenie JUKI (w trybie 2 w 1 przełącza się na Zlecenia SMT) i dostaje komunikat, kto to zrobił; ten komputer odblokowuje się w ciągu kilkunastu sekund.
+  - Zbrojenie JUKI – Ustawienia → „Ostatnie joby”: wspólna historia ze wszystkich komputerów (nowy plik zbrojenie-historia.json, do 20 jobów, przy każdym nazwa komputera). Job wczytany na jednym komputerze widać i można przywrócić na każdym.
+  - Ustawienia każdego komputera (tryb ciemny/jasny, sortowanie, liczba na stronie, ostatnio otwarta część programu…) zapamiętują się na stałe: program używa stałego adresu (portu) dla komputera i użytkownika Windows – wcześniej port był losowy przy każdym uruchomieniu i ustawienia ginęły. Ustaw je raz po aktualizacji.
+  - Statystyki miesięczne i roczne: nowy wykres „Elementy zmontowane” pod wykresem ilości – suma kolumny TotalComponent z pliku JOB (CSV) każdego joba wydrukowanego w Zbrojeniu JUKI, liczona w miesiącu wydruku (także wcześniejsze wydruki z zapisanego zużycia materiałów).
+  - Joby do przygotowania: po wydrukowaniu joba w Zbrojeniu JUKI jego PSMD same znikają z listy „Joby do przygotowania” (wpis w logach i komunikat).
+  - Zbrojenie JUKI – Powiązania: „Indeks SMD” → „Nazwa skrócona”, „Indeks GM” → „Nazwa magazynowa”; na liście i w tabelach po lewej Nazwa magazynowa (← Nazwa skrócona); dodawanie i edycja powiązania poziomo, w tej samej kolejności (Enter przechodzi do następnego pola, w ostatnim dodaje). Import z Excela rozpoznaje stare i nowe nagłówki.
+  - Nowa górna zakładka „Narzędzia” obok Zbrojenia JUKI – tam jest „Nowe pliki BOM do JUKI” (dawniej zakładka NEW BOM JUKI w Zbrojeniu JUKI). Narzędzia nie są blokowane trybem „tylko 1 komputer”.
+  - Zlecenia SMT: usunięta zakładka Notatki (notatki przypięte do zleceń nadal otwierają się z ikonki przy zleceniu).
+  - Zlecenia: filtry usług przeniesione z rzędu przycisków do nagłówka kolumny „Usługa” – kliknięcie otwiera listę, można zaznaczyć kilka usług naraz (oraz Produkcję własną); przy nagłówku widać aktywny filtr.
+  - Zlecenia: usunięte kafelki statystyk nad listą (Zleceń w miesiącu, W trakcie, Ilość, Zakończone) – są w Statystykach.
 
 v1.11.13 (28.11.2026)
   - Zbrojenie JUKI – cichy wydruk (DRUKUJ po zapamiętaniu ustawień) wygląda teraz tak samo jak pierwszy wydruk z okna drukowania. Program nie wymusza już rozmiaru papieru 8,27 × 11,69 cala – sterownik traktował to jako papier niestandardowy i zmniejszał cały wydruk (szersze białe pasy po bokach, mniejsza tabela). Teraz używany jest papier drukarki (A4), tak jak w oknie drukowania.
@@ -93,7 +179,7 @@ v1.10.0 (24.11.2026)
   - Górny pasek wygląda tak samo w 3 częściach (Zlecenia SMT, Zbrojenie JUKI, Zbrojenie Panasonic): licznik „N komputery”, przełącznik motywu Ciemny / Jasny (w Zlecenia SMT zamiast samej ikonki) i czerwony przycisk Zamknij – te same rozmiary, kolory i czcionki.
 
 v1.9.9 (24.11.2026)
-  - Zbrojenie JUKI: znaczek wersji (np. v1.11.13) wygląda tak samo jak w Zlecenia SMT.
+  - Zbrojenie JUKI: znaczek wersji (np. v1.13.19) wygląda tak samo jak w Zlecenia SMT.
 
 v1.9.8 (24.11.2026)
   - Nowa część „Zbrojenie Panasonic” w przełączniku u góry (obok Zlecenia SMT i Zbrojenie JUKI) – na razie strona „Work in progress” (w przygotowaniu); u góry: na ilu komputerach otwarty jest program, przełącznik motywu Ciemny / Jasny i przycisk Zamknij.

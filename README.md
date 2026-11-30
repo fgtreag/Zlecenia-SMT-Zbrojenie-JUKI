@@ -33,4 +33,4 @@ Pliki z danymi firmy – `zlecenia-*.json`, `zbrojenie-*.json`, foldery `skrzynk
 
 ## Wersja
 
-v1.11.13
+v1.13.19

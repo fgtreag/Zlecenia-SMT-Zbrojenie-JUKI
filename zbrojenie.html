@@ -73,6 +73,12 @@ header.top{flex:none;display:flex;align-items:center;gap:14px;padding:12px 20px;
 .single-ov{position:fixed;inset:0;z-index:1900;background:rgba(5,10,20,.82);display:grid;place-items:center}
 .single-box{max-width:560px;text-align:center;padding:30px 34px;border-radius:18px;background:var(--card);border:1px solid var(--border2);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .single-box h3{margin:10px 0 12px;font-size:19px}
+.kick-prog{margin:12px auto 6px;max-width:440px;text-align:left}.kp-bar{height:10px;border-radius:99px;background:var(--card2);border:1px solid var(--border);overflow:hidden}
+.kp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#dc2626,#f97316);border-radius:99px;transition:width .4s}
+.kick-prog.fail .kp-bar i{background:#6b7280}.kp-steps{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:12px;color:var(--muted)}.kp-steps .ok{color:var(--green);font-weight:700}
+.kp-txt{margin-top:6px;font-size:13px;color:var(--muted);text-align:center}.kick-prog.fail .kp-txt{color:var(--red)}
+/* „Wymuś zamknięcie na tamtym komputerze” – czerwony */
+.single-box [data-kick]{background:#dc2626;border-color:#dc2626;color:#fff;font-weight:700;margin:6px 0 4px}.single-box [data-kick]:hover:not(:disabled){background:#b91c1c;border-color:#b91c1c;color:#fff}.single-box [data-kick]:disabled{opacity:.7;cursor:default}
 .single-box p{margin:6px 0;font-size:14.5px;line-height:1.6}
 .single-ic{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:16px;background:rgba(239,68,68,.15);color:#ef4444}
 .single-ic svg{width:28px;height:28px}
@@ -141,7 +147,8 @@ nav.tabs{flex:none;display:flex;gap:4px;padding:8px 20px 0;border-bottom:1px sol
 @media (max-width:1450px){.tab{padding:9px 7px 11px;font-size:13px}.tab .cnt{padding:1px 5px;font-size:11px}.tab.mach{padding:9px 9px 10px;font-size:14.5px}.tab.mach .lock{display:none}}
 /* czcionka paska zakładek taka sama jak w Zlecenia SMT (14 px, półgruba) */
 nav.tabs .tab:not(.mach){font-size:14px;font-weight:600;font-family:var(--font)}
-/* NEW BOM JUKI */
+body.tools #jobPill,body.tools #presPill,body.tools #stockPill{display:none!important}
+/* Nowe pliki BOM do JUKI */
 .bom-wrap{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
 .bom-steps{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .bom-btn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border2);background:var(--card2);color:var(--text);font-weight:750;font-size:15px;text-align:left;cursor:pointer}
@@ -366,6 +373,11 @@ main{flex:1;min-height:0;overflow:auto;position:relative}
 .lk-lab{display:flex!important;align-items:baseline;gap:10px}
 .chc{margin-left:auto;font-style:normal;font-weight:600;font-size:12.5px;color:var(--muted);white-space:nowrap}
 .chc b{color:var(--accent2);font-size:14px}
+.cp-btn{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:6px;vertical-align:middle;border-radius:7px;border:1px solid var(--border);background:var(--card2);color:var(--muted);cursor:pointer;padding:0}
+.cp-btn:hover{color:var(--accent);border-color:var(--accent)}.cp-btn.done{color:#fff;background:var(--green);border-color:var(--green)}
+.lk-btns .btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+.lk-line{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}.lk-line>.lk-f{flex:1 1 280px;margin:0}.lk-arr{font-size:22px;font-weight:800;color:var(--muted);padding-bottom:10px}.lk-btns{display:flex;gap:8px;padding-bottom:1px}
+.lk-row h3{margin-bottom:10px}
 .lk-edit{border:1px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:2px 12px 12px;margin-top:12px}
 .lk-f input.over{border-color:var(--red)!important;background:var(--red-soft)!important;color:var(--red);box-shadow:0 0 0 3px var(--red-soft)!important}
 td.smd-over{background:var(--red-soft)!important;color:var(--red);font-weight:700}
@@ -586,7 +598,7 @@ body:has(.overlay) .toast{max-width:340px}
    • arkusz dla każdej maszyny; numer zlecenia, ilość, szablon i formatkę wpisuje się na każdym arkuszu (RX, 2070, 2080) – dane są wspólne
    • DRUKUJ → wydruk + zlecenia wysłane do Zlecenia SMT (folder „skrzynka”, ten sam format co makro Excela)
    ===================================================================== */
-const APP_VERSION = "1.11.13";
+const APP_VERSION = "1.13.19";
 // 2 w 1: Zbrojenie JUKI działa jako zakładka w oknie Zlecenia SMT (ramka) – okno, drukowanie i motyw należą do Zlecenia SMT
 const EMBED = (() => { try { return window.parent !== window && /[?&]embed=1/.test(location.search) && !!window.parent.document; } catch (e) { return false; } })();
 const WV = (() => { try { return EMBED ? (window.parent.chrome && window.parent.chrome.webview) || null : (window.chrome && window.chrome.webview) || null; } catch (e) { return null; } })();
@@ -805,7 +817,7 @@ function rebuildUsed() {
   const sel = S.useSel || {};
   USE.list.forEach(u => { if (!sel[u.id]) return; (u.items || []).forEach(it => { const k = linkKey(it.n); usedMap.set(k, (usedMap.get(k) || 0) + (Number(it.q) || 0)); }); });
 }
-// lista materiałów z ARKUSZY bieżącego joba: nazwa z kolumny Component Name (po powiązaniu = Indeks GM), ilość z kolumny QTY
+// lista materiałów z ARKUSZY bieżącego joba: nazwa z kolumny Component Name (po powiązaniu = Nazwa magazynowa), ilość z kolumny QTY
 function jobUsageItems() {
   if (!S.job) return [];
   const per = new Map(), seenSrc = new Set();
@@ -819,17 +831,33 @@ function jobUsageItems() {
 }
 async function recordUsage() {
   if (!S.job) return;
-  const items = jobUsageItems(); if (!items.length) return;
+  const items = jobUsageItems();   // może być puste – elementy zmontowane (TotalComponent) i tak zapisujemy do statystyk
   const id = (S.job.file + "|" + S.job.at).replace(/[^\w|.:-]/g, "_");
-  const rec = { id: id, at: new Date().toISOString(), pc: srv.pc, name: S.job.programs.map(p => psmdShow(p.psmd)).join(", "), file: S.job.file,
+  // elementy zmontowane (statystyki w Zlecenia SMT): suma kolumny TotalComponent z [HistgramOfComponent] pliku JOB
+  const tot = Object.values(S.job.hist || {}).reduce((a, h) => a + (Number(h.total) || 0), 0);
+  const rec = { id: id, at: new Date().toISOString(), pc: srv.pc, total: tot, progs: S.job.programs.map(p => progLabel(p) || p.psmd).filter(Boolean), name: S.job.programs.map(p => psmdShow(p.psmd)).join(", "), file: S.job.file,
     orders: orderLines().map(x => ({ psmd: x.psmd, nr: x.nr, qty: x.qty })), items: items };
   try {
-    await mutateUsage(u => { u.list = u.list.filter(x => x.id !== id); u.list.push(rec); if (u.list.length > 300) u.list = u.list.slice(-300); });
+    let again = false;
+    await mutateUsage(u => {
+      again = u.list.some(x => x.id === id);
+      u.list = u.list.filter(x => x.id !== id); u.list.push(rec);
+      // starsze wpisy wypadają z listy – ich elementy zostają w podsumowaniu miesięcznym (statystyki)
+      if (u.list.length > 300) { const old = u.list.slice(0, u.list.length - 300); u.months = u.months || {}; old.forEach(x => { const ym = String(x.at).slice(0, 7); u.months[ym] = (u.months[ym] || 0) + (Number(x.total) || (x.items || []).reduce((a, i) => a + (Number(i.q) || 0), 0)); }); u.list = u.list.slice(-300); }
+    });
+    if (tot) toast("Elementy zmontowane: " + fmtGroup(tot) + " (TotalComponent z " + S.job.file + ")" + (again ? " – ten job był już liczony, wpis zaktualizowany" : " – dopisano do statystyk"), "ok", { duration: 6000 });
   } catch (e) { toast("Nie zapisano zużycia materiałów: " + e.message, "warn"); }
+}
+// po wydruku joba w Zbrojeniu JUKI: jego PSMD znikają z „Joby do przygotowania” w Zlecenia SMT (przez skrzynkę)
+async function sendPrepared() {
+  if (!srv.on || !S.job) return;
+  const ps = Array.from(new Set(S.job.programs.map(p => p.psmd).filter(Boolean)));
+  if (!ps.length) return;
+  try { await fetch("/api/inbox/send", { method: "POST", headers: { "Content-Type": "text/plain; charset=utf-8" }, body: ps.map(p => "PRZYGOTOWANY=" + p + "\t" + (S.job.file || "")).join("\r\n") }); } catch (e) {}
 }
 function stockOf(name) {
   if (!S.stock) return { state: "none" };
-  const g = gmOf(name);   // przy powiązaniu – stan Indeksu GM
+  const g = gmOf(name);   // przy powiązaniu – stan Nazwy magazynowej
   const x = stockExact.get(linkKey(g));   // wielkość liter ma znaczenie
   if (x) { const u = usedMap.get(linkKey(g)) || 0; return { state: "ok", q: x.q - u, base: x.q, used: u, d: x.d }; }
   return x ? { state: "ok", q: x.q, d: x.d } : { state: "miss" };
@@ -945,7 +973,7 @@ function pv(psmd) {
   return { szablon: own.szablon || imp.szablon || "", formatka: own.formatka || imp.formatka || "", pcb: own.pcb || imp.pcb || "", impSz: imp.szablon || "", impF: imp.formatka || "" };
 }
 
-/* ---------- POWIĄZANIA: Indeks SMD (nazwa w programie) → Indeks GM (nazwa w magazynie / na liście) ---------- */
+/* ---------- POWIĄZANIA: Nazwa skrócona (nazwa w programie) → Nazwa magazynowa (nazwa w magazynie / na liście) ---------- */
 function looksLikeLinks(rows) {
   for (let r = 0; r < Math.min(10, rows.length); r++) { const c = rows[r].map(x => normKey(x)); if (c.some(x => /INDEKS SMD|INDEX SMD/.test(x)) && c.some(x => /INDEKS GM|INDEX GM/.test(x))) return true; }
   return false;
@@ -954,7 +982,7 @@ function parseLinks(rows) {
   let h = -1, cS = 0, cG = 1;
   for (let r = 0; r < Math.min(10, rows.length); r++) {
     const c = rows[r].map(x => normKey(x));
-    const a = c.findIndex(x => /INDEKS SMD|INDEX SMD|^SMD$/.test(x)), b = c.findIndex(x => /INDEKS GM|INDEX GM|^GM$/.test(x));
+    const a = c.findIndex(x => /INDEKS SMD|INDEX SMD|^SMD$|NAZWA SKR[OÓ]CONA/.test(x)), b = c.findIndex(x => /INDEKS GM|INDEX GM|^GM$|NAZWA MAGAZYNOWA/.test(x));
     if (a >= 0 && b >= 0) { h = r; cS = a; cG = b; break; }
   }
   const map = {}; let skip = 0, dup = 0;
@@ -1118,7 +1146,7 @@ async function importFile(file, want) {
   try { text = await readFileText(file); } catch (e) { toast("Nie udało się odczytać pliku: " + e.message, "err"); return; }
   if (want === "bom" || (!want && /^\uFEFF?\s*PM-ELEMENTY PROJEKTU/.test(text))) {
     try { S.bom = bomFromText(text, file.name); } catch (e) { toast(e.message, "err", { duration: 9000 }); return; }
-    bomQ = ""; S.tab = "bom"; saveLocal(true); render();
+    bomQ = ""; if (EMBED) { if (!TOOLS) try { window.parent.appSwitch("narzedzia"); } catch (e) {} } else S.tab = "bom"; saveLocal(true); render();
     toast("Wczytano " + S.bom.raw.length + " elementów z pliku " + file.name + (S.bom.removed.length ? " · pominięto " + S.bom.removed.length + " (płytka / PSMD)" : ""), "ok", { duration: 6000 });
     return;
   }
@@ -1171,7 +1199,7 @@ async function importFile(file, want) {
     else if (SH.pnotes) setTimeout(() => toast("Brak uwag w pliku " + SH.pnotes.file + " dla " + job.programs.map(p => p.psmd).join(", "), "info", { duration: 6000 }), 300);
     S.job = job;
     const lk = jobLinked();
-    if (lk.length) setTimeout(() => toast("Powiązania: zmieniono " + lk.length + " " + plural(lk.length, "element", "elementy", "elementów") + " na Indeks GM – " + lk.slice(0, 4).map(x => x.s + " → " + x.g).join(", ") + (lk.length > 4 ? "…" : ""), "info", { duration: 10000 }), 500);
+    if (lk.length) setTimeout(() => toast("Powiązania: zmieniono " + lk.length + " " + plural(lk.length, "element", "elementy", "elementów") + " na Nazwę magazynową – " + lk.slice(0, 4).map(x => x.s + " → " + x.g).join(", ") + (lk.length > 4 ? "…" : ""), "info", { duration: 10000 }), 500);
     toast("Wczytano job " + file.name + ": " + job.machines.length + " " + plural(job.machines.length, "maszyna", "maszyny", "maszyn") + ", " + n + " " + plural(n, "podajnik", "podajniki", "podajników") + ", program: " + job.programs.map(p => p.psmd).join(", "), "ok", { duration: 7000 });
     render();
     setTimeout(() => askStock(() => { checkMissing(); const i = $("#main input[data-o='nr']"); if (i && !$(".overlay")) i.focus(); }), 350);
@@ -1279,7 +1307,7 @@ async function saveNotes(pn, src, mode) {
 }
 async function saveLinks(mp, src, mode) {
   const n = Object.keys(mp).length;
-  if (!n) { toast("Nie znaleziono powiązań – potrzebne kolumny: Indeks SMD i Indeks GM", "err", { duration: 9000 }); return false; }
+  if (!n) { toast("Nie znaleziono powiązań – potrzebne kolumny: Nazwa skrócona (Indeks SMD) i Nazwa magazynowa (Indeks GM)", "err", { duration: 9000 }); return false; }
   try {
     await mutateShared(sh => {
       const old = (sh.links && sh.links.map) || {}, base = {};
@@ -1322,9 +1350,9 @@ async function importWithProgress(kind, getRows, src, mode) {
       info = "Wierszy: <b>" + nRows + "</b> · rozpoznane numery PSMD: <b>" + keys.length + "</b>" + (parsed.rows < nRows ? " · pominięte (nagłówek / bez numeru PSMD / bez uwag): " + (nRows - parsed.rows) : "");
     } else {
       parsed = parseLinks(rows); keys = Object.keys(parsed); const st = parsed._st || {};
-      info = "Wierszy: <b>" + nRows + "</b> · powiązań: <b>" + keys.length + "</b>" + (st.skip ? " · pominięte (puste / nagłówek / takie same indeksy): " + st.skip : "") + (st.dup ? " · powtórzone Indeksy SMD: " + st.dup + " (zostaje ostatni)" : "");
+      info = "Wierszy: <b>" + nRows + "</b> · powiązań: <b>" + keys.length + "</b>" + (st.skip ? " · pominięte (puste / nagłówek / takie same indeksy): " + st.skip : "") + (st.dup ? " · powtórzone Nazwy skrócone: " + st.dup + " (zostaje ostatni)" : "");
     }
-    if (!keys.length) { await set(1, "err"); return fail(kind === "notes" ? "Nie rozpoznano numerów PSMD – potrzebna kolumna z numerem PSMD i kolumna z uwagami." : "Nie rozpoznano powiązań – potrzebne kolumny Indeks SMD i Indeks GM."); }
+    if (!keys.length) { await set(1, "err"); return fail(kind === "notes" ? "Nie rozpoznano numerów PSMD – potrzebna kolumna z numerem PSMD i kolumna z uwagami." : "Nie rozpoznano powiązań – potrzebne kolumny Nazwa skrócona (Indeks SMD) i Nazwa magazynowa (Indeks GM)."); }
     await set(1, "ok");
     await set(2, "run");
     const origRender = render; let ok;
@@ -1363,7 +1391,7 @@ function openPaste(kind, text, onDone) {
     $("#pkMode", md.el).parentNode.style.display = kind === "stock" ? "none" : "";
     $("#pkHelp", md.el).innerHTML = kind === "stock" ? 'W Excelu zaznacz kolumny <b>SYMBOL | ILOSC | OPIS</b> (z nagłówkiem albo bez), <b>Ctrl+C</b>, potem tutaj <b>Ctrl+V</b>. Wklejone stany zastąpią obecne.' : kind === "notes"
       ? 'W Excelu zaznacz wiersze z uwagami (najlepiej razem z nagłówkiem <b>PSMD | Uwagi Produkcyjne | Formatka | Szablon | PCB</b>, ale same wiersze też zadziałają), <b>Ctrl+C</b>, potem tutaj <b>Ctrl+V</b>.'
-      : 'W Excelu zaznacz kolumny <b>Indeks SMD</b> i <b>Indeks GM</b> (z nagłówkiem albo bez – wtedy pierwsza kolumna = SMD, druga = GM), <b>Ctrl+C</b>, potem tutaj <b>Ctrl+V</b>.';
+      : 'W Excelu zaznacz kolumny <b>Nazwa skrócona</b> (Indeks SMD) i <b>Nazwa magazynowa</b> (Indeks GM) (z nagłówkiem albo bez – wtedy pierwsza kolumna = nazwa skrócona, druga = magazynowa), <b>Ctrl+C</b>, potem tutaj <b>Ctrl+V</b>.';
     const t = ta.value, pv = $("#pkPrev", md.el);
     if (!t.trim()) { pv.innerHTML = '<div class="empty">Nic jeszcze nie wklejono.</div>'; $("#pkGo", md.el).disabled = true; return; }
     const rows = pkRows(t);
@@ -1385,9 +1413,9 @@ function openPaste(kind, text, onDone) {
     } else {
       const mp = parseLinks(rows), ks = Object.keys(mp);
       $("#pkGo", md.el).disabled = !ks.length;
-      pv.innerHTML = !ks.length ? '<div class="msg err">Nie rozpoznano powiązań – potrzebne dwie kolumny: Indeks SMD i Indeks GM.</div>' :
-        '<div class="msg ok">Rozpoznano <b>' + ks.length + '</b> ' + plural(ks.length, "powiązanie", "powiązania", "powiązań") + '</div><div class="scrollbox" style="max-height:260px"><table class="list"><thead><tr><th>Indeks SMD</th><th></th><th>Indeks GM</th></tr></thead><tbody>' +
-        ks.slice(0, 50).map(k => '<tr><td>' + esc(mp[k].s) + '</td><td>→</td><td><b>' + esc(mp[k].g) + '</b></td></tr>').join("") + '</tbody></table>' + (ks.length > 50 ? '<div class="empty">… i ' + (ks.length - 50) + ' więcej</div>' : "") + '</div>';
+      pv.innerHTML = !ks.length ? '<div class="msg err">Nie rozpoznano powiązań – potrzebne dwie kolumny: Nazwa skrócona i Nazwa magazynowa.</div>' :
+        '<div class="msg ok">Rozpoznano <b>' + ks.length + '</b> ' + plural(ks.length, "powiązanie", "powiązania", "powiązań") + '</div><div class="scrollbox" style="max-height:260px"><table class="list"><thead><tr><th>Nazwa magazynowa</th><th></th><th>Nazwa skrócona</th></tr></thead><tbody>' +
+        ks.slice(0, 50).map(k => '<tr><td><b>' + esc(mp[k].g) + '</b></td><td>→</td><td>' + esc(mp[k].s) + '</td></tr>').join("") + '</tbody></table>' + (ks.length > 50 ? '<div class="empty">… i ' + (ks.length - 50) + ' więcej</div>' : "") + '</div>';
     }
   };
   $("#pkKind", md.el).onclick = e => { const b = e.target.closest("[data-k]"); if (b) { kind = b.dataset.k; draw(); } };
@@ -1423,14 +1451,36 @@ document.addEventListener("paste", e => {
 
 /* ---------- historia ostatnich 5 jobów (z wpisanym zleceniem, zaznaczeniami i komentarzami) ---------- */
 const HIST_MAX = 5;
+// wspólna historia (plik zbrojenie-historia.json obok danych) – ostatnie joby ze wszystkich komputerów, widoczne na każdym
+const HIST_SH_MAX = 20;
+const HIST_SH = () => srv.on ? "zbrojenie-historia" : "historia";
+let HSH = null;
+async function loadHistSh() {
+  try { const g = await Store.get(HIST_SH()); HSH = Array.isArray(g.obj) ? g.obj : (g.obj && Array.isArray(g.obj.list) ? g.obj.list : []); } catch (e) { if (!HSH) HSH = null; }
+  return HSH;
+}
+async function addHistSh(snap) {
+  for (let i = 0; i < 6; i++) {
+    try {
+      const g = await Store.get(HIST_SH());
+      const list = Array.isArray(g.obj) ? g.obj : (g.obj && Array.isArray(g.obj.list) ? g.obj.list : []);
+      const nl = [snap].concat(list.filter(h => h.key !== snap.key)).slice(0, HIST_SH_MAX);
+      const r = await Store.put(HIST_SH(), { list: nl }, g.rev);
+      if (r.ok) { HSH = nl; return; }
+    } catch (e) {}
+    await sleep(150 + i * 200);
+  }
+}
+const histAll = () => HSH && HSH.length ? HSH : (S.hist || []);
 function pushHist() {
   if (!S.job) return;
   const key = S.job.file + "|" + S.job.at;
-  const snap = { key: key, saved: new Date().toISOString(), job: S.job, orders: S.orders, checks: S.checks, sign: S.sign, filt: S.filt, cmt: S.cmt, noImp: S.noImp, skipMiss: S.skipMiss };
+  const snap = { key: key, saved: new Date().toISOString(), pc: srv.pc || "", user: srv.user || "", job: S.job, orders: S.orders, checks: S.checks, sign: S.sign, filt: S.filt, cmt: S.cmt, noImp: S.noImp, skipMiss: S.skipMiss };
   S.hist = [snap].concat((S.hist || []).filter(h => h.key !== key)).slice(0, HIST_MAX);
+  addHistSh(JSON.parse(JSON.stringify(snap)));
 }
 async function restoreHist(key) {
-  const h = (S.hist || []).find(x => x.key === key); if (!h) return;
+  const h = histAll().find(x => x.key === key); if (!h) return;
   if (!await confirmBox("Przywrócić job?", "Przywrócić <b>" + esc(h.job.file) + "</b> (" + esc(h.job.programs.map(p => psmdShow(p.psmd)).join(", ")) + ")?<br>Bieżący job trafi do historii.", "Przywróć")) return;
   pushHist();
   S.hist = (S.hist || []).filter(x => x.key !== key);
@@ -1499,7 +1549,7 @@ function renderTabs() {
   const pnN = SH.pnotes ? new Set(Object.keys(SH.pnotes.map || {}).concat(Object.keys(SH.pnotes.info || {}))).size : 0;
   const jn = S.job ? S.job.programs.filter(p => noteLines(p).length).length : 0;
   h += '<button class="tab' + (S.tab === "notes" ? " on" : "") + '" data-tab="notes" title="Uwagi PSMD (wklejane z Excela) i własne uwagi' + (pnN ? " · " + pnN + " numerów PSMD" : "") + '">Uwagi PSMD <span class="cnt' + (jn ? " red" : "") + '">' + (jn ? "! " + jn : pnN) + '</span></button>';
-  h += '<button class="tab' + (S.tab === "links" ? " on" : "") + '" data-tab="links" title="Powiązania Indeks SMD → Indeks GM' + (nL ? " · " + nL + " powiązań" : "") + (jl ? " · w bieżącym jobie zmieniono " + jl : "") + '">Powiązania <span class="cnt">' + (jl ? "⇄ " + jl : nL) + '</span></button>';
+  h += '<button class="tab' + (S.tab === "links" ? " on" : "") + '" data-tab="links" title="Powiązania Nazwa skrócona → Nazwa magazynowa' + (nL ? " · " + nL + " powiązań" : "") + (jl ? " · w bieżącym jobie zmieniono " + jl : "") + '">Powiązania <span class="cnt">' + (jl ? "⇄ " + jl : nL) + '</span></button>';
   if (S.job) {
     const ed = editableMachineNo();
     for (const m of S.job.machines) {
@@ -1508,7 +1558,7 @@ function renderTabs() {
         esc(mLabel(m)) + ' <span class="cnt' + (sn ? " red" : "") + '" title="' + (sn ? sn + " braków" : m.rows.length + " podajników") + '">' + (sn ? "⚠ " + sn : m.rows.length) + '</span>' + (canEditMachine(m.no) ? "" : '<span class="lock">' + ICON.lock + '</span>') + '</button>';
     }
   }
-  h += '<button class="tab' + (S.tab === "bom" ? " on" : "") + '" data-tab="bom" title="Przygotowanie BOM do JUKI z pliku CSV_Excel z PM">NEW BOM JUKI' + (S.bom ? ' <span class="cnt">' + (S.bom.items || S.bom.raw).length + '</span>' : "") + '</button>';
+  if (!EMBED) h += '<button class="tab' + (S.tab === "bom" ? " on" : "") + '" data-tab="bom" title="Przygotowanie BOM do JUKI z pliku CSV_Excel z PM">Nowe pliki BOM do JUKI' + (S.bom ? ' <span class="cnt">' + (S.bom.items || S.bom.raw).length + '</span>' : "") + '</button>';
   // Instrukcja jest w Ustawieniach (przyciski u góry: Ustawienia · Instrukcja)
   h += '<button class="tab tab-set' + (S.tab === "settings" || S.tab === "doc" ? " on" : "") + '" data-tab="settings" title="Ustawienia i instrukcja obsługi">⚙ Ustawienia</button>';
   t.innerHTML = h;
@@ -1517,12 +1567,13 @@ $("#tabs").addEventListener("click", e => { const b = e.target.closest("[data-ta
 async function goTab(tab) { const b = { dataset: { tab: tab } }; const was = S.tab;
   if (was === "doc" && docEdit && b.dataset.tab !== "doc") { if (docDirty && !await confirmBox("Niezapisana instrukcja", "Masz niezapisane zmiany w instrukcji. Wyjść bez zapisu?", "Wyjdź bez zapisu", true)) return; docEdit = false; docDirty = false; } S.tab = b.dataset.tab; saveLocal(); render(); $("#main").scrollTop = 0; if (was !== S.tab) setTimeout(checkMissing, 150); }
 // podzakładki w Ustawieniach (jak w Zlecenia SMT)
-const setSubNav = () => '<div class="subnav">' + [["settings", "⚙ Ustawienia"], ["doc", "📖 Instrukcja"]].map(([k, l]) => '<button class="' + (S.tab === k ? "on" : "") + '" data-stab="' + k + '">' + l + '</button>').join("") + '</div>';
+// jedna instrukcja dla całego programu (w Zlecenia SMT → Ustawienia → Instrukcja); dawna edytowalna instrukcja Zbrojenia = „Dodatkowe opisy”
+const setSubNav = () => '<div class="subnav">' + [["settings", "⚙ Ustawienia"]].concat(EMBED ? [["manual", "📖 Instrukcja"], ["doc", "📝 Dodatkowe opisy"]] : [["doc", "📖 Instrukcja"]]).map(([k, l]) => '<button class="' + (S.tab === k ? "on" : "") + '" data-stab="' + k + '">' + l + '</button>').join("") + '</div>';
 // brak szablonu (sita), PCB albo formatki dla programu → przy wejściu na arkusz RX okno do uzupełnienia
 const MISS_F = [["szablon", "Szablon (sito)"], ["pcb", "PCB"], ["formatka", "Formatka"]];
 function missingInfo() { return S.job ? S.job.programs.map(p => ({ p: p, v: pv(p.psmd) })).map(x => Object.assign(x, { miss: MISS_F.filter(f => !x.v[f[0]]).map(f => f[0]) })).filter(x => x.miss.length) : []; }
 function checkMissing() {
-  if (!S.job || $(".overlay") || !/^m\d/.test(S.tab || "") || !canEditMachine(Number(S.tab.slice(1))) || (SH.cfg && SH.cfg.noFillOther && Number(S.tab.slice(1)) !== editableMachineNo()) || S.skipMiss === S.job.at) return;
+  if (TOOLS || !S.job || $(".overlay") || !/^m\d/.test(S.tab || "") || !canEditMachine(Number(S.tab.slice(1))) || (SH.cfg && SH.cfg.noFillOther && Number(S.tab.slice(1)) !== editableMachineNo()) || S.skipMiss === S.job.at) return;
   const ms = missingInfo(); if (ms.length) openFillDialog();
 }
 function openFillDialog() {
@@ -1554,9 +1605,19 @@ function openFillDialog() {
 }
 
 let lastViewTab = null;
+// tryb „Narzędzia” (górna zakładka w Zlecenia SMT): ta sama ramka, ale widać tylko narzędzia (Nowe pliki BOM do JUKI)
+let TOOLS = typeof EMBED !== "undefined" && EMBED && /[?&]mode=tools\b/.test(location.search);
+window.zbMode = m => {
+  const t = m === "tools"; if (t === TOOLS) return;
+  TOOLS = t; document.body.classList.toggle("tools", TOOLS);
+  $$(".app-sw .as-b").forEach(b => b.classList.toggle("on", b.dataset.app === (TOOLS ? "narzedzia" : "zbrojenie")));
+  lastViewTab = null; render(); singlePcGuard();
+  if (!TOOLS) setTimeout(checkMissing, 300);
+};
 function render() {
   rebuildUsed();
-  if (S.tab !== "start" && S.tab !== "links" && S.tab !== "notes" && S.tab !== "stock" && S.tab !== "settings" && S.tab !== "doc" && S.tab !== "bom" && !(S.job && machineByNo(Number(S.tab.slice(1))))) S.tab = "start";
+  if (TOOLS) { setStatus(); $("#tabs").innerHTML = '<button class="tab on" data-tab="bom" title="Przygotowanie BOM do JUKI z pliku CSV_Excel z PM">Nowe pliki BOM do JUKI' + (S.bom ? ' <span class="cnt">' + (S.bom.items || S.bom.raw).length + '</span>' : "") + '</button>'; renderBom(); const v0 = $("#main > .view"); if (v0 && lastViewTab === "tools") v0.classList.add("noanim"); lastViewTab = "tools"; return; }
+  if (S.tab !== "start" && S.tab !== "links" && S.tab !== "notes" && S.tab !== "stock" && S.tab !== "settings" && S.tab !== "doc" && !(S.tab === "bom" && !EMBED) && !(S.job && machineByNo(Number(S.tab.slice(1))))) S.tab = "start";
   setStatus(); renderTabs();
   if (S.tab === "start") renderStart(); else if (S.tab === "links") renderLinks(); else if (S.tab === "notes") renderNotesTab(); else if (S.tab === "stock") renderStockTab(); else if (S.tab === "settings") renderSettings(); else if (S.tab === "doc") renderDoc(); else if (S.tab === "bom") renderBom(); else renderSheet(machineByNo(Number(S.tab.slice(1))));
   // wejście w zakładkę – płynne pojawienie się; odświeżenie tej samej zakładki – bez animacji (nic nie „mruga”)
@@ -1652,7 +1713,7 @@ async function exportNotesCsv() {
 async function exportLinksCsv() {
   const list = Object.values((SH.links && SH.links.map) || {}).sort((a, b) => COLL_NUM.compare(String(a.s), String(b.s)));
   if (!list.length) { toast("Brak powiązań do eksportu", "warn"); return; }
-  await saveCsv(csvBlob([["Indeks SMD", "Indeks GM", "", "Znaki SMD", "Znaki GM"]].concat(list.map(l => [l.s, l.g, "", String(l.s).length, String(l.g).length]))), "Powiazania_" + dateTag() + ".csv");
+  await saveCsv(csvBlob([["Nazwa skrócona", "Nazwa magazynowa", "", "Znaki skrócona", "Znaki magazynowa"]].concat(list.map(l => [l.s, l.g, "", String(l.s).length, String(l.g).length]))), "Powiazania_" + dateTag() + ".csv");
 }
 /* ---- instrukcja: dodatkowe narzędzia edycji (jak w Wordzie), zdjęcia z uchwytami, spis treści ---- */
 const DOC_FONTS = ["Segoe UI", "Aptos", "Calibri", "Arial", "Verdana", "Tahoma", "Times New Roman", "Georgia", "Courier New", "Consolas"];
@@ -2126,30 +2187,48 @@ async function saveNoteForm() {
 /* ---------- POWIĄZANIA ---------- */
 let linksQ = "";
 let LE = null;   // edytowane powiązanie { k, s, g }
-const SMD_MAX = 20;   // Indeks SMD dłuższy niż 20 znaków – pole na czerwono
+const SMD_MAX = 20;   // Nazwa skrócona dłuższy niż 20 znaków – pole na czerwono
+// przycisk kopiowania nazwy skróconej (schowek)
+const ICON_COPY = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+const copyBtn = v => '<button class="cp-btn" type="button" data-copy="' + esc(v) + '" title="Kopiuj nazwę skróconą: ' + esc(v) + '">' + ICON_COPY + '</button>';
+async function copyText(v) {
+  try { await navigator.clipboard.writeText(v); }
+  catch (e) { const t = document.createElement("textarea"); t.value = v; t.style.cssText = "position:fixed;left:-9999px"; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (er) {} t.remove(); }
+  toast("Skopiowano: " + v, "ok", { duration: 2500 });
+}
+document.addEventListener("click", e => { const b = e.target.closest(".cp-btn[data-copy]"); if (!b) return; e.preventDefault(); e.stopPropagation(); copyText(b.dataset.copy); b.classList.add("done"); setTimeout(() => b.classList.remove("done"), 900); }, true);
+// nazwa skrócona ponad 20 znaków – przycisk dodania / zapisu nieaktywny
+function lkGuard(inp, btn) {
+  if (!inp || !btn) return;
+  const f = () => { const over = inp.value.length > SMD_MAX; btn.disabled = over; btn.title = over ? "Nazwa skrócona ma ponad " + SMD_MAX + " znaków – skróć ją, żeby dodać" : ""; };
+  inp.addEventListener("input", f); f();
+}
 function renderLinks() {
   const L = SH.links, all = L && L.map ? L.map : {}, n = Object.keys(all).length, jl = jobLinked();
   let h = '<section class="view"><div class="grid">';
-  h += '<div class="card">' +
-    '<div id="lkForm"' + (LE ? ' class="lk-edit"' : "") + '><h3><span class="num">⇄</span>' + (LE ? "✎ Edytuj powiązanie" : "Dodaj powiązanie ręcznie") + '</h3>' +
-    '<label class="fld lk-f"><span class="lk-lab">Indeks SMD <small style="font-weight:500">(program)</small><em class="chc" id="lkSn"></em></span><input id="lkS" spellcheck="false" autocomplete="off" value="' + esc(LE ? LE.s : "") + '"></label>' +
-    '<label class="fld lk-f"><span class="lk-lab">Indeks GM <small style="font-weight:500">(lista / magazyn)</small><em class="chc" id="lkGn"></em></span><input id="lkG" spellcheck="false" autocomplete="off" value="' + esc(LE ? LE.g : "") + '"></label>' +
-    (LE ? '<div style="display:flex;gap:8px"><button class="btn primary lg" data-act="lkAdd" style="flex:1">Zapisz zmiany</button><button class="btn lg" data-act="lkCancel">Anuluj</button></div>'
-        : '<button class="btn primary lg" data-act="lkAdd" style="width:100%">Dodaj powiązanie</button>') + '</div>' +
-    '</div>';
-  h += '<div class="card lk-job"><h3><span class="num">' + jl.length + '</span>Zmienione w bieżącym jobie</h3><div class="sub">' + (S.job ? esc(S.job.file) + " – elementy zamienione z Indeksu SMD na Indeks GM" : "Wczytaj JOB CSV") + '</div>';
-  if (S.job) h += jl.length ? '<div class="scrollbox"><table class="list"><thead><tr><th>Indeks SMD (program)</th><th></th><th>Indeks GM (lista)</th><th>Maszyna</th><th class="r">MAG</th></tr></thead><tbody>' +
-    jl.map(x => { const st = stockOf(x.s); return '<tr><td>' + esc(x.s) + '</td><td>→</td><td><b>' + esc(x.g) + '</b></td><td>' + esc(mLabel(x.m)) + '</td><td class="r">' + (st.state === "ok" ? fmtGroup(st.q) : st.state === "miss" ? '<span class="red-t">brak</span>' : "") + '</td></tr>'; }).join("") + '</tbody></table></div>'
+  h += '<div class="card lk-job"><h3><span class="num">' + jl.length + '</span>Zmienione w bieżącym jobie</h3><div class="sub">' + (S.job ? esc(S.job.file) + " – elementy zamienione z Nazwy skróconej na Nazwę magazynową" : "Wczytaj JOB CSV") + '</div>';
+  if (S.job) h += jl.length ? '<div class="scrollbox"><table class="list"><thead><tr><th>Nazwa magazynowa (lista)</th><th></th><th>Nazwa skrócona (program)</th><th>Maszyna</th><th class="r">MAG</th></tr></thead><tbody>' +
+    jl.map(x => { const st = stockOf(x.s); return '<tr><td><b>' + esc(x.g) + '</b></td><td>→</td><td>' + esc(x.s) + copyBtn(x.s) + '</td><td>' + esc(mLabel(x.m)) + '</td><td class="r">' + (st.state === "ok" ? fmtGroup(st.q) : st.state === "miss" ? '<span class="red-t">brak</span>' : "") + '</td></tr>'; }).join("") + '</tbody></table></div>'
     : '<div class="empty">Żaden element bieżącego joba nie ma powiązania.</div>';
   h += '</div>';
-  h += '<div class="card" style="grid-column:1/-1"><h3>Wszystkie powiązania <span class="help">· ' + n + '</span><button class="btn sm xl-btn" data-act="linksExport" title="Zapisz wszystkie powiązania do pliku CSV rozdzielanego średnikiem: Indeks SMD;Indeks GM;;Znaki SMD;Znaki GM">' + ICON_XL + 'Eksport CSV</button></h3><input class="search" id="linksQ" placeholder="Szukaj indeksu SMD lub GM…" value="' + esc(linksQ) + '" style="width:100%;margin:6px 0 4px"><div class="scrollbox" id="linksRes" style="max-height:520px">' + linksResults() + '</div></div>';
+  // formularz poziomo – w tej samej kolejności co lista: Nazwa magazynowa → Nazwa skrócona
+  h += '<div class="card" style="grid-column:1/-1">' +
+    '<div id="lkForm" class="lk-row' + (LE ? ' lk-edit' : "") + '"><h3><span class="num">⇄</span>' + (LE ? "✎ Edytuj powiązanie" : "Dodaj powiązanie ręcznie") + '</h3><div class="lk-line">' +
+    '<label class="fld lk-f"><span class="lk-lab">Nazwa magazynowa <small style="font-weight:500">(lista / magazyn)</small><em class="chc" id="lkGn"></em></span><input id="lkG" spellcheck="false" autocomplete="off" value="' + esc(LE ? LE.g : "") + '"></label>' +
+    '<span class="lk-arr">→</span>' +
+    '<label class="fld lk-f"><span class="lk-lab">Nazwa skrócona <small style="font-weight:500">(program)</small><em class="chc" id="lkSn"></em></span><input id="lkS" spellcheck="false" autocomplete="off" value="' + esc(LE ? LE.s : "") + '"></label>' +
+    (LE ? '<div class="lk-btns"><button class="btn primary lg" data-act="lkAdd">Zapisz zmiany</button><button class="btn lg" data-act="lkCancel">Anuluj</button></div>'
+        : '<div class="lk-btns"><button class="btn primary lg" data-act="lkAdd">Dodaj powiązanie</button></div>') + '</div></div>' +
+    '</div>';
+  h += '<div class="card" style="grid-column:1/-1"><h3>Wszystkie powiązania <span class="help">· ' + n + '</span><button class="btn sm xl-btn" data-act="linksExport" title="Zapisz wszystkie powiązania do pliku CSV rozdzielanego średnikiem: Nazwa skrócona;Nazwa magazynowa;;Znaki skrócona;Znaki magazynowa">' + ICON_XL + 'Eksport CSV</button></h3><input class="search" id="linksQ" placeholder="Szukaj nazwy magazynowej lub skróconej…" value="' + esc(linksQ) + '" style="width:100%;margin:6px 0 4px"><div class="scrollbox" id="linksRes" style="max-height:520px">' + linksResults() + '</div></div>';
   h += '</div></section>';
   $("#main").innerHTML = h;
   const q = $("#linksQ"); if (q) q.oninput = () => { linksQ = q.value; $("#linksRes").innerHTML = linksResults(); };
-  const g = $("#lkG"); if (g) g.onkeydown = e => { if (e.key === "Enter") addLink(); };
+  const g = $("#lkG"); if (g) g.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#lkS").focus(); } };
   // licznik znaków (ze spacjami); ostrzeżenie o spacjach na początku / końcu i podwójnych spacjach
   linkCnt($("#lkS"), $("#lkSn"), SMD_MAX); linkCnt($("#lkG"), $("#lkGn"));
-  const sm = $("#lkS"); if (sm) sm.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#lkG").focus(); } };
+  lkGuard($("#lkS"), $('[data-act="lkAdd"]'));
+  const sm = $("#lkS"); if (sm) sm.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addLink(); } };
 }
 // licznik znaków (ze spacjami); ostrzeżenie o spacjach na początku / końcu i podwójnych spacjach
 function linkCnt(inp, out, max) { if (!inp || !out) return; const f = () => { const v = inp.value, n = v.length, w = [];
@@ -2165,23 +2244,24 @@ function linksResults() {
   const tot = ks.length; ks = ks.slice(0, 300);
   if (!tot) return '<div class="empty">' + (Object.keys(all).length ? "Nic nie znaleziono." : "Brak powiązań – wczytaj plik albo dodaj ręcznie.") + '</div>';
   const used = new Set(jobLinked().map(x => linkKey(x.s)));
-  return '<table class="list"><thead><tr><th>Indeks SMD</th><th></th><th>Indeks GM</th><th>Źródło</th><th></th></tr></thead><tbody>' +
-    ks.map(k => '<tr' + (LE && LE.k === k ? ' style="background:var(--orange-soft);outline:2px solid var(--orange)"' : used.has(k) ? ' style="background:var(--accent-soft)"' : "") + '><td' + (all[k].s.length > SMD_MAX ? ' class="smd-over" title="Indeks SMD ma ponad ' + SMD_MAX + ' znaków"' : "") + '>' + esc(all[k].s) + ' <small class="help" title="Liczba znaków">(' + all[k].s.length + ')</small></td><td>→</td><td><b>' + esc(all[k].g) + '</b> <small class="help" title="Liczba znaków">(' + all[k].g.length + ')</small></td><td>' + (all[k].m ? "ręcznie" + (all[k].pc ? " (" + esc(all[k].pc) + ")" : "") : "plik") + (used.has(k) ? ' · <span class="green-t">w bieżącym jobie</span>' : "") + '</td><td class="r"><button class="btn sm danger" data-act="lkEdit" data-k="' + esc(k) + '">Edytuj</button> <button class="btn sm danger" data-act="lkDel" data-k="' + esc(k) + '">Usuń</button></td></tr>').join("") +
+  return '<table class="list"><thead><tr><th>Nazwa magazynowa</th><th></th><th>Nazwa skrócona</th><th>Źródło</th><th></th></tr></thead><tbody>' +
+    ks.map(k => '<tr' + (LE && LE.k === k ? ' style="background:var(--orange-soft);outline:2px solid var(--orange)"' : used.has(k) ? ' style="background:var(--accent-soft)"' : "") + '><td><b>' + esc(all[k].g) + '</b> <small class="help" title="Liczba znaków">(' + all[k].g.length + ')</small></td><td>→</td><td' + (all[k].s.length > SMD_MAX ? ' class="smd-over" title="Nazwa skrócona ma ponad ' + SMD_MAX + ' znaków"' : "") + '>' + esc(all[k].s) + ' <small class="help" title="Liczba znaków">(' + all[k].s.length + ')</small>' + copyBtn(all[k].s) + '</td><td>' + (all[k].m ? "ręcznie" + (all[k].pc ? " (" + esc(all[k].pc) + ")" : "") : "plik") + (used.has(k) ? ' · <span class="green-t">w bieżącym jobie</span>' : "") + '</td><td class="r"><button class="btn sm danger" data-act="lkEdit" data-k="' + esc(k) + '">Edytuj</button> <button class="btn sm danger" data-act="lkDel" data-k="' + esc(k) + '">Usuń</button></td></tr>').join("") +
     '</tbody></table>' + (tot > 300 ? '<div class="empty">… i ' + (tot - 300) + ' więcej – zawęź wyszukiwanie</div>' : "");
 }
 async function addLink() {
-  if (await saveLink($("#lkS").value, $("#lkG").value, null)) { const s = $("#lkS"), g = $("#lkG"); if (s) { s.value = ""; s.focus(); } if (g) g.value = ""; }
+  if (await saveLink($("#lkS").value, $("#lkG").value, null)) { const s = $("#lkS"), g = $("#lkG"); if (s) s.value = ""; if (g) { g.value = ""; g.focus(); } }
 }
 async function saveLink(sm, gm, old) {
   sm = (sm || "").trim(); gm = (gm || "").trim();
-  if (!sm || !gm) { toast("Wpisz Indeks SMD i Indeks GM", "warn"); return false; }
-  if (linkKey(sm) === linkKey(gm)) { toast("Indeks SMD i GM są identyczne (łącznie z wielkością liter)", "warn"); return false; }
+  if (!sm || !gm) { toast("Wpisz nazwę magazynową i nazwę skróconą", "warn"); return false; }
+  if (sm.length > SMD_MAX) { toast("Nazwa skrócona ma " + sm.length + " znaków – maksymalnie " + SMD_MAX + ". Skróć ją, żeby dodać powiązanie.", "err", { duration: 6000 }); return false; }
+  if (linkKey(sm) === linkKey(gm)) { toast("Nazwa skrócona i magazynowa są identyczne (łącznie z wielkością liter)", "warn"); return false; }
   const nk = linkKey(sm), ex = SH.links && SH.links.map && SH.links.map[nk];
   if (ex && nk !== old && !await confirmBox("Powiązanie już istnieje", "Dla <b>" + esc(ex.s) + "</b> jest już powiązanie → <b>" + esc(ex.g) + "</b>.<br>Zastąpić je nowym → <b>" + esc(gm) + "</b>?", "Zastąp")) return false;
   try {
     await mutateShared(sh => {
       if (!sh.links) sh.links = { file: "", at: "", map: {} }; if (!sh.links.map) sh.links.map = {};
-      if (old && old !== nk) delete sh.links.map[old];   // zmieniony Indeks SMD – stary wpis znika
+      if (old && old !== nk) delete sh.links.map[old];   // zmieniony Nazwa skrócona – stary wpis znika
       sh.links.map[nk] = { s: sm, g: gm, m: true, pc: srv.pc, at: new Date().toISOString() };
     });
     toast((old ? "Zapisano zmiany: " : "Dodano powiązanie: ") + sm + " → " + gm, "ok"); LE = null; render(); return true;
@@ -2191,17 +2271,18 @@ async function saveLink(sm, gm, old) {
 function editLink(k) {
   const l = SH.links && SH.links.map && SH.links.map[k]; if (!l) return;
   const md = modal('<div class="mh"><h3>⇄ Edytuj powiązanie</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb">' +
-    '<label class="fld lk-f"><span class="lk-lab">Indeks SMD <small style="font-weight:500">(program)</small><em class="chc" id="leSn"></em></span><input id="leS" spellcheck="false" autocomplete="off" value="' + esc(l.s) + '"></label>' +
-    '<label class="fld lk-f"><span class="lk-lab">Indeks GM <small style="font-weight:500">(lista / magazyn)</small><em class="chc" id="leGn"></em></span><input id="leG" spellcheck="false" autocomplete="off" value="' + esc(l.g) + '"></label>' +
+    '<div class="lk-line"><label class="fld lk-f"><span class="lk-lab">Nazwa magazynowa <small style="font-weight:500">(lista / magazyn)</small><em class="chc" id="leGn"></em></span><input id="leG" spellcheck="false" autocomplete="off" value="' + esc(l.g) + '"></label>' +
+    '<span class="lk-arr">→</span><label class="fld lk-f"><span class="lk-lab">Nazwa skrócona <small style="font-weight:500">(program)</small><em class="chc" id="leSn"></em></span><input id="leS" spellcheck="false" autocomplete="off" value="' + esc(l.s) + '"></label></div>' +
     '<div class="help">' + (l.m ? "Dodane ręcznie" + (l.at ? " " + esc(dtPL(l.at)) : "") + (l.pc ? " (" + esc(l.pc) + ")" : "") : "Z pliku powiązań") + ' · zmiana od razu poprawia listy zbrojenia.</div></div>' +
     '<div class="mf"><button class="btn danger" data-del>Usuń</button><span class="sp"></span><button class="btn" data-x>Anuluj</button><button class="btn primary" data-ok>Zapisz zmiany</button></div>', true);
   const el = md.el;
   linkCnt($("#leS", el), $("#leSn", el), SMD_MAX); linkCnt($("#leG", el), $("#leGn", el));
+  lkGuard($("#leS", el), $("[data-ok]", el));
   setTimeout(() => { const g = $("#leG", el); if (g) { g.focus(); const n = g.value.length; g.setSelectionRange(n, n); } }, 30);   // kursor na końcu, bez zaznaczania
   const ok = async () => { if (await saveLink($("#leS", el).value, $("#leG", el).value, k)) md.close(); };
   $("[data-ok]", el).onclick = ok;
-  $("#leS", el).onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#leG", el).focus(); } };
-  $("#leG", el).onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); ok(); } };
+  $("#leG", el).onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#leS", el).focus(); } };
+  $("#leS", el).onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); ok(); } };
   $("[data-del]", el).onclick = async () => { if (await delLink(k)) md.close(); };
 }
 async function delLink(k) {
@@ -2213,7 +2294,7 @@ async function delLink(k) {
 
 
 /* =====================================================================
-   NEW BOM JUKI – przygotowanie BOM do JUKI z pliku CSV_Excel z PM (zamiast makr w Excelu)
+   Nowe pliki BOM do JUKI – przygotowanie BOM do JUKI z pliku CSV_Excel z PM (zamiast makr w Excelu)
    1. Pobierz CSV_Excel   2. Przekonwertuj CSV   3. Przenieś powiązania   4. Eksportuj CSV
    ===================================================================== */
 const BOM_MAX = 20;   // JUKI: symbol materiału najwyżej 20 znaków
@@ -2250,7 +2331,7 @@ function bomFromText(text, name) {
   return { file: name, at: new Date().toISOString(), pc: srv.pc || "", step: 1, head: head, raw: rows, removed: removed, items: null, sumQ: null, sumO: null, moved: 0 };
 }
 const bomNum = v => { let t = String(v == null ? "" : v).replace(/\s+/g, ""); if (!t) return null; if (/,0000$/.test(t)) t = t.slice(0, -5); t = t.replace(",", "."); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
-// 2. Przekonwertuj CSV – zostają SymbolMat i Oznaczenia, sumy ilości, długość symbolu i powiązanie (Indeks GM → Indeks SMD)
+// 2. Przekonwertuj CSV – zostają SymbolMat i Oznaczenia, sumy ilości, długość symbolu i powiązanie (Nazwa magazynowa → Nazwa skrócona)
 function bomRevLinks() {
   const out = new Map(), L = SH.links && SH.links.map ? SH.links.map : {};
   Object.keys(L).forEach(k => { const l = L[k]; const g = normKey(l.g); if (g && !out.has(g)) out.set(g, l.s); });
@@ -2390,9 +2471,9 @@ function renderStart() {
 }
 // ostatnie joby i wysłane zlecenia – w Ustawieniach
 function histCardHTML() {
-  const hs = S.hist || [];
-  return '<div class="card"><h3><span class="num">' + hs.length + '</span>Ostatnie joby</h3><div class="sub">Ostatnie ' + HIST_MAX + ' wczytanych jobów razem z wpisanym zleceniem, zaznaczonymi rolkami i komentarzami.</div>' +
-    (hs.length ? '<div class="hist">' + hs.map(x => { const o = Object.values(x.orders || {}).filter(o => o && o.nr); return '<div class="nt-prog" style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="flex:1;min-width:0"><b>' + esc(x.job.programs.map(p => psmdShow(p.psmd)).join(", ") || x.job.file) + '</b><div class="help">' + esc(x.job.file) + ' · wczytany ' + esc(dtPL(x.job.at)) + (o.length ? ' · ' + o.map(z => esc(z.nr) + (z.qty ? " (" + esc(z.qty) + ")" : "")).join(", ") : "") + '</div></div><button class="btn sm primary" data-act="histLoad" data-k="' + esc(x.key) + '">Przywróć</button></div>'; }).join("") + '</div>'
+  const hs = histAll();
+  return '<div class="card"><h3><span class="num">' + hs.length + '</span>Ostatnie joby</h3><div class="sub">Ostatnie ' + HIST_SH_MAX + ' wczytanych jobów ze <b>wszystkich komputerów</b> razem z wpisanym zleceniem, zaznaczonymi rolkami i komentarzami.</div>' +
+    (hs.length ? '<div class="hist">' + hs.map(x => { const o = Object.values(x.orders || {}).filter(o => o && o.nr); return '<div class="nt-prog" style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="flex:1;min-width:0"><b>' + esc(x.job.programs.map(p => psmdShow(p.psmd)).join(", ") || x.job.file) + '</b><div class="help">' + esc(x.job.file) + ' · wczytany ' + esc(dtPL(x.job.at)) + (x.pc ? ' · <b>' + esc(x.pc) + '</b>' : "") + (o.length ? ' · ' + o.map(z => esc(z.nr) + (z.qty ? " (" + esc(z.qty) + ")" : "")).join(", ") : "") + '</div></div><button class="btn sm primary" data-act="histLoad" data-k="' + esc(x.key) + '">Przywróć</button></div>'; }).join("") + '</div>'
       : '<div class="empty">Historia jest pusta – poprzedni job trafi tu po wczytaniu nowego.</div>') + '</div>';
 }
 function sentCardHTML() {
@@ -2604,12 +2685,12 @@ function cmtCell(m, r, st, print) {
   if (print) return '<td class="cm"><div class="' + (long ? "cmw" : "") + '">' + autoH + (own.trim() ? (auto ? " · " : "") + '<b>' + esc(own.trim()) + '</b>' : "") + '</div></td>';
   return '<td class="cm"><div class="cm-w' + (long ? " cmw" : "") + '">' + (auto ? '<span class="cm-a">' + autoH + '</span>' : "") + '<textarea rows="1" class="cm-in' + (own.trim() ? " full" : "") + '" data-cm="' + esc(key) + '" spellcheck="false" title="Kliknij i wpisz własny komentarz (Enter = zapisz)">' + esc(own) + '</textarea></div></td>';
 }
-// nazwa elementu: gdy jest powiązanie – Indeks GM (na ekranie z podpowiedzią, jaki był Indeks SMD)
+// nazwa elementu: gdy jest powiązanie – Nazwa magazynowa (na ekranie z podpowiedzią, jaki był Nazwa skrócona)
 function nameCell(r, print) {
   const l = linkOf(r.name);
   const nb = String(r.change || "").trim() === "-" && !(SH.cfg && SH.cfg.boldDash) ? " nb" : "";   // Chg „-” → nazwa bez pogrubienia (Ustawienia → Wygląd list)
   if (!l) return '<td class="nm' + nb + '">' + esc(r.name) + '</td>';
-  return '<td class="nm lk' + nb + '"' + (print ? "" : ' title="Powiązanie: w programie ' + esc(r.name) + ' → Indeks GM ' + esc(l.g) + '"') + '>' + esc(l.g) + (print ? "" : '<span class="lkm">⇄</span>') + '</td>';
+  return '<td class="nm lk' + nb + '"' + (print ? "" : ' title="Powiązanie: w programie ' + esc(r.name) + ' → Nazwa magazynowa ' + esc(l.g) + '"') + '>' + esc(l.g) + (print ? "" : '<span class="lkm">⇄</span>') + '</td>';
 }
 // HTML arkusza – ten sam dla ekranu, podglądu, wydruku i PDF (print = bez pól edycji)
 // arkusze do wydruku: przy włączonym rozdzielaniu maszyna z lewą i prawą stroną = dwie osobne listy
@@ -2771,7 +2852,7 @@ const curMachine = () => S.tab && S.tab[0] === "m" ? machineByNo(Number(S.tab.sl
 /* ---------- zdarzenia arkusza ---------- */
 $("#main").addEventListener("click", async e => {
   const t = e.target;
-  const sb = t.closest("[data-stab]"); if (sb) { if (sb.dataset.stab !== S.tab) goTab(sb.dataset.stab); return; }
+  const sb = t.closest("[data-stab]"); if (sb) { if (sb.dataset.stab === "manual") { openManual("zb-start"); return; } if (sb.dataset.stab !== S.tab) goTab(sb.dataset.stab); return; }
   const so = t.closest("[data-sort]");
   if (so) { const c = so.dataset.sort; if (NS.col === c) NS.desc = !NS.desc; else { NS.col = c; NS.desc = c === "zmiana"; } const r = $("#notesRes"); if (r) r.innerHTML = notesResults(); return; }
   const go = t.closest("[data-goto]"); if (go) { S.tab = "m" + go.dataset.goto; saveLocal(); render(); return; }
@@ -2991,6 +3072,11 @@ async function openPrintDialog(defNo, mode) {
   const ed = editableMachineNo();
   const lines = orderLines();
   const isPdf = mode === "pdf";
+  // zlecenia w Zlecenia SMT (Wstrzymane = kontynuacja → od razu zaznaczone do wysłania)
+  let smtOrd = [];
+  try { smtOrd = EMBED && window.parent.D ? window.parent.D.orders : (srv.on ? ((await (await fetch("/api/file?name=dane", { cache: "no-store" })).json()) || {}).orders || [] : []); } catch (e) { smtOrd = []; }
+  const nrK = v => String(v || "").toUpperCase().replace(/\s+/g, "");
+  const onHold = x => smtOrd.some(o => nrK(o.nr) === nrK(x.nr) && psmdKey(o.psmd) === psmdKey(x.psmd) && o.status === "hold");
   await loadPrinters();
   let h = '<div class="mh"><h3>' + (isPdf ? "Zapisz PDF" : "DRUKUJ – arkusze zbrojenia") + '</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb">';
   h += '<div class="sec-t">Arkusze</div>';
@@ -3003,8 +3089,9 @@ async function openPrintDialog(defNo, mode) {
     if (!lines.length) h += '<div class="msg warn">Na arkuszu <b>' + esc(mLabel(machineByNo(ed))) + '</b> nie wpisano numeru zlecenia ani ilości – arkusze zostaną tylko wydrukowane, nic nie trafi do Zlecenia SMT.</div>';
     else {
       h += '<table class="ord-tbl">' + lines.map((x, i) => {
-        const err = validateLine(x), prev = sentBefore(x), same = prev.find(s => String(s.qty) === String(x.qty));
+        const err = validateLine(x), prev = sentBefore(x), hold = !err && onHold(x), same = !hold && prev.find(s => String(s.qty) === String(x.qty));
         const warn = err ? '<span class="red-t">✗ ' + esc(err) + ' – uzupełnij na arkuszu ' + esc(mLabel(machineByNo(ed))) + '</span>' :
+          hold ? '<span class="warn">⏸ W Zlecenia SMT to zlecenie jest <b>Wstrzymane</b> – zaznaczone do wysłania (Zlecenia SMT zapyta o kontynuację na tym komputerze)</span>' :
           same ? '<span class="warn">⚠ Już wysłane ' + esc(dtPL(same.at)) + (same.pc ? " (" + esc(same.pc) + ")" : "") + ' – ponowne wysłanie doda kolejne zlecenie (Zlecenia SMT zapyta o kontynuację)</span>' :
           prev.length ? '<span class="warn">⚠ To zlecenie wysłano już ' + esc(dtPL(prev[prev.length - 1].at)) + ' z ilością ' + esc(prev[prev.length - 1].qty) + ' – Zlecenia SMT zapyta o kontynuację</span>' : '<span class="green-t">nowe zlecenie</span>';
         return '<tr><td><input type="checkbox" data-send="' + i + '"' + (!err && !same ? " checked" : "") + (err ? " disabled" : "") + '></td><td><small class="help">PSMD</small><br><input type="text" data-psmd="' + i + '" value="' + esc(x.psmd) + '" spellcheck="false"></td><td><small class="help">Zlecenie</small><br><b>' + esc(x.nr || "—") + '</b></td><td><small class="help">Ilość</small><br><b>' + esc(x.qty || "—") + '</b></td><td>' + warn + '<br><small class="help">' + esc(x.prog) + '</small></td></tr>';
@@ -3033,7 +3120,8 @@ async function openPrintDialog(defNo, mode) {
       if (todo.length) { const ok = await sendOrders(todo); if (!ok) return; }
     }
     md.close();
-    recordUsage();
+    if (!noPrint) recordUsage();   // zużycie i elementy zmontowane tylko przy wydruku (DRUKUJ / Tylko drukuj), nie przy „Tylko wyślij”
+    sendPrepared();
     if (noPrint) return;   // „Tylko wyślij” – bez drukowania arkuszy
     printSheets(c);
   };
@@ -3050,7 +3138,9 @@ function sendNote(ps) {
 async function sendOrders(list) {
   const now = new Date(), ts = stamp(now);
   // uwagi PSMD idą jako uwaga automatyczna (tak jak z makra Excela: „data, numer, ilość szt, uwagi”)
-  const body = list.map(x => { const n = sendNote(x.psmd); return "ZLECENIE=" + x.psmd + "\t" + ts + ", " + x.nr + ", " + x.qty + " szt" + (n ? ", " + n : ""); }).join("\r\n");
+  // job (grupa) w Zlecenia SMT: nazwa z numerów PSMD programów z arkuszy – zlecenia od razu do niego przypisane
+  const jobName = S.job ? Array.from(new Set(S.job.programs.map(p => psmdShow(p.psmd).replace(/^PSMD\s*[-_]?\s*/i, "")).filter(Boolean))).join(", ") : "";   // po kolei jak programy, same numery
+  const body = (jobName && list.length ? "JOB=" + jobName + "\r\n" : "") + list.map(x => { const n = sendNote(x.psmd); return "ZLECENIE=" + x.psmd + "\t" + ts + ", " + x.nr + ", " + x.qty + " szt" + (n ? ", " + n : ""); }).join("\r\n");
   try {
     if (srv.on) {
       const r = await fetch("/api/inbox/send", { method: "POST", headers: { "Content-Type": "text/plain; charset=utf-8" }, body: body });
@@ -3408,19 +3498,62 @@ async function refreshPresence() {
   const pop = $(".pres-pop"); if (pop) showPresPop(true);
 }
 // tryb „tylko 1 komputer”: gdy program jest już otwarty na innym komputerze (otwarty wcześniej) – blokada z komunikatem
+// pasek postępu wymuszonego zamknięcia: wysłano → tamten komputer potwierdził → zamknięte (zniknął z listy) – albo brak odpowiedzi
+let kickSt = null, kickTimer = null;
+const KICK_MAX = 45000;
+function kickProgHTML() {
+  if (!kickSt) return "";
+  return '<div class="kick-prog' + (kickSt.fail ? " fail" : "") + '"><div class="kp-bar"><i id="kpFill"></i></div><div class="kp-steps">' +
+    [["Wysłano polecenie", true], ["Tamten komputer potwierdził", !!kickSt.ack], ["Zbrojenie JUKI zamknięte", !!kickSt.done]].map(z => '<span class="' + (z[1] ? "ok" : "") + '">' + (z[1] ? "✓ " : "○ ") + z[0] + '</span>').join("") + '</div><div class="kp-txt" id="kpTxt"></div></div>';
+}
+function kickStart(id, pc) {
+  kickSt = { id: id, pc: pc, t0: Date.now(), ack: false, done: false, fail: false };
+  singlePcGuard();
+  clearInterval(kickTimer);
+  kickTimer = setInterval(async () => {
+    if (!kickSt || kickSt.fail || kickSt.done) { clearInterval(kickTimer); return; }
+    try { const g = await Store.get(SHARED()); const a = g.obj && g.obj.kickAck; if (a && a.id === kickSt.id && !kickSt.ack) { kickSt.ack = true; singlePcGuard(); } } catch (e) {}
+    await refreshPresence();
+    const still = presence && presence.list.some(x => x.pc === kickSt.pc);
+    if (!still || !$("#singleOv")) { kickSt.done = true; kickSt.ack = true; kickTick(); toast("Zbrojenie JUKI zamknięte na komputerze „" + kickSt.pc + "” – możesz pracować", "ok", { duration: 7000 }); setTimeout(() => { kickSt = null; }, 1500); clearInterval(kickTimer); return; }
+    if (Date.now() - kickSt.t0 > KICK_MAX) { kickSt.fail = true; singlePcGuard(); clearInterval(kickTimer); }
+  }, 2000);
+  kickTick();
+}
+function kickTick() {
+  const f = $("#kpFill"), t = $("#kpTxt"); if (!f || !kickSt) return;
+  const el = Date.now() - kickSt.t0;
+  let pct = kickSt.done ? 100 : kickSt.fail ? 100 : Math.min(92, (kickSt.ack ? 55 : 10) + el / KICK_MAX * (kickSt.ack ? 40 : 45));
+  f.style.width = pct + "%";
+  t.textContent = kickSt.done ? "Zamknięto – odblokowuję…" : kickSt.fail ? "Komputer „" + kickSt.pc + "” nie odpowiada (może być wyłączony, uśpiony albo bez sieci). Spróbuj ponownie albo zamknij program na tamtym komputerze." :
+    (kickSt.ack ? "Tamten komputer zamyka Zbrojenie JUKI…" : "Czekam, aż komputer „" + kickSt.pc + "” odbierze polecenie…") + " " + Math.round(el / 1000) + " s";
+  if (!kickSt.done && !kickSt.fail) setTimeout(kickTick, 400);
+}
 function singlePcGuard() {
-  const on = !!(SH.cfg && SH.cfg.singlePc), ov = $("#singleOv");
+  const on = !!(SH.cfg && SH.cfg.singlePc) && !TOOLS, ov = $("#singleOv");   // Narzędzia nie są blokowane
   const others = on && presence ? presence.list.filter(x => !(x.pc === presence.me && x.pid === presence.mePid)) : [];
   const mine = presence && presence.list.find(x => x.pc === presence.me && x.pid === presence.mePid);
   // blokuje się ten, kto otworzył później (starszy zostaje)
   const blockers = others.filter(x => x.pc !== presence.me && (!mine || !mine.since || !x.since || String(x.since) <= String(mine.since)));
   if (!blockers.length) { if (ov) ov.remove(); return; }
-  const names = blockers.map(x => '<b>' + esc(x.pc) + '</b>' + (x.user ? " (" + esc(x.user) + ")" : "") + (x.since ? " – otwarte od " + esc(dtPL(x.since)) : "")).join("<br>");
-  const html = '<div class="single-box"><div class="single-ic">' + ICON_PC + '</div><h3>Zbrojenie JUKI jest już otwarte na innym komputerze</h3><p>' + names + '</p><p class="help">W Ustawieniach włączono pracę tylko na jednym komputerze naraz. ' + (EMBED ? "Na tamtym komputerze trzeba przejść do Zlecenia SMT albo zamknąć program – ta zakładka odblokuje się sama. Zlecenia SMT działa normalnie." : "Zamknij program na tamtym komputerze – to okno odblokuje się samo.") + '</p>' +
+  const names = blockers.map((x, i) => '<b>' + esc(x.pc) + '</b>' + (x.user ? " (" + esc(x.user) + ")" : "") + (x.since ? " – otwarte od " + esc(dtPL(x.since)) : "") +
+    (srv.on ? ' <button class="btn sm danger" data-kick="' + i + '" title="Zamyka Zbrojenie JUKI na tamtym komputerze (w trybie 2 w 1 przełącza go na Zlecenia SMT) – niezapisane zmiany arkusza tamtego komputera zostają w jego stanie">Wymuś zamknięcie na tamtym komputerze</button>' : "")).join("<br>");
+  const html = '<div class="single-box"><div class="single-ic">' + ICON_PC + '</div><h3>Zbrojenie JUKI jest już otwarte na innym komputerze</h3><p>' + names + '</p>' + kickProgHTML() + '<p class="help">W Ustawieniach włączono pracę tylko na jednym komputerze naraz. ' + (EMBED ? "Na tamtym komputerze trzeba przejść do Zlecenia SMT albo zamknąć program – ta zakładka odblokuje się sama. Zlecenia SMT działa normalnie." : "Zamknij program na tamtym komputerze – to okno odblokuje się samo.") + '</p>' +
     '<div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn" id="singleRe">Sprawdź ponownie</button>' + (EMBED ? '<button class="btn primary" id="singleBack">Wróć do Zlecenia SMT</button>' : srv.on ? '<button class="btn danger" id="singleQuit">Zamknij aplikację</button>' : "") + '</div></div>';
   if (ov) { ov.querySelector(".single-box").outerHTML = html; }
   else { document.body.insertAdjacentHTML("beforeend", '<div class="single-ov" id="singleOv">' + html + '</div>'); }
   const re = $("#singleRe"); if (re) re.onclick = () => refreshPresence();
+  if (kickSt && !kickSt.fail) $$("#singleOv [data-kick]").forEach(b => { b.disabled = true; b.textContent = "Zamykanie na tamtym komputerze…"; });
+  kickTick();
+  $$("#singleOv [data-kick]").forEach(b => b.onclick = async () => {
+    const x = blockers[+b.dataset.kick]; if (!x) return;
+    if (!(await confirmBox("Wymusić zamknięcie?", "Zbrojenie JUKI na komputerze „" + x.pc + "”" + (x.user ? " (" + x.user + ")" : "") + " zostanie zamknięte (w trybie 2 w 1 przełączy się na Zlecenia SMT), a tam pokaże się komunikat, kto to zrobił. Ten komputer odblokuje się w ciągu kilkunastu sekund.", "Wymuś zamknięcie", true))) return;
+    try {
+      const kid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      await mutateShared(sh => { sh.kick = { pc: x.pc, pid: x.pid, at: new Date().toISOString(), by: srv.pc, user: srv.user || "", id: kid }; });
+      kickStart(kid, x.pc);
+    } catch (e) { toast("Nie wysłano: " + e.message, "err"); }
+  });
   const bk = $("#singleBack"); if (bk) bk.onclick = () => { try { window.parent.appSwitch("zlecenia"); } catch (e) {} };
   const q = $("#singleQuit"); if (q) q.onclick = async () => { try { await fetch("/api/quit", { method: "POST", body: "" }); } catch (e) {} if (HOSTWIN) hostMsg("close"); };
 }
@@ -3456,13 +3589,21 @@ $("#smtPill").onclick = async () => {
 /* =====================================================================
    2 W 1 – zakładka w oknie Zlecenia SMT
    ===================================================================== */
+// instrukcja obsługi całego programu – w Zlecenia SMT (Ustawienia → Instrukcja), od wskazanego rozdziału
+function openManual(sec) {
+  try {
+    const P = window.parent; P.appSwitch("zlecenia"); P.switchView("help");
+    setTimeout(() => { const el = P.document.getElementById("help-" + sec); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 350);
+  } catch (e) { toast("Instrukcja jest w Zlecenia SMT → Ustawienia → Instrukcja", "info"); }
+}
 function initEmbed() {
   const P = window.parent, pd = P.document;
   // przełącznik Zlecenia SMT | Zbrojenie JUKI w miejscu nazwy (ten sam co w Zlecenia SMT)
   try {
     const st = document.createElement("style"); st.textContent = (P.APP_SW_CSS || "") + (P.HDR_CSS || "") + ".embed .brand>svg,.embed .brand>h1{display:none!important}"; document.head.appendChild(st);
     const br = $(".brand"); br.insertAdjacentHTML("afterbegin", P.appSwHTML("zbrojenie").replace(/id="(lgHs|zgS)"/g, 'id="$1e"').replace(/url\(#(lgHs|zgS)\)/g, "url(#$1e)"));
-    br.querySelector(".app-sw").addEventListener("click", e => { const b = e.target.closest("[data-app]"); if (b && b.dataset.app !== "zbrojenie") P.appSwitch(b.dataset.app); });
+    br.querySelector(".app-sw").addEventListener("click", e => { const b = e.target.closest("[data-app]"); if (b && b.dataset.app !== (TOOLS ? "narzedzia" : "zbrojenie")) P.appSwitch(b.dataset.app); });
+    if (TOOLS) { document.body.classList.add("tools"); $$(".app-sw .as-b").forEach(b => b.classList.toggle("on", b.dataset.app === "narzedzia")); }
   } catch (e) {}
   // motyw jak w Zlecenia SMT (przełącznik motywu i „Zlecenia SMT” z górnego paska są zbędne)
   const seg = $("#themeSeg"), auto = seg.querySelector('[data-th="auto"]'); if (auto) auto.remove();
@@ -3541,7 +3682,7 @@ document.addEventListener("keydown", e => {
 let lastSharedRev = null, lastCfgRev = null;
 // odświeżenie po zmianie z innego komputera – bez skoku przewijania (strona i przewijane listy zostają w tym samym miejscu)
 // 2 w 1: czy zakładka Zbrojenie JUKI jest teraz na ekranie (gdy nie – odświeżanie czeka do powrotu)
-function zbVisible() { if (!EMBED) return true; try { return window.parent.document.body.classList.contains("zb-on"); } catch (e) { return true; } }
+function zbVisible() { if (!EMBED) return true; if (TOOLS) return false; try { return window.parent.document.body.classList.contains("zb-on"); } catch (e) { return true; } }
 let zbPending = false;
 window.zbShown = () => { if (zbPending) { zbPending = false; renderKeepScroll(); } refreshPresence(); };
 function renderKeepScroll() {
@@ -3554,16 +3695,34 @@ function renderKeepScroll() {
   const put = () => boxes.forEach(([id, t]) => { const b = document.getElementById(id); if (b) b.scrollTop = t; });
   put(); setTimeout(put, 120); setTimeout(put, 400);   // lista stanów dokłada wiersze partiami
 }
+// zdalne „Wymuś zamknięcie” z innego komputera (tryb „tylko 1 komputer”)
+let kickRev = null, kickDone = "", lastHistRev = null;
+async function checkKick(k) {
+  if (!k || !presence || k.id === kickDone || k.pc !== presence.me || String(k.pid) !== String(presence.mePid)) return;
+  if (Date.now() - Date.parse(k.at) > 180000) return;
+  kickDone = k.id;
+  try { saveLocal(true); } catch (e) {}
+  try { await mutateShared(sh => { sh.kickAck = { id: k.id, at: new Date().toISOString(), pc: srv.pc }; }); } catch (e) {}
+  const who = "„" + k.by + "”" + (k.user ? " (" + k.user + ")" : "");
+  if (EMBED) {
+    try { window.parent.appSwitch("zlecenia"); window.parent.toast && window.parent.toast("Zbrojenie JUKI zostało zamknięte zdalnie z komputera " + who + " – tam ktoś teraz pracuje w Zbrojeniu JUKI", "warn", { duration: 30000 }); } catch (e) {}
+    return;
+  }
+  toast("Zbrojenie JUKI zamknięte zdalnie z komputera " + who, "warn", { duration: 10000 });
+  setTimeout(async () => { try { await fetch("/api/quit", { method: "POST", body: "" }); } catch (e) {} if (HOSTWIN) hostMsg("close"); }, 1500);
+}
 async function tick() {
   try {
     const r = await Store.revs();
     const rv = r[SHARED()];
+    if (rv && rv !== kickRev && presence) { kickRev = rv; try { const g = await Store.get(SHARED()); await checkKick(g.obj && g.obj.kick); } catch (e) {} }
     if (rv && lastSharedRev && rv !== lastSharedRev && !$(".overlay") && !docEdit && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) { await loadShared(); renderKeepScroll(); lastSharedRev = rv; }
     else if (!lastSharedRev) lastSharedRev = rv;   // zmiana z innego komputera w trakcie pisania – zostaje „do wczytania” przy następnym sprawdzeniu
     const ur = r[USAGE()];
     if (ur && lastUseRev && ur !== lastUseRev && !$(".overlay") && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) {
       try { await loadUsage(); lastUseRev = ur; if (S.tab === "stock" || /^m\d/.test(S.tab)) renderKeepScroll(); } catch (e) {}
     } else if (ur && !lastUseRev) lastUseRev = ur;
+    if (r[HIST_SH()] && r[HIST_SH()] !== lastHistRev) { const first = lastHistRev == null; lastHistRev = r[HIST_SH()]; if (!first) { await loadHistSh(); if (S.tab === "settings" && !$(".overlay")) renderKeepScroll(); } }
     if (r.instrukcja && DOCrev && r.instrukcja !== DOCrev && !docEdit) { try { await loadDoc(); if (S.tab === "doc") renderDoc(); } catch (e) {} }
     if (r.ustawienia && r.ustawienia !== lastCfgRev) { const first = lastCfgRev == null; lastCfgRev = r.ustawienia; if (!first) { const d = CFG.digits; await loadCfg(); if (d !== CFG.digits && !$(".overlay") && !docEdit && !(document.activeElement && document.activeElement.tagName === "INPUT")) render(); } }
   } catch (e) {}
@@ -3580,6 +3739,7 @@ async function tick() {
   try { await loadShared(); lastSharedRev = SHrev; } catch (e) { toast("Nie udało się wczytać wspólnych danych: " + e.message, "warn"); }
   try { await loadUsage(); lastUseRev = USErev; } catch (e) {}
   try { await moveUsage(); } catch (e) {}
+  try { await loadHistSh(); } catch (e) {}
   try { await fixIssKeys(); } catch (e) {}
   try { await fixLinkKeys(); } catch (e) {}
   try { await moveOwnNotes(); } catch (e) {}

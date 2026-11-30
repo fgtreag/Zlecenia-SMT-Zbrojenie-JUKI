@@ -173,6 +173,10 @@ textarea.inp{resize:vertical;min-height:74px}
 table{width:100%;border-collapse:collapse}
 thead th{background:var(--card2);text-align:left;font-size:12.5px;font-weight:600;color:var(--muted);padding:12px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
 th.sortable{cursor:pointer;transition:color .2s}
+.svc-th{cursor:pointer;user-select:none;white-space:nowrap}.svc-th:hover,.svc-th.on{color:var(--accent)}
+.svc-th .svc-f b{margin-left:6px;display:inline-block;padding:1px 7px;border-radius:99px;background:var(--accent);color:#fff;font-size:11px;font-weight:700}
+.svc-pop .svc-ck{display:flex;align-items:center;gap:8px;cursor:pointer}.svc-pop .svc-ck input{margin:0 2px 0 0;accent-color:var(--accent)}
+.svc-pop .opt .cn,.svc-pop .svc-ck .cn{margin-left:auto;padding-left:14px;color:var(--muted);font-size:12px}.svc-pop .opt.sel{color:var(--accent);font-weight:700}
 th.sortable:hover{color:var(--text)}
 th .arr{display:inline-block;margin-left:5px;opacity:.25;transition:transform .3s,opacity .2s}
 th.sorted{color:var(--accent2)}
@@ -221,6 +225,8 @@ tr:hover .acts{opacity:1}
 tr.lv-error td{background:rgba(239,68,68,.05)}
 
 /* charts */
+.mini-t{width:100%;border-collapse:collapse;font-size:13px}.mini-t th{text-align:left;color:var(--muted);font-weight:600;padding:5px 6px;border-bottom:1px solid var(--border)}.mini-t td{border-bottom:1px solid var(--border);padding:5px 6px}
+.el-panel{margin-top:16px}.el-t tr.off td{opacity:.45;text-decoration:line-through}.el-t tr.off td:last-child{opacity:1;text-decoration:none}.el-t td{vertical-align:top;padding:5px 6px}.el-panel .el-src{margin-top:6px;font-size:12px}
 .chart{position:relative;height:270px;display:flex;flex-direction:column}
 .chart-body{position:relative;flex:1;display:flex;align-items:flex-end;gap:10px;padding:0 4px 0 52px}
 .gridline{position:absolute;left:52px;right:0;border-top:1px dashed var(--border);pointer-events:none}
@@ -583,6 +589,36 @@ tr.b-ok td{background:rgba(34,197,94,.035)}
 .job-tag{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.4);color:#c4b5fd;cursor:pointer;transition:all .15s;width:fit-content}
 [data-theme="light"] .job-tag{color:#7c3aed}
 .psmd .job-tag{display:flex}
+.seq-cell{display:flex;align-items:center;gap:4px}.seq-btns,.seq-mv{display:inline-flex;flex-direction:column;gap:1px;vertical-align:middle}
+.seq-b{width:18px;height:13px;padding:0;font-size:8px;line-height:13px;border-radius:4px;border:1px solid var(--border);background:var(--card2);color:var(--muted);cursor:pointer}
+.seq-b:hover:not(:disabled){color:var(--accent);border-color:var(--accent)}.seq-b:disabled{opacity:.3;cursor:default}
+.seq-tag{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-right:6px;border-radius:7px;background:#fb923c;color:#1a1003;font:800 12px var(--mono);vertical-align:middle}
+.seq-mv{margin-right:8px}
+#prepTable td.psmd{white-space:nowrap}
+/* kolumny od PSMD do Statusu – tylko tyle miejsca, ile potrzebują; resztę dostają Uwagi przed przygotowaniem produkcji */
+#prepTable th:nth-child(n+2):nth-child(-n+7),#prepTable tbody tr:not(.grp-head) td:nth-child(n+2):nth-child(-n+7){white-space:nowrap;padding-right:22px}
+#prepTable .ord-cell{min-width:0}
+#prepTable .pnotes-th{width:auto;min-width:360px}#prepTable td.notes-cell{min-width:360px}
+.jb-ords{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto}.jb-ord{display:grid;grid-template-columns:90px 1fr 80px auto 34px;gap:8px;align-items:center;padding:4px 8px;border:1px solid var(--border);border-radius:9px;font-size:13px}.jb-ord.off{opacity:.45;text-decoration:line-through}
+.job-tag[style*="--jc"]{background:color-mix(in srgb,var(--jc) 15%,transparent);border-color:color-mix(in srgb,var(--jc) 55%,transparent);color:var(--jc)}
+[data-theme="light"] .job-tag[style*="--jc"]{color:color-mix(in srgb,var(--jc) 60%,#000);background:color-mix(in srgb,var(--jc) 14%,#fff)}
+.job-tag[style*="--jc"] .jno-s{background:var(--jc);color:#0b1220}
+.job-tag[style*="--jc"]:hover{background:color-mix(in srgb,var(--jc) 26%,transparent)}
+.jn-lines{display:inline-flex;flex-direction:column;line-height:1.35;white-space:nowrap}
+.nr-cell .job-tag{display:flex;width:max-content;max-width:none;margin-top:5px}
+.job-tag{white-space:nowrap}
+/* zlecenie Wstrzymane – własny kolor (różowy), nie kolor joba */
+#ordTable tbody tr.hrow>td{background:color-mix(in srgb,#ec4899 12%,transparent);animation:none}
+#ordTable tbody tr.hrow>td:first-child{box-shadow:inset 5px 0 0 #ec4899}
+#ordTable tbody tr.hrow:hover>td{background:color-mix(in srgb,#ec4899 18%,transparent)}
+[data-theme="light"] #ordTable tbody tr.hrow>td{background:color-mix(in srgb,#ec4899 13%,#fff)}
+/* cały wiersz zlecenia w kolorze grupy (joba) */
+#ordTable tbody tr.jrow>td{background:color-mix(in srgb,var(--jc) 19%,transparent)}
+#ordTable tbody tr.jrow>td:first-child{box-shadow:inset 4px 0 0 var(--jc)}
+#ordTable tbody tr.jrow:hover>td{background:color-mix(in srgb,var(--jc) 23%,transparent)}
+[data-theme="light"] #ordTable tbody tr.jrow>td{background:color-mix(in srgb,var(--jc) 24%,#fff)}
+[data-theme="light"] #ordTable tbody tr.jrow:hover>td{background:color-mix(in srgb,var(--jc) 32%,#fff)}
+[data-theme="light"] #ordTable tbody tr.jrow>td:first-child{box-shadow:inset 5px 0 0 color-mix(in srgb,var(--jc) 80%,#000)}
 .job-tag:hover{background:rgba(139,92,246,.26)}
 /* joby */
 .jobs-grid{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
@@ -732,7 +768,7 @@ pre.mp-out span.add{background:rgba(34,197,94,.16);box-shadow:inset 3px 0 0 var(
 [data-theme="light"] pre.mp-out span.add{color:#15803d}
 /* instrukcja */
 .help-grid{display:grid;grid-template-columns:270px 1fr;gap:16px;align-items:start}
-.help-toc{position:sticky;top:0;display:flex;flex-direction:column;gap:2px;padding:10px}
+.help-toc{position:sticky;top:0;display:flex;flex-direction:column;gap:2px;padding:10px;max-height:var(--toc-h,calc(100vh - 220px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .help-toc a{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s}
 .help-toc a:hover{background:var(--accent-soft);color:var(--text)}
 .help-toc a.off{opacity:.35}
@@ -1670,7 +1706,7 @@ tr.partial td{background-color:rgba(148,163,184,.13)}
   <main id="main">
     <!-- ===== ZLECENIA ===== -->
     <section class="view" id="view-orders">
-      <div class="kpis" id="ordKpis"></div>
+      <div class="kpis" id="ordKpis" style="display:none"></div>
       <div class="toolbar">
         <h2>Lista zleceń</h2>
         <div class="search" id="searchBox">
@@ -1688,7 +1724,7 @@ tr.partial td{background-color:rgba(148,163,184,.13)}
         <button class="btn" id="csvBtn" title="Eksport listy zleceń do pliku CSV (Excel)">⇩ Eksport CSV</button>
       </div>
       <div class="chips" id="statusChips"></div>
-      <div class="chips svc-chips" id="svcChips"></div>
+      <div class="chips svc-chips" id="svcChips" style="display:none"></div>
       <div class="ord-bulk" id="ordBulk"></div>
       <div class="table-wrap">
         <table id="ordTable">
@@ -1700,7 +1736,7 @@ tr.partial td{background-color:rgba(148,163,184,.13)}
             <th class="sortable" data-sort="start">Rozpoczęcie<span class="arr">▾</span></th>
             <th class="sortable" data-sort="end">Zakończenie<span class="arr">▾</span></th>
             <th class="sortable" data-sort="status">Status<span class="arr">▾</span></th>
-            <th class="sortable" data-sort="service">Usługa<span class="arr">▾</span></th>
+            <th class="svc-th" id="svcTh" title="Filtr usług – zaznacz jedną albo kilka">Usługa<span class="svc-f" id="svcF"></span><span class="arr">▾</span></th>
             <th class="sortable" data-sort="done">Wykonane<span class="arr">▾</span></th>
             <th class="notes-h">Uwagi</th>
             <th class="sortable" data-sort="who">Dodał<span class="arr">▾</span></th>
@@ -1744,7 +1780,7 @@ tr.partial td{background-color:rgba(148,163,184,.13)}
       </div>
       <div class="chips" id="pChips"></div>
       <div class="table-wrap">
-        <table id="prepTable"><thead><tr><th style="width:84px"></th><th>Nazwa PSMD</th><th>Numer PCB</th><th>Ilość zleceń</th><th>Ilość (szt.)</th><th>Usługa</th><th>Status</th><th>Uwagi przed przygotowaniem produkcji</th><th class="sortable" id="pDateTh" title="Kliknij, aby sortować po dacie dodania">Data dodania <span id="pDateArr"></span></th><th>Dodał</th><th style="text-align:right">Akcje</th></tr></thead><tbody id="prepBody"></tbody></table>
+        <table id="prepTable"><thead><tr><th style="width:84px"></th><th style="width:1%">Nazwa PSMD</th><th style="width:1%">Numer PCB</th><th style="width:1%">Ilość zleceń</th><th style="width:1%">Ilość (szt.)</th><th style="width:1%">Usługa</th><th style="width:1%">Status</th><th class="pnotes-th">Uwagi przed przygotowaniem produkcji</th><th class="sortable" id="pDateTh" title="Kliknij, aby sortować po dacie dodania">Data dodania <span id="pDateArr"></span></th><th>Dodał</th><th style="text-align:right">Akcje</th></tr></thead><tbody id="prepBody"></tbody></table>
       </div>
       <footer class="foot"><span>Pilne zawsze na górze listy</span><span>Prawy przycisk – status, PILNE, usługa, utworzenie zlecenia</span></footer>
     </section>
@@ -1757,6 +1793,7 @@ tr.partial td{background-color:rgba(148,163,184,.13)}
         <div class="panel"><h3>Ilość w poszczególnych miesiącach <span class="hint">– kliknij słupek, aby zobaczyć szczegóły</span></h3><div class="chart" id="mChart"></div></div>
         <div class="panel"><h3 id="mDetTitle">Szczegóły miesiąca</h3><div id="mDetail"></div></div>
       </div>
+      <div class="panel el-panel"><h3 id="mElTitle">Elementy zmontowane w poszczególnych miesiącach</h3><div class="chart" id="mElChart"></div><div class="hint el-src">Suma kolumny <b>TotalComponent</b> z plików JOB (CSV) wydrukowanych w Zbrojeniu JUKI – liczona w miesiącu wydruku. Import z Excela i usuwanie wpisów: <a href="#" onclick="switchView(\'settings\');setTimeout(()=>{const p=document.getElementById(\'elPanel\');if(p)p.scrollIntoView({behavior:\'smooth\'})},300);return false">Ustawienia → Elementy zmontowane</a>.</div></div>
       <div class="table-wrap">
         <table><thead><tr><th>Miesiąc</th><th>Liczba zleceń</th><th>Suma ilości</th><th>Średnio / zlecenie</th><th>Zmiana m/m</th><th style="width:22%">Udział w roku</th></tr></thead><tbody id="mTable"></tbody></table>
       </div>
@@ -1770,6 +1807,7 @@ tr.partial td{background-color:rgba(148,163,184,.13)}
         <div class="panel"><h3>Ilość w poszczególnych latach</h3><div class="chart" id="yChart"></div></div>
         <div class="panel"><h3>Top PSMD <span class="hint">– wszystkie lata</span></h3><div id="yTop"></div></div>
       </div>
+      <div class="panel el-panel"><h3 id="yElTitle">Elementy zmontowane w poszczególnych latach</h3><div class="chart" id="yElChart"></div><div class="hint el-src">Suma kolumny <b>TotalComponent</b> z plików JOB (CSV) wydrukowanych w Zbrojeniu JUKI.</div></div>
       <div class="table-wrap">
         <table><thead><tr><th>Rok</th><th>Liczba zleceń</th><th>Suma ilości</th><th>Średnio / zlecenie</th><th>Średnio / miesiąc</th><th>Zmiana r/r</th><th>Najczęstszy PSMD</th></tr></thead><tbody id="yTable"></tbody></table>
       </div>
@@ -1838,8 +1876,94 @@ tr.partial td{background-color:rgba(148,163,184,.13)}
    Przy KAŻDEJ zmianie aplikacji: podnieś APP_VERSION i dopisz wpis
    na początek CHANGELOG (pierwszy wpis = AKTUALNA).
    ===================================================================== */
-const APP_VERSION = "1.11.13";
+const APP_VERSION = "1.13.19";
 const CHANGELOG = [
+  { v:"1.13.19", date:"30.11.2026", items:[
+    "Zlecenia: zlecenie ze statusem Wstrzymane nie dostaje koloru joba – ma własny różowy kolor wiersza z różowym paskiem po lewej (jak status Wstrzymane), więc od razu odróżnia się od pozostałych zleceń grupy."
+  ]},
+  { v:"1.13.18", date:"30.11.2026", items:[
+    "Historia zlecenia: gdy zlecenie powstaje z wydruku (Zbrojenie JUKI albo makro Excela) dla PSMD, które było na liście „Joby do przygotowania”, historia pokazuje cały przebieg: najpierw „Job do przygotowania – dodany” (grupa, kolejność, PCB, ilości, usługa, pilne, uwagi – z datą i osobą), zmiany statusu przygotowania, potem „Przygotowano – wydrukowano listy” i dalej utworzenie zlecenia."
+  ]},
+  { v:"1.13.17", date:"30.11.2026", items:[
+    "Zbrojenie JUKI – „Wymuś zamknięcie na tamtym komputerze”: pasek postępu z krokami Wysłano polecenie → Tamten komputer potwierdził → Zbrojenie JUKI zamknięte (z licznikiem sekund). Po zamknięciu blokada znika sama; gdy tamten komputer nie odpowiada 45 s – komunikat i można spróbować ponownie."
+  ]},
+  { v:"1.13.16", date:"30.11.2026", items:[
+    "Kolory grup jobów bez różowego i czerwonego – nie mylą się ze statusem Wstrzymane. Kolejność: 1 fioletowy, 2 morski, 3 pomarańczowy, 4 zielony, 5 niebieski, 6 żółty, 7 turkusowy, 8 limonkowy, 9 indygo, 10 bursztynowy, 11 szmaragdowy, 12 błękitny."
+  ]},
+  { v:"1.13.15", date:"30.11.2026", items:[
+    "Kolory grup jobów na liście zleceń mocniejsze – zwłaszcza w trybie jasnym (tło wiersza i pasek po lewej)."
+  ]},
+  { v:"1.13.14", date:"30.11.2026", items:[
+    "Zlecenia: cały wiersz zlecenia przypisanego do joba jest podświetlony kolorem jego grupy (z kolorowym paskiem po lewej) – grupy 1, 2, 3… odróżniają się na całej szerokości listy."
+  ]},
+  { v:"1.13.13", date:"30.11.2026", items:[
+    "Zbrojenie JUKI: przycisk „Wymuś zamknięcie na tamtym komputerze” jest czerwony."
+  ]},
+  { v:"1.13.12", date:"30.11.2026", items:[
+    "Joby do przygotowania: kolumny od Nazwy PSMD do Statusu zajmują tylko tyle miejsca, ile potrzebują (przesunięte w lewo) – kolumna „Uwagi przed przygotowaniem produkcji” jest dużo szersza."
+  ]},
+  { v:"1.13.11", date:"30.11.2026", items:[
+    "Joby do przygotowania – grupy (Kilka naraz): kolejność przygotowania. W oknie „Kilka naraz” / „Edytuj grupę” strzałkami ▲▼ przy numerze wiersza ustawiasz, w jakiej kolejności joby mają być zrobione; na liście każdy job grupy ma pomarańczowy numer kolejności (1., 2., 3.…) i strzałki ▲▼ do zmiany kolejności bez otwierania okna."
+  ]},
+  { v:"1.13.10", date:"30.11.2026", items:[
+    "Zbrojenie JUKI – Powiązania: gdy nazwa skrócona ma ponad 20 znaków, przycisk „Dodaj powiązanie” (i „Zapisz zmiany” w edycji) jest nieaktywny – takiego powiązania nie da się dodać ani zapisać.",
+    "Zbrojenie JUKI – Powiązania: przy każdej nazwie skróconej (lista wszystkich powiązań i „Zmienione w bieżącym jobie”) ikonka kopiowania – kliknięcie kopiuje nazwę skróconą do schowka."
+  ]},
+  { v:"1.13.9", date:"30.11.2026", items:[
+    "Zbrojenie JUKI: elementy zmontowane (TotalComponent) i zużycie materiałów zapisują się tylko przy wydruku – DRUKUJ (drukuj i wyślij) oraz Tylko drukuj. „Tylko wyślij” (bez drukowania) ich nie liczy."
+  ]},
+  { v:"1.13.8", date:"30.11.2026", items:[
+    "Zlecenia z Excela (makro Drukuj) i ze Zbrojenia JUKI pojawiają się w aplikacji prawie od razu: skrzynka jest sprawdzana co 1 sekundę (wcześniej co 4 s).",
+    "Makro Excela (moduł 1.13.8) wysyła szybciej: arkusze z powiązaniami i elementami są szukane tylko po nagłówkach (pierwsze wiersze), a całe czytany jest tylko znaleziony arkusz. Wymaga ponownego zaimportowania ZleceniaSMT.bas.",
+    "Zbrojenie JUKI: elementy zmontowane (suma TotalComponent z pliku JOB) zapisują się do statystyk przy każdym DRUKUJ / Tylko wyślij – także gdy arkusze nie mają ilości do zużycia materiałów; po zapisie pokazuje się komunikat z liczbą elementów."
+  ]},
+  { v:"1.13.7", date:"30.11.2026", items:[
+    "Job bez zleceń znika od razu, gdy usuniesz (albo odłączysz) wszystkie jego zlecenia – także świeżo utworzony – więc kolejny job dostaje znowu numer 1. Przy tworzeniu jobów z wydruku puste joby są usuwane przed nadaniem numeru.",
+    "Makro Excela „Drukuj” (moduł 1.13.7): przy wydruku wysyła też elementy zmontowane do statystyk – z tabeli z nagłówkami Data i Suma Total Component (wszystkie wiersze, aplikacja dopisuje tylko nowe) albo sumę kolumny TotalComponent z zaimportowanego pliku JOB (z nazwą pliku i programami). Wpisy widać w Ustawienia → Elementy zmontowane (można usunąć ze statystyk). Wymaga ponownego zaimportowania ZleceniaSMT.bas."
+  ]},
+  { v:"1.13.6", date:"30.11.2026", items:[
+    "Nazwa joba przy zleceniu: po 4 numery programów w linii, kolejne w następnej linii (np. 8 programów = 2 linie). Gdy nazwa ma więcej niż 4 numery (nie mieści się pod PSMD), plakietka joba jest pod numerem zlecenia.",
+    "Job, którego wszystkie zlecenia zostały usunięte albo odłączone, sam znika (numer grupy znowu wolny) – koniec z komunikatem „Nr 1 ma już job…” dla nieistniejącej grupy."
+  ]},
+  { v:"1.13.5", date:"30.11.2026", items:[
+    "Joby do przygotowania: usuwanie po wydruku działa pewniej – program co kilkanaście sekund (i po każdym odczycie skrzynki) szuka po numerze PSMD, czy job z listy został wydrukowany PO dodaniu do listy: w Zbrojeniu JUKI (zapis zużycia z DRUKUJ) albo makrem Excela „Drukuj” (zlecenie z tym PSMD). Jeśli tak – usuwa go z „Joby do przygotowania” (wpis w logach i komunikat)."
+  ]},
+  { v:"1.13.4", date:"30.11.2026", items:[
+    "Usunięte podpowiedzi „Wcześniej użyte PSMD” i „Wcześniej użyte numery PCB” w całej aplikacji (Joby do przygotowania, dodawanie i edycja zleceń, dodawanie kilku naraz).",
+    "Joby przy zleceniach: każdy numer grupy ma własny kolor (grupa 1 fioletowa, 2 morska, 3 pomarańczowa, 4 różowa, 5 zielona, 6 niebieska…) – sąsiednie joby się nie zlewają."
+  ]},
+  { v:"1.13.3", date:"30.11.2026", items:[
+    "Nazwa automatycznego joba (wydruk w Zbrojeniu JUKI albo makrem Excela): same numery programów po przecinku, w kolejności programów – bez „PSMD” (np. „996, 953, 1018”)."
+  ]},
+  { v:"1.13.2", date:"30.11.2026", items:[
+    "Edycja joba z listy zleceń: kliknięcie plakietki joba przy zleceniu albo prawy przycisk na zleceniu → „Edytuj job”. W oknie joba: nazwa, opis, termin, numer grupy, usługa, lista zleceń w jobie (× odłącza zlecenie, ↶ cofa), „+ Dodaj zlecenia do joba…” i „Usuń job”."
+  ]},
+  { v:"1.13.1", date:"30.11.2026", items:[
+    "Makro Excela „Drukuj”: zlecenia z jednego wydruku od razu trafiają do nowego joba (grupy) o nazwie z ich numerów PSMD – tak samo jak po wydruku w Zbrojeniu JUKI (najmniejszy wolny numer grupy, job znika, gdy wszystkie zlecenia są Zakończone albo Wstrzymane). Nie wymaga nowego modułu .bas.",
+    "Instrukcja: spis rozdziałów po lewej przewija się osobno (kółkiem myszy nad spisem), a nie razem z całą stroną."
+  ]},
+  { v:"1.13.0", date:"30.11.2026", items:[
+    "Joby tworzą się same: po wydrukowaniu arkuszy w Zbrojeniu JUKI z wysłaniem zleceń powstaje job o nazwie z numerów PSMD programów z arkuszy, z wysłanymi zleceniami od razu przypisanymi. Numer grupy = najmniejszy wolny (jest grupa 1 → nowa to 2). Gdy wszystkie zlecenia joba są Zakończone albo Wstrzymane – job znika razem z nazwą i numerem grupy.",
+    "Zakładka Joby usunięta – job widać przy zleceniu pod nazwą PSMD (plakietka z numerem grupy i nazwą); kliknięcie plakietki otwiera edycję joba (nazwa, numer grupy, termin, usługa, Usuń job).",
+    "Zbrojenie JUKI – DRUKUJ: zlecenie, które w Zlecenia SMT ma status Wstrzymane, jest od razu zaznaczone do wysłania (kontynuacja).",
+    "Pytanie „Kontynuować zlecenie?” pojawia się tylko na komputerze, z którego wysłano zlecenie (Zbrojenie JUKI albo makro Excela), gdy program jest tam otwarty – nie na pozostałych.",
+    "Jedna instrukcja obsługi dla całego programu (Ustawienia → Instrukcja): dopisane rozdziały o Zbrojeniu JUKI (start, arkusze, drukowanie i wysyłanie, uwagi PSMD i powiązania, kilka komputerów), Narzędziach, automatycznych jobach i statystyce elementów. W Zbrojeniu JUKI przycisk „📖 Instrukcja” otwiera tę samą instrukcję; dawna edytowalna instrukcja Zbrojenia jest jako „📝 Dodatkowe opisy”.",
+    "Motyw jasny/ciemny i pozostałe ustawienia komputera zapisują się też w pliku %LOCALAPPDATA%\\ZleceniaSMT\\ustawienia-komputera.json – zostają po wyłączeniu komputera i przy każdym uruchomieniu.",
+    "Statystyki – Ustawienia → Elementy zmontowane: import statystyki elementów z Excela (kolumny Data, Nazwa pliku, Program, Suma Total Component – ilość przypisywana do miesiąca z daty, ponowny import nie dubluje) oraz lista wszystkich wpisów (nazwa z programów joba, plik, data, ilość) z przyciskiem „Usuń ze statystyk” / „Przywróć”.",
+    "Zbrojenie JUKI – Powiązania: „Dodaj powiązanie ręcznie” pod tabelą „Zmienione w bieżącym jobie”; kierunek Nazwa magazynowa → Nazwa skrócona. Makro Excela (moduł 1.13.0) rozpoznaje nagłówki Indeks SMD / Nazwa skrócona i Indeks GM / Nazwa magazynowa."
+  ]},
+  { v:"1.12.0", date:"30.11.2026", items:[
+    "Zbrojenie JUKI – komunikat „Zbrojenie JUKI jest już otwarte na innym komputerze” (tryb „tylko 1 komputer”): nowy przycisk „Wymuś zamknięcie na tamtym komputerze”. Tamten komputer zamyka Zbrojenie JUKI (w trybie 2 w 1 przełącza się na Zlecenia SMT) i dostaje komunikat, kto to zrobił; ten komputer odblokowuje się w ciągu kilkunastu sekund.",
+    "Zbrojenie JUKI – Ustawienia → „Ostatnie joby”: wspólna historia ze wszystkich komputerów (nowy plik zbrojenie-historia.json, do 20 jobów, przy każdym nazwa komputera). Job wczytany na jednym komputerze widać i można przywrócić na każdym.",
+    "Ustawienia każdego komputera (tryb ciemny/jasny, sortowanie, liczba na stronie, ostatnio otwarta część programu…) zapamiętują się na stałe: program używa stałego adresu (portu) dla komputera i użytkownika Windows – wcześniej port był losowy przy każdym uruchomieniu i ustawienia ginęły. Ustaw je raz po aktualizacji.",
+    "Statystyki miesięczne i roczne: nowy wykres „Elementy zmontowane” pod wykresem ilości – suma kolumny TotalComponent z pliku JOB (CSV) każdego joba wydrukowanego w Zbrojeniu JUKI, liczona w miesiącu wydruku (także wcześniejsze wydruki z zapisanego zużycia materiałów).",
+    "Joby do przygotowania: po wydrukowaniu joba w Zbrojeniu JUKI jego PSMD same znikają z listy „Joby do przygotowania” (wpis w logach i komunikat).",
+    "Zbrojenie JUKI – Powiązania: „Indeks SMD” → „Nazwa skrócona”, „Indeks GM” → „Nazwa magazynowa”; na liście i w tabelach po lewej Nazwa magazynowa (← Nazwa skrócona); dodawanie i edycja powiązania poziomo, w tej samej kolejności (Enter przechodzi do następnego pola, w ostatnim dodaje). Import z Excela rozpoznaje stare i nowe nagłówki.",
+    "Nowa górna zakładka „Narzędzia” obok Zbrojenia JUKI – tam jest „Nowe pliki BOM do JUKI” (dawniej zakładka NEW BOM JUKI w Zbrojeniu JUKI). Narzędzia nie są blokowane trybem „tylko 1 komputer”.",
+    "Zlecenia SMT: usunięta zakładka Notatki (notatki przypięte do zleceń nadal otwierają się z ikonki przy zleceniu).",
+    "Zlecenia: filtry usług przeniesione z rzędu przycisków do nagłówka kolumny „Usługa” – kliknięcie otwiera listę, można zaznaczyć kilka usług naraz (oraz Produkcję własną); przy nagłówku widać aktywny filtr.",
+    "Zlecenia: usunięte kafelki statystyk nad listą (Zleceń w miesiącu, W trakcie, Ilość, Zakończone) – są w Statystykach."
+  ]},
   { v:"1.11.13", date:"28.11.2026", items:[
     "Zbrojenie JUKI – cichy wydruk (DRUKUJ po zapamiętaniu ustawień) wygląda teraz tak samo jak pierwszy wydruk z okna drukowania. Program nie wymusza już rozmiaru papieru 8,27 × 11,69 cala – sterownik traktował to jako papier niestandardowy i zmniejszał cały wydruk (szersze białe pasy po bokach, mniejsza tabela). Teraz używany jest papier drukarki (A4), tak jak w oknie drukowania.",
     "Pasek zadań na NAS (Windows 10/11): przy uruchomieniu z dysku sieciowego program kopiuje się jako mały lokalny starter do %LOCALAPPDATA%\\ZleceniaSMT\\Start (start.txt = ścieżka na NAS). Przypięta ikona i skrót w menu Start uruchamiają ten lokalny starter, a on od razu uruchamia program z NAS – Windows pozwala przypiąć program tak samo jak z folderu Pobrane. Zamiast Eksploratora Windows (wersja 1.11.9 – Windows 10 tego nie przyjmował). Gdy NAS jest niedostępny – komunikat ze ścieżką. Odepnij starą ikonę, uruchom program z NAS i przypnij ponownie."
@@ -2514,10 +2638,26 @@ function withClosed(fn) {
   return d => {
     const before = new Map((d.orders || []).map(o => [o.id, closedKind(o)]));
     const r = fn(d);
-    if (r && typeof r.then === "function") return r.then(v => { stampClosed(d, before); return v; });
-    stampClosed(d, before); return r;
+    if (r && typeof r.then === "function") return r.then(v => { stampClosed(d, before); if (v !== false) dropClosedJobs(d); return v; });
+    stampClosed(d, before); if (r !== false) dropClosedJobs(d); return r;
   };
 }
+// job, w którym wszystkie zlecenia są zakończone albo wstrzymane – znika (nazwa joba i numer grupy przy zleceniach też)
+function dropClosedJobs(d) {
+  if (!Array.isArray(d.jobs) || !d.jobs.length) return;
+  const per = {};
+  (d.orders || []).forEach(o => { if (o.jobId) (per[o.jobId] || (per[o.jobId] = [])).push(o); });
+  // job bez zleceń (wszystkie usunięte / odłączone) też znika – po 2 min od utworzenia (czas na przypisanie zleceń do nowego joba)
+  const old = j => j.auto || j.hadOrders || !j.createdAt || Date.now() - Date.parse(j.createdAt) > 120000;
+  d.jobs.forEach(j => { if (per[j.id] && !j.hadOrders) j.hadOrders = true; });
+  const gone = d.jobs.filter(j => per[j.id] ? per[j.id].every(o => closedKind(o)) : old(j));
+  if (!gone.length) return;
+  const ids = new Set(gone.map(j => j.id));
+  d.jobs = d.jobs.filter(j => !ids.has(j.id));
+  d.orders.forEach(o => { if (o.jobId && ids.has(o.jobId)) o.jobId = null; });
+  droppedJobs.push.apply(droppedJobs, gone.map(j => (j.no ? j.no + " · " : "") + j.name));
+}
+const droppedJobs = [];
 // miesiąc, w którym zlecenie zostało zakończone / wstrzymane (starsze zlecenia bez daty: data zakończenia albo ostatniej zmiany)
 // miesiąc zlecenia zakończonego / wstrzymanego: data zakończenia, a gdy jej brak – data rozpoczęcia (każde zlecenie trafia do swojego miesiąca, także po imporcie)
 const closedYM = o => String(o.end || o.start || o.closedAt || "").slice(0, 7);
@@ -2526,8 +2666,10 @@ const closedQty = o => { const k = closedKind(o); if (!k || o.qtyMissing) return
 async function commit(name, fn) {
   setStatus("saving", "Zapisywanie…");
   try {
+    droppedJobs.length = 0;
     const r = await mutate(name, name === "dane" ? withClosed(fn) : fn);
     setStatus("ok", "Zapisano · " + hms(Date.now()));
+    if (droppedJobs.length) { const g = Array.from(new Set(droppedJobs)); droppedJobs.length = 0; log("joby", "Wszystkie zlecenia joba zakończone / wstrzymane – usunięto job: " + g.join(", "), "ok"); }
     return r;
   } catch (e) {
     if (e instanceof UserErr) { setStatus("ok", "Wczytano · " + hms(Date.now())); toast(e.message, "warn"); return false; }
@@ -2541,7 +2683,10 @@ function loadPrefs() {
   try { prefs = JSON.parse(localStorage.getItem("smt-prefs-" + APP_MODE) || "{}"); } catch (e) { prefs = {}; }
   prefs = Object.assign({ theme: "dark", sortKey: "start", sortDir: "desc", perPage: 20, logPerPage: 20, accPerPage: 50, lastLogin: "", remember: true }, prefs);
 }
-function savePrefs() { try { localStorage.setItem("smt-prefs-" + APP_MODE, JSON.stringify(prefs)); } catch (e) {} }
+function savePrefs() {
+  try { localStorage.setItem("smt-prefs-" + APP_MODE, JSON.stringify(prefs)); } catch (e) {}
+  if (Store.server) fetch("/api/pcprefs", { method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" }, body: JSON.stringify(prefs) }).catch(() => {});
+}
 
 /* ---------- logi ---------- */
 const logOn = cat => cat === "bledy" || !U || !U.logCats || U.logCats[cat] !== false;
@@ -2959,7 +3104,7 @@ function renderUserPill() {
    ZAKŁADKI
    ===================================================================== */
 function tabsFor() {
-  return ["orders", "jobs", "prep", "notes", "monthly", "yearly", "settings"];   // Import z Excela, Logi i Instrukcja są w zakładce Ustawienia
+  return ["orders", "prep", "monthly", "yearly", "settings"];   // zakładki Notatki (v1.12.0) i Joby (v1.13.0) usunięte – job widać przy zleceniu   // Import z Excela, Logi i Instrukcja są w zakładce Ustawienia
 }
 // podzakładki w Ustawieniach
 const SUB_SET = [["settings", "⚙ Ustawienia"], ["import", "Import z Excela"], ["logs", "Logi"], ["help", "Instrukcja"]];
@@ -3110,10 +3255,10 @@ function renderOrders(animate) {
     ui.ordCollapsed = ui.ordCollapsed || {};
     const gm = linkGroups(); let lastG = null, ri = 0;
     const rowHTML = (o, i, g) =>
-      '<tr data-id="' + o.id + '" class="' + (ui.ordSel && ui.ordSel.has(o.id) ? "picked " : "") + (g ? "in-grp " : "") + (animate ? "anim " : "") + (ui.flashId === o.id || (ui.flashSet && ui.flashSet.has(o.id)) ? "flash " : "") + (isPartial(o) ? "partial" : "") + '" title="' + (isPartial(o) ? "Wykonano " + fmt(o.done) + " z " + fmt(o.qty) + " szt. (" + Math.floor(o.done / o.qty * 100) + "%)" : "") + '" style="--i:' + Math.min(i, 18) + '">' +
+      '<tr data-id="' + o.id + '" class="' + (ui.ordSel && ui.ordSel.has(o.id) ? "picked " : "") + (g ? "in-grp " : "") + (animate ? "anim " : "") + (ui.flashId === o.id || (ui.flashSet && ui.flashSet.has(o.id)) ? "flash " : "") +  (isPartial(o) ? "partial" : "") + (statusOf(o) === "hold" ? " hrow" : o.jobId && jobById(o.jobId) ? ' jrow" style="--jc:' + jobColor(jobById(o.jobId)) : "") + '" title="' + (isPartial(o) ? "Wykonano " + fmt(o.done) + " z " + fmt(o.qty) + " szt. (" + Math.floor(o.done / o.qty * 100) + "%)" : "") + '" style="--i:' + Math.min(i, 18) + '">' +
         '<td class="cbc"><input type="checkbox" class="ord-cb" ' + (ui.ordSel.has(o.id) ? "checked" : "") + ' tabindex="-1" title="Zaznacz (kilka zleceń naraz)"></td>' +
-        '<td class="nr-cell"><span class="nr">' + esc(o.nr) + '</span>' + histBtn("o", o.id) + '</td>' +
-        '<td class="psmd">' + hl(o.psmd) + jobTag(o) + noteTag("order", o.id) + '</td>' +
+        '<td class="nr-cell"><span class="nr">' + esc(o.nr) + '</span>' + histBtn("o", o.id) + (jobLong(o) ? jobTag(o) : "") + '</td>' +
+        '<td class="psmd">' + hl(o.psmd) + (jobLong(o) ? "" : jobTag(o)) + noteTag("order", o.id) + '</td>' +
         '<td>' + qtyCell(o) + '</td>' +
         '<td class="dt-cell">' + dmy(o.start) + (o.startTime ? '<small>' + esc(o.startTime) + '</small>' : "") + '</td>' +
         '<td>' + (o.end ? dmy(o.end) : '<span style="color:var(--dim)">—</span>') + '</td>' +
@@ -3218,6 +3363,7 @@ $("#statusChips").addEventListener("click", e => {
   log("nawigacja", "Filtr statusu: " + (ui.stSel.size ? Array.from(ui.stSel).map(nm).join(" + ") : "Wszystkie"));
 });
 $("#ordTable thead").addEventListener("click", e => {
+  const sv = e.target.closest("#svcTh"); if (sv) { e.stopPropagation(); if (openPop && openPop.anchor === sv) { closePopup(); return; } openSvcFilter(sv); return; }
   const th = e.target.closest("th.sortable"); if (!th) return;
   setSort(th.dataset.sort, prefs.sortKey === th.dataset.sort ? (prefs.sortDir === "asc" ? "desc" : "asc") : "asc");
 });
@@ -3288,6 +3434,7 @@ document.addEventListener("contextmenu", e => {
     (o.qtyHistory.length ? '<button class="opt" data-c="undoq">↶ Cofnij ostatnią zmianę ilości</button>' : "") +
     (statusOf(o) !== "done" ? '<button class="opt" data-c="fin" style="color:var(--green)">' + ICON.check + 'Zakończ zlecenie</button>' : "") +
     (holdStatusId() && statusOf(o) !== holdStatusId() ? '<button class="opt" data-c="hold" style="color:#f472b6">⏸ Wstrzymaj zlecenie</button>' : "") +
+    (o.jobId && jobById(o.jobId) ? '<button class="opt" data-c="jobedit">' + ICON.edit + 'Edytuj job (' + esc(jobById(o.jobId).name) + ')</button>' : "") +
     '<button class="opt" data-c="job">' + ICON.job + (o.jobId ? "Zmień job (" + esc((jobById(o.jobId) || {}).name || "") + ")" : "Przypisz do joba") + '</button>' +
     '<hr><div class="grp">Ustaw status</div>' +
     '<button class="opt' + (cur === "" ? " sel-on" : "") + '" data-s="">' + dotHTML("var(--dim)") + 'Automatycznie (wg dat)</button>' +
@@ -3308,6 +3455,7 @@ document.addEventListener("contextmenu", e => {
     if (c === "newst") { const id = await newStatusPopup(anchor); if (id) setOrderStatus(o.id, id); return; }
     if (c === "newsv") { const id = await newStatusPopup(anchor, "serviceTypes", "Nowy rodzaj usługi"); if (id) setOrderService(o.id, id); return; }
     if (c === "job") { jobPickPopup(anchor, [o.id]); return; }
+    if (c === "jobedit") { closePopup(); openJobModal(o.jobId); return; }
     closePopup();
     if (c === "edit") openOrderModal(o.id);
     if (c === "qty") openOrderModal(o.id, true);
@@ -3624,7 +3772,132 @@ const closedDay = o => String(o.end || o.start || o.closedAt || "").slice(0, 10)
    ===================================================================== */
 let mYearSel, mMetricSel, yMetricSel;
 function monthOrders(y, m) { const p = y + "-" + pad(m + 1); return D.orders.filter(o => closedKind(o) && closedYM(o) === p); }
+// elementy zmontowane: plik zbrojenie-zuzycie.json (zapisywany przy DRUKUJ w Zbrojeniu JUKI) – suma TotalComponent z pliku JOB
+let ELM = null, elmAt = 0, elmBusy = false;
+async function loadElements(force) {
+  if (elmBusy || (!force && ELM && Date.now() - elmAt < 60000)) return false;
+  elmBusy = true;
+  try {
+    const g = await Store.get("zuzycie"), u = (g && g.obj) || {}, m = Object.assign({}, u.months || {});
+    elEntries(u).forEach(x => { if (x.off) return; const ym = String(x.at || "").slice(0, 7); if (!ym) return; m[ym] = (m[ym] || 0) + x.total; });
+    ELM = m; elmAt = Date.now(); return true;
+  } catch (e) { if (!ELM) ELM = {}; return false; }
+  finally { elmBusy = false; }
+}
+// wpisy statystyki elementów: wydrukowane joby (Zbrojenie JUKI) + zaimportowane z Excela
+const elTotal = x => Number(x.total) || (x.items || []).reduce((a, i) => a + (Number(i.q) || 0), 0);
+function elEntries(u) {
+  const a = (u.list || []).map(x => ({ src: "druk", id: x.id, at: x.at, name: (x.progs && x.progs.length ? x.progs.join(", ") : x.name) || x.file || "", file: x.file || "", total: elTotal(x), off: !!x.noStat, pc: x.pc || "" }));
+  const b = (u.imp || []).map(x => ({ src: "import", id: x.id, at: x.at, name: (x.progs || []).join(", "), file: x.file || "", total: Number(x.total) || 0, off: !!x.noStat, pc: "" }));
+  return a.concat(b).sort((p, q) => String(q.at).localeCompare(String(p.at)));
+}
+async function mutateZuz(fn) {
+  for (let i = 0; i < 8; i++) {
+    const cur = await Store.get("zuzycie");
+    const u = Object.assign({ v: 1, list: [] }, (cur && cur.obj) || {}); if (!Array.isArray(u.list)) u.list = []; if (!Array.isArray(u.imp)) u.imp = [];
+    if (fn(u) === false) return false;
+    try { await Store.put("zuzycie", u, cur.rev); ELM = null; return true; }
+    catch (e) { if (e.conflict && i < 7) { await sleep(80 + Math.random() * 250); continue; } throw e; }
+  }
+}
+// import z Excela: kolumny Data, Nazwa pliku, Program, Suma Total Component (wiersze bez daty = kolejne programy tego samego joba)
+function parseElImport(text) {
+  const rows = String(text || "").replace(/^\ufeff/, "").split(/\r?\n/).filter(l => l.trim()).map(l => l.split(l.indexOf("\t") >= 0 ? "\t" : l.indexOf(";") >= 0 ? ";" : ","));
+  const date = v => { v = String(v || "").trim(); let m = v.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/); if (m) return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
+    m = v.match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})/); if (m) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+    if (/^\d{5}$/.test(v)) { const d = new Date(Date.UTC(1899, 11, 30) + Number(v) * 864e5); return d.toISOString().slice(0, 10); } return ""; };
+  const num = v => { v = String(v || "").replace(/[\s\u00a0]/g, "").replace(",", "."); return /^\d+(\.\d+)?$/.test(v) ? Math.round(Number(v)) : null; };
+  // kolumny z nagłówka albo zgadywane
+  let cD = -1, cF = -1, cP = -1, cT = -1, start = 0;
+  for (let r = 0; r < Math.min(10, rows.length); r++) {
+    const h = rows[r].map(x => norm(x));
+    const t = h.findIndex(x => /total|suma|ilosc|ilość/.test(x)), d = h.findIndex(x => /^data/.test(x));
+    if (t >= 0 && d >= 0) { cT = t; cD = d; cF = h.findIndex(x => /plik/.test(x)); cP = h.findIndex(x => /program/.test(x)); start = r + 1; break; }
+  }
+  if (cD < 0) { const f = rows.find(r => r.some(x => date(x))); if (f) { cD = f.findIndex(x => date(x)); for (let c = f.length - 1; c >= 0; c--) if (c !== cD && num(f[c]) != null) { cT = c; break; } cF = f.findIndex(x => /\.rsv|\\/i.test(x)); cP = f.findIndex(x => /psmd|\.iss/i.test(x)); } }
+  const out = []; let last = null;
+  rows.slice(start).forEach(r => {
+    const d = cD >= 0 ? date(r[cD]) : "", t = cT >= 0 ? num(r[cT]) : null, pr = cP >= 0 ? String(r[cP] || "").trim() : "";
+    if (d && t != null) { const fl = cF >= 0 ? String(r[cF] || "").trim() : ""; last = { id: "imp|" + d + "|" + fl + "|" + t, at: d, file: fl.split(/[\\/]/).pop(), progs: pr ? [pr.replace(/\.iss$/i, "")] : [], total: t }; out.push(last); }
+    else if (!d && last && pr) last.progs.push(pr.replace(/\.iss$/i, ""));
+  });
+  return out;
+}
+function openElImport() {
+  const m = openModal('<div class="modal-head"><div class="mi">⇩</div><div><h2>Import statystyki elementów</h2><p>Wklej z Excela kolumny: <b>Data</b>, <b>Nazwa pliku</b>, <b>Program</b>, <b>Suma Total Component</b> (z nagłówkiem). Ilość trafi do miesiąca z kolumny Data.</p></div></div>' +
+    '<div class="modal-body"><textarea class="inp" id="eiTxt" style="width:100%;height:170px;font-family:var(--mono);font-size:12px" placeholder="Zaznacz w Excelu tabelę (Ctrl+C) i wklej tutaj (Ctrl+V)…"></textarea>' +
+    '<div style="display:flex;gap:8px;align-items:center;margin:8px 0"><button class="btn sm" id="eiFile">Z pliku CSV…</button><input type="file" id="eiIn" accept=".csv,.txt" style="display:none"><span class="hint" id="eiInfo"></span></div><div id="eiPrev" style="max-height:260px;overflow:auto"></div></div>' +
+    '<div class="modal-foot"><button class="btn" data-a="c">Anuluj</button><button class="btn primary" data-a="ok" disabled>Importuj</button></div>', { width: 820 });
+  let parsed = [];
+  const show = () => {
+    parsed = parseElImport($("#eiTxt", m.el).value);
+    const months = {}; parsed.forEach(x => { const k = x.at.slice(0, 7); months[k] = (months[k] || 0) + x.total; });
+    $("#eiInfo", m.el).textContent = parsed.length ? parsed.length + " wpisów · " + fmt(parsed.reduce((a, x) => a + x.total, 0)) + " elementów" : "";
+    $("#eiPrev", m.el).innerHTML = parsed.length ? '<table class="mini-t"><thead><tr><th>Miesiąc</th><th style="text-align:right">Elementy</th></tr></thead><tbody>' + Object.keys(months).sort().map(k => '<tr><td>' + MONTHS[Number(k.slice(5)) - 1] + ' ' + k.slice(0, 4) + '</td><td style="text-align:right"><b>' + fmt(months[k]) + '</b></td></tr>').join("") + '</tbody></table>' : ($("#eiTxt", m.el).value.trim() ? '<div class="empty">Nie rozpoznano wierszy z datą i ilością.</div>' : "");
+    $('[data-a="ok"]', m.el).disabled = !parsed.length;
+  };
+  $("#eiTxt", m.el).addEventListener("input", show);
+  $("#eiFile", m.el).onclick = () => $("#eiIn", m.el).click();
+  $("#eiIn", m.el).onchange = async e => { const f = e.target.files[0]; if (!f) return; const buf = new Uint8Array(await f.arrayBuffer()); let t; try { t = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (er) { t = new TextDecoder("windows-1250").decode(buf); } $("#eiTxt", m.el).value = t; show(); };
+  m.el.addEventListener("click", async e => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    if (b.dataset.a === "c") return m.close();
+    try {
+      let nw = 0, up = 0;
+      await mutateZuz(u => { nw = 0; up = 0; parsed.forEach(x => { const i = u.imp.findIndex(y => y.id === x.id); if (i >= 0) { u.imp[i] = Object.assign({}, u.imp[i], x); up++; } else { u.imp.push(x); nw++; } }); });
+      log("import", "Import statystyki elementów z Excela: nowe " + nw + ", zaktualizowane " + up + " (" + fmt(parsed.reduce((a, x) => a + x.total, 0)) + " elementów)", "ok");
+      toast("Zaimportowano statystykę elementów: " + nw + " nowych" + (up ? ", " + up + " zaktualizowanych" : ""), "ok");
+      m.close(); await loadElements(true); if (ui.view === "settings") renderSettings(); if (ui.view === "monthly") renderMonthly(); if (ui.view === "yearly") renderYearly();
+    } catch (er) { toast("Nie zapisano: " + er.message, "err"); }
+  });
+}
+// Ustawienia → Elementy zmontowane: lista wpisów, „Usuń ze statystyk” (wydruki zostają w zużyciu materiałów Zbrojenia)
+let elUAll = null, elQ = "";
+async function elPanelFill() {
+  const host = $("#elPanelList"); if (!host) return;
+  try { const g = await Store.get("zuzycie"); elUAll = elEntries((g && g.obj) || {}); } catch (e) { host.innerHTML = '<div class="empty">Nie udało się wczytać.</div>'; return; }
+  const q = norm(elQ), list = elUAll.filter(x => !q || norm(x.name + " " + x.file).includes(q));
+  host.innerHTML = list.length ? '<table class="mini-t el-t"><thead><tr><th>Data</th><th>Programy / plik</th><th>Źródło</th><th style="text-align:right">Elementy</th><th></th></tr></thead><tbody>' +
+    list.slice(0, 150).map(x => '<tr class="' + (x.off ? "off" : "") + '"><td>' + esc(dmy(String(x.at).slice(0, 10))) + '</td><td><b>' + esc(x.name || "—") + '</b>' + (x.file ? '<br><small class="hint">' + esc(x.file) + '</small>' : "") + '</td><td>' + (x.src === "druk" ? "wydruk" + (x.pc ? " · " + esc(x.pc) : "") : "import") + '</td><td style="text-align:right"><b>' + fmt(x.total) + '</b></td><td style="text-align:right">' +
+      (x.off ? '<button class="btn sm" data-elr="' + esc(x.src + "|" + x.id) + '">Przywróć</button>' : '<button class="btn sm danger" data-eld="' + esc(x.src + "|" + x.id) + '">Usuń ze statystyk</button>') + '</td></tr>').join("") + '</tbody></table>' + (list.length > 150 ? '<div class="hint">… i ' + (list.length - 150) + ' starszych – zawęź wyszukiwanie</div>' : "")
+    : '<div class="empty">' + (elUAll.length ? "Nic nie znaleziono." : "Brak wpisów – pojawią się po wydruku joba w Zbrojeniu JUKI albo po imporcie z Excela.") + '</div>';
+}
+async function elToggle(key, off) {
+  const i = key.indexOf("|"), src = key.slice(0, i), id = key.slice(i + 1);
+  const x = (elUAll || []).find(e => e.src === src && e.id === id);
+  if (off && !await confirmDialog("Usunąć ze statystyk?", "Elementy <b>" + fmt(x ? x.total : 0) + "</b> – " + esc(x ? x.name : "") + " nie będą liczone w statystykach elementów zmontowanych." + (src === "druk" ? " Zużycie materiałów w Zbrojeniu JUKI zostaje." : ""), "Usuń ze statystyk", true)) return;
+  try {
+    await mutateZuz(u => { const arr = src === "druk" ? u.list : u.imp; const r = arr.find(e => e.id === id); if (!r) return false; if (off) r.noStat = true; else delete r.noStat; });
+    log("ustawienia", (off ? "Usunięto ze statystyk elementów: " : "Przywrócono w statystykach elementów: ") + (x ? x.name + " (" + fmt(x.total) + ")" : id));
+    await loadElements(true); elPanelFill();
+  } catch (e) { toast("Nie zapisano: " + e.message, "err"); }
+}
+function elPanelHTML() {
+  return '<div class="panel" id="elPanel"><h3>Elementy zmontowane <span class="hint">– statystyka z kolumny TotalComponent plików JOB</span></h3>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn" id="elImp">⇩ Import z Excela…</button><input class="inp" id="elQ" placeholder="Szukaj programu lub pliku…" value="' + esc(elQ) + '" style="flex:1;min-width:180px"></div>' +
+    '<div id="elPanelList" style="max-height:420px;overflow:auto"><div class="empty">Wczytuję…</div></div></div>';
+}
+function renderElMonthly() {
+  const host = $("#mElChart"); if (!host) return;
+  if (!ELM) { host.innerHTML = '<div class="empty">Wczytuję…</div>'; loadElements().then(() => renderElMonthly()); return; }
+  const y = ui.mYear, now = new Date(), isCur = y === now.getFullYear();
+  const vals = MONTHS.map((n, i) => ELM[y + "-" + String(i + 1).padStart(2, "0")] || 0), sum = vals.reduce((a, b) => a + b, 0);
+  $("#mElTitle").innerHTML = "Elementy zmontowane w poszczególnych miesiącach " + y + ' <span class="hint">– razem ' + fmt(sum) + " szt.</span>";
+  renderChart(host, vals.map((v, i) => ({ label: MONTHS_SHORT[i], value: v, sel: i === ui.mMonth, cls: (isCur && i > now.getMonth()) ? "dim" : (i === ui.mMonth ? "hl" : ""), tip: "<b>" + MONTHS[i] + " " + y + "</b>Elementy zmontowane: " + fmt(v) + " szt." })),
+    i => { ui.mMonth = i; renderMonthly(); });
+  loadElements().then(ch => { if (ch && ui.view === "monthly") renderElMonthly(); });   // odświeżenie w tle co najmniej co minutę
+}
+function renderElYearly() {
+  const host = $("#yElChart"); if (!host) return;
+  if (!ELM) { host.innerHTML = '<div class="empty">Wczytuję…</div>'; loadElements().then(() => renderElYearly()); return; }
+  const ys = {}; Object.keys(ELM).forEach(k => { const y = k.slice(0, 4); ys[y] = (ys[y] || 0) + ELM[k]; });
+  const list = yearsInData().map(String).concat(Object.keys(ys)).filter((v, i, a) => a.indexOf(v) === i).sort();
+  const sum = list.reduce((a, y) => a + (ys[y] || 0), 0);
+  $("#yElTitle").innerHTML = 'Elementy zmontowane w poszczególnych latach <span class="hint">– razem ' + fmt(sum) + " szt.</span>";
+  renderChart(host, list.map(y => ({ label: y, value: ys[y] || 0, tip: "<b>" + y + "</b>Elementy zmontowane: " + fmt(ys[y] || 0) + " szt." })));
+}
 function renderMonthly() {
+  renderElMonthly();
   const y = ui.mYear, met = ui.mMetric;
   mYearSel.setOptions(yearsInData().map(v => ({ value: v, label: String(v) })));
   const months = MONTHS.map((n, i) => { const arr = monthOrders(y, i); return { i: i, arr: arr, qty: metricVal(arr, "qty"), n: arr.length }; });
@@ -3659,6 +3932,7 @@ $("#mTable").addEventListener("click", e => { const tr = e.target.closest("tr[da
    STATYSTYKI ROCZNE
    ===================================================================== */
 function renderYearly() {
+  renderElYearly();
   const met = ui.yMetric, ys = yearsInData();
   const minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
   const rows = [];
@@ -4321,11 +4595,30 @@ function whoHTML(o) {
   const u = (K && K.users.find(x => x.login.toLowerCase() === b.toLowerCase())) || { login: b, name: b };
   return '<div class="who" title="Dodał: ' + esc(u.name) + ' (' + esc(u.login) + ') · ' + esc(dtShort(o.createdAt)) + (o.viaMacro ? " · przez makro Drukuj" : "") + '">' + avatar(u, 26) + '<div><b>' + esc(u.name) + '</b><small>' + via + dShort(o.createdAt) + '</small></div></div>';
 }
+// każdy numer grupy ma swój kolor (grupa 1, grupa 2… się nie zlewają)
+// bez różowych / czerwonych – nie mylą się ze statusem Wstrzymane (#ec4899)
+const JOB_COLORS = ["#a78bfa", "#2dd4bf", "#fb923c", "#4ade80", "#60a5fa", "#facc15", "#22d3ee", "#a3e635", "#818cf8", "#fbbf24", "#34d399", "#38bdf8"];
+function jobColor(j) {
+  if (!j) return JOB_COLORS[0];
+  if (j.no) return JOB_COLORS[(Number(j.no) - 1) % JOB_COLORS.length];
+  let h = 0; for (const c of String(j.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return JOB_COLORS[h % JOB_COLORS.length];
+}
+// nazwa joba: po 4 numery w linii, potem kolejna linia
+const JOB_PER_LINE = 4;
+const jobParts = j => String(j.name || "").split(/\s*,\s*/).filter(Boolean);
+function jobNameHTML(j) {
+  const p = jobParts(j); if (p.length <= 1) return esc(j.name || "");
+  const rows = []; for (let i = 0; i < p.length; i += JOB_PER_LINE) rows.push(p.slice(i, i + JOB_PER_LINE).map(esc).join(", ") + (i + JOB_PER_LINE < p.length ? "," : ""));
+  return '<span class="jn-lines">' + rows.map(r => '<span>' + r + '</span>').join("") + '</span>';
+}
+// długa nazwa joba (więcej niż 4 numery) nie mieści się pod PSMD – idzie pod numer zlecenia
+const jobLong = o => { const j = o.jobId && jobById(o.jobId); return !!j && (jobParts(j).length > JOB_PER_LINE || String(j.name || "").length > 26); };
 function jobTag(o) {
   const j = o.jobId && jobById(o.jobId);
-  return j ? '<span class="job-tag" data-job="' + j.id + '" title="Job: ' + esc(j.name) + ' – kliknij, aby otworzyć">' + ICON.jobS + (j.no ? '<b class="jno-s">' + j.no + '</b>' : "") + esc(j.name) + '</span>' : "";
+  return j ? '<span class="job-tag" style="--jc:' + jobColor(j) + '" data-job="' + j.id + '" title="Job: ' + esc(j.name) + ' – kliknij, aby edytować joba">' + ICON.jobS + (j.no ? '<b class="jno-s">' + j.no + '</b>' : "") + jobNameHTML(j) + '</span>' : "";
 }
-$("#ordBody").addEventListener("click", e => { const t = e.target.closest(".job-tag"); if (!t) return; e.stopPropagation(); ui.jobSel = t.dataset.job; switchView("jobs"); });
+// job przy zleceniu – kliknięcie otwiera edycję joba (nazwa, numer grupy, usługa); zakładki Joby już nie ma
+$("#ordBody").addEventListener("click", e => { const t = e.target.closest(".job-tag"); if (!t) return; e.stopPropagation(); if (jobById(t.dataset.job)) openJobModal(t.dataset.job); });
 function downloadBlob(name, blob) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
@@ -4615,7 +4908,10 @@ $("#jSearch").addEventListener("input", e => { ui.jSearch = e.target.value; $("#
 $("#jSearchClr").onclick = () => { $("#jSearch").value = ""; $("#jSearch").dispatchEvent(new Event("input")); };
 
 /* numer grupy joba (1, 2, 3…) – kolejność na liście jobów */
-const jobNextNo = () => D.jobs.reduce((mx, j) => Math.max(mx, j.no || 0), 0) + 1;
+const jobNameNums = v => Array.from(new Set(String(v || "").split(/\s*,\s*/).map(x => x.replace(/^PSMD\s*[-_]?\s*/i, "").replace(/\.iss$/i, "").trim()).filter(Boolean))).join(", ");
+// numer grupy: najmniejszy wolny (gdy jest grupa 1 – nowa dostaje 2; po usunięciu grupy 1 numer znowu jest wolny)
+const freeJobNo = jobs => { const u = new Set(jobs.map(j => Number(j.no) || 0)); let n = 1; while (u.has(n)) n++; return n; };
+const jobNextNo = () => freeJobNo(D.jobs);
 const jobNoBadge = j => j.no ? '<span class="jno" title="Nr grupy">' + j.no + '</span>' : "";
 function openJobModal(id, returnId) {
   return new Promise(res => {
@@ -4626,9 +4922,24 @@ function openJobModal(id, returnId) {
       '<div class="field full"><label>Opis</label><textarea class="inp" id="jbDesc" spellcheck="false" placeholder="Opcjonalnie…">' + esc(j ? j.desc || "" : "") + '</textarea></div>' +
       '<div class="field"><label>Termin</label><div id="jbDue"></div></div>' +
       '<div class="field" data-f="no"><label>Nr grupy <small style="color:var(--dim);font-weight:500">(kolejność 1, 2, 3…)</small></label><input class="inp" id="jbNo" type="number" min="1" max="999" step="1" placeholder="bez numeru" value="' + (j ? (j.no || "") : jobNextNo()) + '"><div class="err-msg"></div></div>' +
-      '<div class="field full" data-f="svc"><label>Usługa</label><div id="jbSvc"></div><div class="help">Produkcja własna albo rodzaj usługi – ustawia się też we wszystkich zleceniach joba (i w zleceniach dopisanych później).</div></div></div></div>' +
-      '<div class="modal-foot"><button class="btn" data-a="c">Anuluj</button><button class="btn primary" data-a="s">' + (j ? "Zapisz" : "Utwórz job") + '</button></div>', { width: 560, onClose: () => { if (!done) res(null); } });
+      '<div class="field full" data-f="svc"><label>Usługa</label><div id="jbSvc"></div><div class="help">Produkcja własna albo rodzaj usługi – ustawia się też we wszystkich zleceniach joba (i w zleceniach dopisanych później).</div></div>' +
+      (j ? '<div class="field full"><label>Zlecenia w jobie <span class="hint" id="jbOrdN"></span></label><div class="jb-ords" id="jbOrds"></div><button class="btn sm" type="button" id="jbAddOrd" style="margin-top:6px">+ Dodaj zlecenia do joba…</button></div>' : "") + '</div></div>' +
+      '<div class="modal-foot">' + (j ? '<button class="btn danger" data-a="del">Usuń job</button><span style="flex:1"></span>' : "") + '<button class="btn" data-a="c">Anuluj</button><button class="btn primary" data-a="s">' + (j ? "Zapisz" : "Utwórz job") + '</button></div>', { width: 560, onClose: () => { if (!done) res(null); } });
     const due = makeDatePicker($("#jbDue", m.el), j ? j.due || "" : "", { optional: true, placeholder: "Bez terminu" });
+    // lista zleceń joba – × odłącza zlecenie (zapis przy „Zapisz”)
+    const detach = new Set();
+    const drawOrds = () => {
+      const host = $("#jbOrds", m.el); if (!host) return;
+      const os = D.orders.filter(o => o.jobId === j.id).sort((a, b) => String(a.nr).localeCompare(String(b.nr)));
+      $("#jbOrdN", m.el).textContent = "(" + os.filter(o => !detach.has(o.id)).length + ")";
+      host.innerHTML = os.length ? os.map(o => '<div class="jb-ord' + (detach.has(o.id) ? " off" : "") + '"><b>' + esc(o.nr) + '</b><span>' + esc(o.psmd) + '</span><span>' + fmt(o.qty) + ' szt.</span>' + statusBadge(o) +
+        '<button class="btn sm" type="button" data-det="' + o.id + '" title="' + (detach.has(o.id) ? "Zostaw w jobie" : "Odłącz od joba") + '">' + (detach.has(o.id) ? "↶" : "×") + '</button></div>').join("") : '<div class="hint">Brak zleceń w jobie.</div>';
+    };
+    if (j) {
+      drawOrds();
+      $("#jbOrds", m.el).addEventListener("click", e => { const b = e.target.closest("[data-det]"); if (!b) return; const id2 = b.dataset.det; if (detach.has(id2)) detach.delete(id2); else detach.add(id2); drawOrds(); });
+      $("#jbAddOrd", m.el).onclick = () => { m.close(); openAssignModal(j.id); };
+    }
     let svcVal = j && j.service && serviceById(j.service) ? j.service : "";
     const svcSel = makeSelect($("#jbSvc", m.el), serviceOptions(), svcVal, async (v, add) => {
       if (add) { const nid = await newStatusPopup($("#jbSvc", m.el), "serviceTypes", "Nowy rodzaj usługi"); if (nid) { svcVal = nid; svcSel.setOptions(serviceOptions()); svcSel.set(nid); } else svcSel.set(svcVal); return; }
@@ -4648,7 +4959,7 @@ function openJobModal(id, returnId) {
       let svcN = 0;
       const ok = await commit("dane", d => {
         svcN = 0;
-        if (id) { const x = d.jobs.find(y => y.id === id); if (!x) throw new UserErr("Job został usunięty na innym komputerze"); Object.assign(x, { name: name, desc: desc, due: due.value, no: no, service: svcVal, updatedAt: new Date().toISOString() }); }
+        if (id) { const x = d.jobs.find(y => y.id === id); if (!x) throw new UserErr("Job został usunięty na innym komputerze"); Object.assign(x, { name: name, desc: desc, due: due.value, no: no, service: svcVal, updatedAt: new Date().toISOString() }); d.orders.forEach(o => { if (o.jobId === id && detach.has(o.id)) o.jobId = null; }); }
         else d.jobs.push({ id: nid, name: name, desc: desc, due: due.value, no: no, service: svcVal, createdAt: new Date().toISOString(), createdBy: me.login });
         // usługa joba → wszystkie zlecenia joba
         if (svcCh) d.orders.forEach(o => { if (o.jobId === nid && (o.service || "") !== svcVal) { o.service = svcVal; o.updatedAt = new Date().toISOString(); svcN++; } });
@@ -4656,10 +4967,10 @@ function openJobModal(id, returnId) {
       if (!ok) return;
       log("joby", (id ? "Edytowano job „" : "✓ Utworzono job „") + name + "”" + (svcCh ? " · usługa: " + (svcVal ? serviceById(svcVal).label : "produkcja własna") + (svcN ? " (zmieniono w " + nZl(svcN) + ")" : "") : ""), id ? "info" : "ok");
       done = true; m.close(); res(nid);
-      if (!returnId) { ui.jobSel = nid; if (ui.view !== "jobs") switchView("jobs"); }
+      // zakładki Joby już nie ma – zostajemy na liście zleceń
       refreshAll();
     };
-    m.el.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b) return; if (b.dataset.a === "c") m.close(); else go(); });
+    m.el.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b) return; if (b.dataset.a === "c") m.close(); else if (b.dataset.a === "del") { m.close(); deleteJob(j.id); } else go(); });
     m.el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); go(); } });
     setTimeout(() => $("#jbName", m.el).focus(), 60);
   });
@@ -4683,7 +4994,7 @@ async function assignJob(ids, jobId) {
 }
 function jobPickPopup(anchor, ids) {
   const p = showPopup(anchor, '<div class="grp">Przypisz do joba</div>' +
-    D.jobs.map(j => '<button class="opt" data-j="' + j.id + '">' + ICON.jobS + (j.no ? '<b class="jno-s">' + j.no + '</b>' : "") + esc(j.name) + '<span class="k">' + jobStats(j).n + '</span></button>').join("") +
+    D.jobs.map(j => '<button class="opt" data-j="' + j.id + '">' + ICON.jobS + (j.no ? '<b class="jno-s" style="background:' + jobColor(j) + ';color:#0b1220">' + j.no + '</b>' : "") + esc(j.name) + '<span class="k">' + jobStats(j).n + '</span></button>').join("") +
     '<button class="opt" data-j="">' + dotHTML("var(--dim)") + 'Bez joba</button><hr><button class="opt add" data-new="1">+ Nowy job…</button>', null, "ctx");
   p.addEventListener("click", async e => {
     const b = e.target.closest("[data-j]"); if (b) { closePopup(); assignJob(ids, b.dataset.j); return; }
@@ -4832,9 +5143,9 @@ async function processInbox() {
     if (!r.ok) return;
     const filesIn = await r.json();
     if (!filesIn.length) return;
-    const items = [], bad = [], pnRows = [], lkRows = [], uhRows = [];
+    const items = [], bad = [], pnRows = [], lkRows = [], uhRows = [], prepRows = [], elTab = [], elSum = [];
     filesIn.forEach(f => {
-      let psmd = "", user = "", pc = "", notes = "", zr = "";
+      let psmd = "", user = "", pc = "", notes = "", zr = "", jobNm = "";
       f.text.replace(/^\ufeff/, "").split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach((l, li) => {
         // uwagi PSMD z arkusza Excela (moduł ZleceniaSMT.bas 1.11.7+; powiązania i uwagi z historii – 1.11.9+): PSMD<TAB>Uwagi<TAB>Formatka<TAB>Szablon<TAB>PCB
         const pn = l.match(/^UWAGA_PSMD\s*=\s*(.*)$/i);
@@ -4842,12 +5153,23 @@ async function processInbox() {
         // moduł 1.11.9+: powiązania (SMD<TAB>GM) i uwagi z arkusza PSMD historia (PSMD<TAB>Dane<TAB>Uwagi)
         const lk = l.match(/^POWIAZANIE\s*=\s*(.*)$/i);
         if (lk) { lkRows.push(lk[1].split("\t")); return; }
+        // Zbrojenie JUKI: job wydrukowany = przygotowany → usuń z „Joby do przygotowania”
+        // Zbrojenie JUKI: nazwa joba (numery PSMD z arkuszy) – zlecenia z tego pliku trafiają do nowego joba
+        // moduł 1.13.7+: elementy zmontowane (TotalComponent) z wydruku makrem Excela
+        const et = l.match(/^ELEMENTY_TAB\s*=(.*)$/i);   // bez \s* po „=” – puste pierwsze kolumny (tabulatory) muszą zostać
+        if (et) { elTab.push(et[1]); return; }
+        const es = l.match(/^ELEMENTY\s*=\s*(.*)$/i);
+        if (es) { const c = es[1].split("\t"); elSum.push({ total: Math.round(Number(String(c[0]).replace(",", ".")) || 0), file: String(c[1] || "").split(/[\\/]/).pop(), progs: String(c[2] || "").split(";").map(x => x.replace(/^No\.?\s*\d+\s+/i, "").replace(/\.iss$/i, "").trim()).filter(Boolean), at: f.name.match(/^(\d{4})(\d{2})(\d{2})/) ? f.name.replace(/^(\d{4})(\d{2})(\d{2}).*/, "$1-$2-$3") : todayISO() }); return; }
+        const jn = l.match(/^JOB\s*=\s*(.*)$/i);
+        if (jn) { jobNm = jn[1].trim(); return; }
+        const pp = l.match(/^PRZYGOTOWANY\s*=\s*(.*)$/i);
+        if (pp) { prepRows.push(pp[1].split("\t")); return; }
         const uh = l.match(/^UWAGI_HIST\s*=\s*(.*)$/i);
         if (uh) { uhRows.push(uh[1].split("\t")); return; }
         const zl = l.match(/^ZLECENIE\s*=\s*([^\t]*)\t(.+)$/i);
         if (zl) {
           const ps = zl[1].trim(), xs = parseDataLine(zl[2], ps, notes);
-          if (xs.length && ps) xs.forEach((x, xi) => { x.user = user; x.pc = pc; x.zr = zr; x.src = f.name + "#" + li + "." + xi; items.push(x); }); else bad.push(ps + ": " + zl[2]);
+          if (xs.length && ps) xs.forEach((x, xi) => { x.user = user; x.pc = pc; x.zr = zr; x.jobNm = jobNm; x.jobKey = jobNm ? f.name : ""; x.src = f.name + "#" + li + "." + xi; items.push(x); }); else bad.push(ps + ": " + zl[2]);
           return;
         }
         const kv = l.match(/^(PSMD|UZYTKOWNIK|KOMPUTER|UWAGI|ZRODLO)\s*=\s*(.*)$/i);
@@ -4860,12 +5182,15 @@ async function processInbox() {
         else bad.push((ps ? ps + ": " : "") + l);
       });
     });
-    let added = [], noted = [];
+    // makro Excela „Drukuj” (plik bez linii JOB=): job z numerów PSMD zleceń z tego wydruku – tak samo jak po wydruku w Zbrojeniu JUKI
+    { const per = {}; items.forEach(x => { if (!x.jobKey) (per[x.src.split("#")[0]] || (per[x.src.split("#")[0]] = [])).push(x); });
+      Object.keys(per).forEach(fn => { const nm = Array.from(new Set(per[fn].map(x => String(x.psmd || "").trim()).filter(Boolean))).join(", "); if (nm) per[fn].forEach(x => { x.jobKey = fn; x.jobNm = nm; }); }); }
+    let added = [], noted = [], newJobs = [];
     const hItems = histNoteItems(uhRows);
     if (items.length || hItems.length) {
       const now = new Date().toISOString();
       await mutate("dane", d => {
-        added = [];
+        added = []; newJobs = [];
         // dodajemy WSZYSTKO, co wysłało makro – także identyczne linie (przerywane zlecenie z tą samą uwagą);
         // pomijamy tylko linię z tego samego pliku skrzynki, która już została dodana (np. dwa komputery odczytały plik jednocześnie)
         const ex = new Set(d.orders.map(o => o.inboxSrc).filter(Boolean));
@@ -4876,18 +5201,59 @@ async function processInbox() {
           const fresh = new Set(added.map(a => a.id));
           const prevs = d.orders.filter(p => !fresh.has(p.id) && normNr(p.nr) === normNr(o.nr) && norm(p.psmd) === norm(o.psmd) && statusOf(p) !== "done" && !p.contAsk);
           const prev = prevs.find(p => p.status === "hold") || prevs.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0];
-          if (prev) o.contAsk = prev.id;   // kontynuacja bez limitu części
+          if (prev) { o.contAsk = prev.id; if (x.pc) o.contAskPc = x.pc; }   // kontynuacja bez limitu części; pytanie tylko na komputerze, który wysłał
+          if (x.jobKey) o._jobKey = x.jobKey + "\u0001" + x.jobNm;
+          prepHistInto(d, o, /zbrojenie/i.test(x.zr || "") ? "Zbrojenie JUKI" : "makro Excela „Drukuj”");
           d.orders.push(o); added.push(o);
+        });
+        // nowe joby z wydruku w Zbrojeniu JUKI (jeden na plik skrzynki) – numer grupy: najmniejszy wolny
+        dropClosedJobs(d); droppedJobs.length = 0;   // najpierw usuń puste / zamknięte joby, żeby ich numery były wolne
+        const byJob = {};
+        added.forEach(o => { if (o._jobKey) { (byJob[o._jobKey] || (byJob[o._jobKey] = [])).push(o); } delete o._jobKey; });
+        Object.keys(byJob).forEach(k => {
+          // nazwa joba: same numery programów po przecinku, w kolejności programów (bez „PSMD”)
+          const nm = jobNameNums(k.split("\u0001")[1]) || "Job", jid = "j" + uid();
+          d.jobs.push({ id: jid, name: nm, desc: "", due: "", no: freeJobNo(d.jobs), service: "", auto: true, createdAt: now, createdBy: byJob[k].some(o => o.viaApp) ? "Zbrojenie JUKI" : "Makro Excela" });
+          byJob[k].forEach(o => { o.jobId = jid; });
+          newJobs.push(nm);
         });
         noted = applyHistNotes(d, hItems);
         if (!added.length && !noted.length) return false;
       });
     }
+    if (newJobs.length) log("joby", (added.some(o => o.viaApp) ? "Zbrojenie JUKI" : "Makro Excela") + " – nowy job: " + newJobs.join(" | ") + " (zlecenia przypisane od razu)", "ok");
     if (noted.length) {
       const old = noted.filter(o => !added.includes(o));
       log("import", "Uwagi z arkusza PSMD historia dopisane do " + nZl(noted.length) + ": " + noted.map(o => o.nr + " (" + o.psmd + ")").join(", "));
       if (old.length) toast("Uwagi z PSMD historia dopisano do " + nZl(old.length) + ": " + old.slice(0, 3).map(o => o.nr).join(", ") + (old.length > 3 ? "…" : ""), "info", { duration: 7000 });
       if (!added.length) refreshAll(false);
+    }
+    setTimeout(() => prepAutoClean().catch(() => {}), 500);
+    if (elTab.length || elSum.length) {
+      const ent = (elTab.length ? parseElImport("Data\tNazwa pliku\tProgram\tSuma Total Component\n" + elTab.join("\n")) : [])
+        .concat(elSum.filter(x => x.total > 0).map(x => ({ id: "xl|" + x.at + "|" + x.file + "|" + x.total, at: x.at, file: x.file, progs: x.progs, total: x.total })));
+      if (ent.length) {
+        try {
+          let nw = 0;
+          await mutateZuz(u => { nw = 0; ent.forEach(x => { if (!u.imp.some(y => y.id === x.id)) { u.imp.push(Object.assign({ xl: true }, x)); nw++; } }); if (!nw) return false; });
+          if (nw) log("import", "Makro Excela „Drukuj” – elementy zmontowane (TotalComponent): dopisano " + nw + " " + plural(nw, "wpis", "wpisy", "wpisów") + " do statystyk", "ok");
+        } catch (e) { log("bledy", "Elementy zmontowane z Excela nie zostały zapisane: " + e.message, "error"); }
+      }
+    }
+    if (prepRows.length) {
+      const keys = new Set(prepRows.map(r => psmdKeyZ(r[0])).filter(Boolean)), job = prepRows[0][1] || "";
+      let gone = [];
+      const ok = await commit("dane", d => {
+        gone = d.prep.filter(x => String(x.psmd || "").split(/[,;\/+&]|\s{2,}/).map(psmdKeyZ).some(k => k && keys.has(k)));
+        if (!gone.length) return false;
+        const ids = new Set(gone.map(x => x.id));
+        d.prep = d.prep.filter(x => !ids.has(x.id));
+      });
+      if (ok && gone.length) {
+        log("joby", "Przygotowano w Zbrojeniu JUKI" + (job ? " (" + job + ")" : "") + " – usunięto z „Joby do przygotowania”: " + gone.map(x => x.psmd).join(", "), "ok");
+        toast("Przygotowano w Zbrojeniu JUKI – usunięto z „Joby do przygotowania”: " + gone.map(x => x.psmd).join(", "), "ok", { duration: 8000 });
+        refreshAll(false);
+      }
     }
     if (lkRows.length) { try { await mergeExcelLinks(lkRows); } catch (e) { log("bledy", "Powiązania z Excela nie zostały zapisane: " + e.message, "error"); throw e; } }
     if (pnRows.length) { try { await mergeExcelPsmdNotes(pnRows); } catch (e) { log("bledy", "Uwagi PSMD z Excela nie zostały zapisane: " + e.message, "error"); throw e; } }
@@ -4905,7 +5271,7 @@ async function processInbox() {
     log("bledy", "Skrzynka makra Excel: " + e.message, "error");
   } finally { inboxBusy = false; }
 }
-const VBA_TEMPLATE = "Attribute VB_Name = \"ZleceniaSMT\"\n' ==== Zlecenia SMT - automatyczne dodawanie zlecen po makrze Drukuj ====\n'\n' Jak to dziala:\n'   1. Przed wydrukiem modul zapamietuje wszystkie linie z arkusza \"PSMD historia\".\n'   2. Po makrze Przenies_Do_PSMD_Historia porownuje arkusz i znajduje NOWE linie.\n'   3. Nowe linie zapisuje do folderu \"skrzynka\" aplikacji Zlecenia SMT,\n'      a aplikacja sama dodaje z nich zlecenia (data, numer M, ilosc, uwagi).\n'\n' W makrze Drukuj potrzebne sa tylko 3 linijki:\n'     Dim zrzutSMT As Object\n'     Set zrzutSMT = ZleceniaSMT_Zrzut()          ' na poczatku, przed wydrukiem\n'     ZleceniaSMT_WyslijNowe zrzutSMT              ' po Przenies_Do_PSMD_Historia\n'\n' Znak # rozdziela zlecenia: \"..., M 67035 # M 67918, 300 szt\" = dwa zlecenia.\n'\n' Przy kazdym wydruku modul wysyla tez uwagi PSMD z arkusza z naglowkami PSMD i Uwagi\n' (np. \"PSMD uwagi\", kolumny: PSMD | Uwagi Produkcyjne | Formatka | Szablon | PCB).\n' Aplikacja (Zbrojenie JUKI): takie same uwagi - bez zmian, inne - zamienia na te z Excela, nowe PSMD - dopisuje.\n' Przy kazdym wydruku modul wysyla tez:\n'   - powiazania (arkusz z naglowkami Indeks SMD i Indeks GM) - nowe dopisuje, zmienione poprawia wg Excela, takie same zostawia,\n'   - uwagi z kolumny Uwagi arkusza PSMD historia - aplikacja dopisuje je do pasujacych zlecen jako zwykla uwage.\n' Wersja modulu: 1.11.9 - powiazania i uwagi z PSMD historia przy kazdym wydruku.\nOption Explicit\n\nConst SKRZYNKA_SMT As String = \"{{SKRZYNKA}}\"\nConst ARKUSZ_HISTORIA As String = \"PSMD historia\"\nConst PYTAJ_POWYZEJ As Long = 30   ' przy wiekszej liczbie nowych linii zapytaj przed wyslaniem\nConst ARKUSZ_UWAGI As String = \"PSMD uwagi\"   ' arkusz z uwagami PSMD (jesli nazywa sie inaczej - szukany po naglowkach PSMD i Uwagi)\nPrivate kolInfo As String\nPrivate uwInfo As String\nPrivate pwInfo As String\nPrivate uhInfo As String\n\n' Zapamietuje stan arkusza PSMD historia (wywolaj PRZED dopisaniem nowych linii)\nPublic Function ZleceniaSMT_Zrzut() As Object\n    On Error Resume Next\n    Set ZleceniaSMT_Zrzut = ZbierzLinie()\nEnd Function\n\n' Wysyla do aplikacji linie, ktorych nie bylo w zrzucie\nPublic Sub ZleceniaSMT_WyslijNowe(ByVal przed As Object)\n    Dim po As Object, k As Variant, tekst As String, n As Long\n    On Error GoTo Blad\n    If przed Is Nothing Then\n        MsgBox \"Zlecenia SMT: nie znaleziono arkusza \"\"\" & ARKUSZ_HISTORIA & \"\"\" - zlecenia nie zostaly wyslane.\" & vbCrLf & _\n               \"Uruchom makro ZleceniaSMT_Test (Alt+F8), aby sprawdzic polaczenie.\", vbExclamation, \"Zlecenia SMT\"\n        Exit Sub\n    End If\n    Set po = ZbierzLinie()\n    If po Is Nothing Then Exit Sub\n    For Each k In po.Keys\n        If Not przed.Exists(k) Then\n            tekst = tekst & \"ZLECENIE=\" & Left(k, InStrRev(k, vbTab & \"~\") - 1) & vbCrLf\n            n = n + 1\n        End If\n    Next k\n    Dim uw As String, nu As Long, pw As String, np As Long, uh As String, nh As Long\n    uw = UwagiPSMD(nu)\n    pw = Powiazania(np)\n    uh = UwagiHistorii(nh)\n    If n = 0 And nu = 0 And np = 0 And nh = 0 Then\n        Application.StatusBar = \"Zlecenia SMT: brak nowych linii w arkuszu \" & ARKUSZ_HISTORIA & \" (\" & Format(Now, \"hh:nn\") & \")\"\n        Exit Sub\n    End If\n    If n > PYTAJ_POWYZEJ Then\n        If MsgBox(\"Znaleziono \" & n & \" nowych linii w arkuszu \" & ARKUSZ_HISTORIA & \".\" & vbCrLf & _\n                  \"Wyslac je wszystkie do aplikacji Zlecenia SMT?\", vbQuestion + vbYesNo, \"Zlecenia SMT\") = vbNo Then Exit Sub\n    End If\n    ZapiszDoSkrzynki tekst & uw & pw & uh\n    Application.StatusBar = \"Zlecenia SMT: wyslano \" & n & \" nowych linii, \" & nu & \" wierszy uwag PSMD, \" & np & \" powiazan i \" & nh & \" uwag z historii (\" & Format(Now, \"hh:nn\") & \")\"\n    Exit Sub\nBlad:\n    MsgBox \"Wydruk zakonczony, ale nie udalo sie wyslac zlecen do aplikacji Zlecenia SMT:\" & vbCrLf & _\n           Err.Description & vbCrLf & vbCrLf & \"Folder: \" & SKRZYNKA_SMT, vbExclamation, \"Zlecenia SMT\"\nEnd Sub\n\n' Wysyla pojedyncza linie recznie, np. WyslijDoZleceniaSMT \"PSMD491\", \"2026-07-13 08:17:42, M67702, 300 szt\"\nPublic Sub WyslijDoZleceniaSMT(ByVal psmd As String, ByVal linia As String)\n    On Error GoTo Blad\n    ZapiszDoSkrzynki \"ZLECENIE=\" & psmd & vbTab & linia & vbCrLf\n    Exit Sub\nBlad:\n    MsgBox \"Nie udalo sie wyslac zlecenia do aplikacji Zlecenia SMT:\" & vbCrLf & Err.Description, vbExclamation, \"Zlecenia SMT\"\nEnd Sub\n\n'' Test: Alt+F8 -> ZleceniaSMT_Test -> Uruchom. Sprawdza arkusz, kolumny i folder skrzynki.\nPublic Sub ZleceniaSMT_Test()\n    Dim ws As Worksheet, d As Object, msg As String, k As Variant, n As Long, ost As String, f As String, nr As Integer\n    msg = \"TEST POLACZENIA Z APLIKACJA ZLECENIA SMT\" & vbCrLf & vbCrLf\n    Set ws = ArkuszHistorii()\n    If ws Is Nothing Then\n        msg = msg & \"[X] Nie znaleziono arkusza \"\"\" & ARKUSZ_HISTORIA & \"\"\"\" & vbCrLf & \"     Arkusze w pliku: \" & ListaArkuszy() & vbCrLf\n    Else\n        Set d = ZbierzLinie()\n        msg = msg & \"[OK] Arkusz: \" & ws.Name & vbCrLf & \"     \" & kolInfo & vbCrLf\n        If d.Count > 0 Then msg = msg & \"[OK]\" Else msg = msg & \"[X]\"\n        msg = msg & \" Odczytane linie z kolumny Dane: \" & d.Count & vbCrLf\n        For Each k In d.Keys\n            n = n + 1\n            If n > d.Count - 3 Then ost = ost & \"     \" & Replace(Left(CStr(k), InStrRev(CStr(k), vbTab & \"~\") - 1), vbTab, \"  |  \") & vbCrLf\n        Next k\n        If ost <> \"\" Then msg = msg & \"     Ostatnie linie:\" & vbCrLf & ost\n    End If\n    Dim nuT As Long\n    Call UwagiPSMD(nuT)\n    If nuT > 0 Then msg = msg & \"[OK] Uwagi PSMD: \" & uwInfo & \", wierszy: \" & nuT & vbCrLf Else msg = msg & \"[-] Uwagi PSMD: \" & uwInfo & vbCrLf\n    Dim npT As Long, nhT As Long\n    Call Powiazania(npT)\n    If npT > 0 Then msg = msg & \"[OK] Powiazania: \" & pwInfo & \", wierszy: \" & npT & vbCrLf Else msg = msg & \"[-] Powiazania: \" & pwInfo & vbCrLf\n    Call UwagiHistorii(nhT)\n    If nhT > 0 Then msg = msg & \"[OK] Uwagi z historii: \" & uhInfo & \", wierszy: \" & nhT & vbCrLf Else msg = msg & \"[-] Uwagi z historii: \" & uhInfo & vbCrLf\n    msg = msg & vbCrLf\n    If Dir(SKRZYNKA_SMT, vbDirectory) = \"\" Then\n        msg = msg & \"[X] Folder skrzynki NIE istnieje:\" & vbCrLf & \"     \" & SKRZYNKA_SMT & vbCrLf & _\n              \"     Popraw stala SKRZYNKA_SMT na folder z ZleceniaSMT.exe + \\skrzynka\\\" & vbCrLf & _\n              \"     albo pobierz modul z aplikacji: Ustawienia -> Makro Excela.\"\n    Else\n        f = SKRZYNKA_SMT & \"test_\" & Environ(\"COMPUTERNAME\") & \".tmp\"\n        On Error Resume Next\n        nr = FreeFile\n        Open f For Output As #nr\n        Print #nr, \"test\"\n        Close #nr\n        If Err.Number = 0 Then\n            Kill f\n            msg = msg & \"[OK] Zapis do skrzynki dziala: \" & SKRZYNKA_SMT\n        Else\n            msg = msg & \"[X] Brak prawa zapisu do: \" & SKRZYNKA_SMT & \" (\" & Err.Description & \")\"\n        End If\n        On Error GoTo 0\n    End If\n    MsgBox msg, vbInformation, \"Zlecenia SMT - test\"\nEnd Sub\n\n' ---------- funkcje wewnetrzne ----------\nPrivate Function ListaArkuszy() As String\n    Dim ws As Worksheet\n    For Each ws In ThisWorkbook.Worksheets\n        ListaArkuszy = ListaArkuszy & IIf(ListaArkuszy = \"\", \"\", \", \") & ws.Name\n    Next ws\nEnd Function\n\nPrivate Function Kolumna(ByVal ws As Worksheet, ByVal c As Long) As String\n    Kolumna = Split(ws.UsedRange.Cells(1, c).Address(True, False), \"$\")(0)\nEnd Function\n\nPrivate Sub ZapiszDoSkrzynki(ByVal tresc As String)\n    Dim nazwa As String, tmp As String, st As Object\n    If Dir(SKRZYNKA_SMT, vbDirectory) = \"\" Then MkDir SKRZYNKA_SMT\n    Randomize\n    nazwa = Format(Now, \"yyyymmdd_hhnnss\") & \"_\" & Environ(\"COMPUTERNAME\") & \"_\" & Format(Int(Rnd * 1000000), \"000000\")\n    tmp = SKRZYNKA_SMT & nazwa & \".tmp\"\n    Set st = CreateObject(\"ADODB.Stream\")\n    st.Type = 2\n    st.Charset = \"utf-8\"\n    st.Open\n    st.WriteText \"UZYTKOWNIK=\" & Environ(\"USERNAME\") & vbCrLf & \"KOMPUTER=\" & Environ(\"COMPUTERNAME\") & vbCrLf & tresc\n    st.SaveToFile tmp, 2\n    st.Close\n    Name tmp As SKRZYNKA_SMT & nazwa & \".txt\"\nEnd Sub\n\nPrivate Function ArkuszHistorii() As Worksheet\n    Dim ws As Worksheet\n    On Error Resume Next\n    Set ArkuszHistorii = ThisWorkbook.Worksheets(ARKUSZ_HISTORIA)\n    On Error GoTo 0\n    If ArkuszHistorii Is Nothing Then\n        For Each ws In ThisWorkbook.Worksheets\n            If InStr(1, ws.Name, \"historia\", vbTextCompare) > 0 Then\n                Set ArkuszHistorii = ws\n                Exit Function\n            End If\n        Next ws\n    End If\nEnd Function\n\nPrivate Function Tekst(ByVal x As Variant) As String\n    If IsError(x) Or IsEmpty(x) Then Tekst = \"\" Else Tekst = CStr(x)\nEnd Function\n\n' Zwraca slownik: klucz = PSMD + TAB + linia z kolumny Dane\nPrivate Function ZbierzLinie() As Object\n    Dim d As Object, ws As Worksheet, v As Variant\n    Dim r As Long, c As Long, i As Long, wNag As Long, kPSMD As Long, kDane As Long\n    Dim linie() As String, psmd As String, t As String, n As Long\n    Set ws = ArkuszHistorii()\n    If ws Is Nothing Then Exit Function\n    Set d = CreateObject(\"Scripting.Dictionary\")\n    v = ws.UsedRange.Value\n    If Not IsArray(v) Then Set ZbierzLinie = d: Exit Function\n    ' naglowki \"PSMD\" i \"Dane\" w pierwszych wierszach\n    For r = 1 To IIf(UBound(v, 1) < 15, UBound(v, 1), 15)\n        kPSMD = 0: kDane = 0\n        For c = 1 To UBound(v, 2)\n            t = LCase(Trim(Tekst(v(r, c))))\n            If t = \"psmd\" Then kPSMD = c\n            If t = \"dane\" Then kDane = c\n        Next c\n        If kPSMD > 0 And kDane > 0 Then wNag = r: Exit For\n    Next r\n    If wNag = 0 Then\n        kPSMD = 1: kDane = 2: wNag = 1\n        kolInfo = \"Nie znaleziono naglowkow PSMD i Dane - przyjeto kolumny \" & Kolumna(ws, 1) & \" i \" & Kolumna(ws, 2)\n    Else\n        kolInfo = \"Kolumna PSMD: \" & Kolumna(ws, kPSMD) & \", kolumna Dane: \" & Kolumna(ws, kDane) & \" (naglowki w wierszu \" & (ws.UsedRange.Row + wNag - 1) & \")\"\n    End If\n    For r = wNag + 1 To UBound(v, 1)\n        psmd = Trim(Tekst(v(r, kPSMD)))\n        If psmd <> \"\" Then\n            linie = Split(Replace(Tekst(v(r, kDane)), vbCr, \"\"), vbLf)\n            For i = LBound(linie) To UBound(linie)\n                t = Trim(linie(i))\n                If t <> \"\" Then\n                    ' identyczne linie tez sie licza (przerywane zlecenie = ta sama linia drugi raz)\n                    n = 1\n                    Do While d.Exists(psmd & vbTab & t & vbTab & \"~\" & n)\n                        n = n + 1\n                    Loop\n                    d.Add psmd & vbTab & t & vbTab & \"~\" & n, True\n                End If\n            Next i\n        End If\n    Next r\n    Set ZbierzLinie = d\nEnd Function\n\n' Uwagi PSMD z arkusza z naglowkami PSMD i Uwagi - linie UWAGA_PSMD=PSMD<TAB>Uwagi<TAB>Formatka<TAB>Szablon<TAB>PCB\nPrivate Function UwagiPSMD(ByRef ile As Long) As String\n    Dim ws As Worksheet, hist As Worksheet, v As Variant, r As Long, c As Long, wNag As Long, rMax As Long\n    Dim kP As Long, kU As Long, kF As Long, kS As Long, kB As Long, t As String, ps As String, uw As String, s As String\n    ile = 0: uwInfo = \"nie znaleziono arkusza z naglowkami PSMD i Uwagi (opcjonalnie)\"\n    On Error GoTo Koniec\n    Set hist = ArkuszHistorii()\n    Set ws = Nothing\n    On Error Resume Next\n    Set ws = ThisWorkbook.Worksheets(ARKUSZ_UWAGI)\n    On Error GoTo Koniec\n    If Not ws Is Nothing Then\n        If Not ZnajdzNaglowkiUwag(ws, wNag, kP, kU, kF, kS, kB) Then Set ws = Nothing\n    End If\n    If ws Is Nothing Then\n        For Each ws In ThisWorkbook.Worksheets\n            If hist Is Nothing Then\n                If ZnajdzNaglowkiUwag(ws, wNag, kP, kU, kF, kS, kB) Then Exit For\n            ElseIf ws.Name <> hist.Name Then\n                If ZnajdzNaglowkiUwag(ws, wNag, kP, kU, kF, kS, kB) Then Exit For\n            End If\n        Next ws\n    End If\n    If ws Is Nothing Then Exit Function\n    v = ws.UsedRange.Value\n    rMax = UBound(v, 1)\n    For r = wNag + 1 To rMax\n        ps = Czysc(Tekst(v(r, kP)))\n        If ps <> \"\" Then\n            uw = Czysc(Tekst(v(r, kU)))\n            If uw <> \"\" Or Pole(v, r, kF) <> \"\" Or Pole(v, r, kS) <> \"\" Or Pole(v, r, kB) <> \"\" Then\n                s = s & \"UWAGA_PSMD=\" & ps & vbTab & uw & vbTab & Pole(v, r, kF) & vbTab & Pole(v, r, kS) & vbTab & Pole(v, r, kB) & vbCrLf\n                ile = ile + 1\n            End If\n        End If\n    Next r\n    uwInfo = \"arkusz \" & ws.Name\n    UwagiPSMD = s\n    Exit Function\nKoniec:\n    uwInfo = \"blad odczytu: \" & Err.Description\nEnd Function\n\nPrivate Function ZnajdzNaglowkiUwag(ByVal ws As Worksheet, ByRef wNag As Long, ByRef kP As Long, ByRef kU As Long, ByRef kF As Long, ByRef kS As Long, ByRef kB As Long) As Boolean\n    Dim v As Variant, r As Long, c As Long, t As String\n    v = ws.UsedRange.Value\n    If Not IsArray(v) Then Exit Function\n    For r = 1 To IIf(UBound(v, 1) < 15, UBound(v, 1), 15)\n        kP = 0: kU = 0: kF = 0: kS = 0: kB = 0\n        For c = 1 To UBound(v, 2)\n            t = UCase(Trim(Tekst(v(r, c))))\n            If kP = 0 And (t = \"PSMD\" Or t = \"NR PSMD\" Or t = \"PSMD NR\" Or t = \"PROGRAM\") Then kP = c\n            If kU = 0 And InStr(1, t, \"UWAG\") > 0 Then kU = c\n            If kF = 0 And Left(t, 8) = \"FORMATKA\" Then kF = c\n            If kS = 0 And Left(t, 7) = \"SZABLON\" Then kS = c\n            If kB = 0 And (t = \"PCB\" Or t = \"PWB\") Then kB = c\n        Next c\n        If kP > 0 And kU > 0 Then wNag = r: ZnajdzNaglowkiUwag = True: Exit Function\n    Next r\nEnd Function\n\nPrivate Function Pole(ByRef v As Variant, ByVal r As Long, ByVal k As Long) As String\n    If k > 0 Then Pole = Czysc(Tekst(v(r, k)))\nEnd Function\n\nPrivate Function Czysc(ByVal t As String) As String\n    t = Replace(Replace(Replace(t, vbCr, \"\"), vbLf, \" | \"), vbTab, \" \")\n    Czysc = Trim(t)\nEnd Function\n\n' Powiazania z arkusza z naglowkami Indeks SMD i Indeks GM - linie POWIAZANIE=SMD<TAB>GM\nPrivate Function Powiazania(ByRef ile As Long) As String\n    Dim ws As Worksheet, v As Variant, r As Long, c As Long, wNag As Long, kS As Long, kG As Long, t As String, sm As String, gm As String, s As String\n    ile = 0: pwInfo = \"nie znaleziono arkusza z naglowkami Indeks SMD i Indeks GM (opcjonalnie)\"\n    On Error GoTo Koniec\n    For Each ws In ThisWorkbook.Worksheets\n        v = ws.UsedRange.Value\n        If IsArray(v) Then\n            For r = 1 To IIf(UBound(v, 1) < 10, UBound(v, 1), 10)\n                kS = 0: kG = 0\n                For c = 1 To UBound(v, 2)\n                    t = UCase(Trim(Tekst(v(r, c))))\n                    If kS = 0 And (InStr(t, \"INDEKS SMD\") > 0 Or InStr(t, \"INDEX SMD\") > 0) Then kS = c\n                    If kG = 0 And (InStr(t, \"INDEKS GM\") > 0 Or InStr(t, \"INDEX GM\") > 0) Then kG = c\n                Next c\n                If kS > 0 And kG > 0 Then wNag = r: Exit For\n            Next r\n            If wNag > 0 Then Exit For\n        End If\n    Next ws\n    If wNag = 0 Then Exit Function\n    For r = wNag + 1 To UBound(v, 1)\n        sm = Czysc(Tekst(v(r, kS))): gm = Czysc(Tekst(v(r, kG)))\n        If sm <> \"\" And gm <> \"\" Then\n            s = s & \"POWIAZANIE=\" & sm & vbTab & gm & vbCrLf\n            ile = ile + 1\n        End If\n    Next r\n    pwInfo = \"arkusz \" & ws.Name\n    Powiazania = s\n    Exit Function\nKoniec:\n    pwInfo = \"blad odczytu: \" & Err.Description\nEnd Function\n\n' Uwagi z kolumny Uwagi arkusza PSMD historia - linie UWAGI_HIST=PSMD<TAB>linie Dane<TAB>uwagi (linie rozdzielone znakiem 31)\nPrivate Function UwagiHistorii(ByRef ile As Long) As String\n    Dim ws As Worksheet, v As Variant, r As Long, c As Long, wNag As Long, kP As Long, kD As Long, kU As Long, t As String, s As String, ps As String, dn As String, uw As String\n    ile = 0: uhInfo = \"brak kolumny Uwagi w arkuszu \" & ARKUSZ_HISTORIA & \" (opcjonalnie)\"\n    On Error GoTo Koniec\n    Set ws = ArkuszHistorii()\n    If ws Is Nothing Then Exit Function\n    v = ws.UsedRange.Value\n    If Not IsArray(v) Then Exit Function\n    For r = 1 To IIf(UBound(v, 1) < 15, UBound(v, 1), 15)\n        kP = 0: kD = 0: kU = 0\n        For c = 1 To UBound(v, 2)\n            t = LCase(Trim(Tekst(v(r, c))))\n            If kP = 0 And t = \"psmd\" Then kP = c\n            If kD = 0 And t = \"dane\" Then kD = c\n            If kU = 0 And InStr(1, t, \"uwag\") > 0 Then kU = c\n        Next c\n        If kP > 0 And kD > 0 And kU > 0 Then wNag = r: Exit For\n    Next r\n    If wNag = 0 Then Exit Function\n    For r = wNag + 1 To UBound(v, 1)\n        ps = Trim(Tekst(v(r, kP)))\n        uw = Trim(Tekst(v(r, kU)))\n        dn = Trim(Tekst(v(r, kD)))\n        If ps <> \"\" And uw <> \"\" And dn <> \"\" Then\n            s = s & \"UWAGI_HIST=\" & Czysc(ps) & vbTab & Linie(dn) & vbTab & Linie(uw) & vbCrLf\n            ile = ile + 1\n        End If\n    Next r\n    uhInfo = \"arkusz \" & ws.Name & \", kolumna \" & Kolumna(ws, kU)\n    UwagiHistorii = s\n    Exit Function\nKoniec:\n    uhInfo = \"blad odczytu: \" & Err.Description\nEnd Function\n\nPrivate Function Linie(ByVal t As String) As String\n    Linie = Replace(Replace(Replace(t, vbCr, \"\"), vbTab, \" \"), vbLf, ChrW(31))\nEnd Function\n";
+const VBA_TEMPLATE = "Attribute VB_Name = \"ZleceniaSMT\"\n' ==== Zlecenia SMT - automatyczne dodawanie zlecen po makrze Drukuj ====\n'\n' Jak to dziala:\n'   1. Przed wydrukiem modul zapamietuje wszystkie linie z arkusza \"PSMD historia\".\n'   2. Po makrze Przenies_Do_PSMD_Historia porownuje arkusz i znajduje NOWE linie.\n'   3. Nowe linie zapisuje do folderu \"skrzynka\" aplikacji Zlecenia SMT,\n'      a aplikacja sama dodaje z nich zlecenia (data, numer M, ilosc, uwagi).\n'\n' W makrze Drukuj potrzebne sa tylko 3 linijki:\n'     Dim zrzutSMT As Object\n'     Set zrzutSMT = ZleceniaSMT_Zrzut()          ' na poczatku, przed wydrukiem\n'     ZleceniaSMT_WyslijNowe zrzutSMT              ' po Przenies_Do_PSMD_Historia\n'\n' Znak # rozdziela zlecenia: \"..., M 67035 # M 67918, 300 szt\" = dwa zlecenia.\n'\n' Przy kazdym wydruku modul wysyla tez uwagi PSMD z arkusza z naglowkami PSMD i Uwagi\n' (np. \"PSMD uwagi\", kolumny: PSMD | Uwagi Produkcyjne | Formatka | Szablon | PCB).\n' Aplikacja (Zbrojenie JUKI): takie same uwagi - bez zmian, inne - zamienia na te z Excela, nowe PSMD - dopisuje.\n' Przy kazdym wydruku modul wysyla tez:\n'   - powiazania (arkusz z naglowkami Indeks SMD i Indeks GM) - nowe dopisuje, zmienione poprawia wg Excela, takie same zostawia,\n'   - uwagi z kolumny Uwagi arkusza PSMD historia - aplikacja dopisuje je do pasujacych zlecen jako zwykla uwage.\n'   - elementy zmontowane: suma kolumny TotalComponent z zaimportowanego pliku JOB (CSV) albo tabela Data / Suma Total Component.\n' Wersja modulu: 1.13.8 - szybsze wysylanie (arkusze czytane tylko w potrzebnym zakresie).\nOption Explicit\n\nConst SKRZYNKA_SMT As String = \"{{SKRZYNKA}}\"\nConst ARKUSZ_HISTORIA As String = \"PSMD historia\"\nConst PYTAJ_POWYZEJ As Long = 30   ' przy wiekszej liczbie nowych linii zapytaj przed wyslaniem\nConst ARKUSZ_UWAGI As String = \"PSMD uwagi\"   ' arkusz z uwagami PSMD (jesli nazywa sie inaczej - szukany po naglowkach PSMD i Uwagi)\nPrivate kolInfo As String\nPrivate uwInfo As String\nPrivate pwInfo As String\nPrivate elInfo As String\nPrivate uhInfo As String\n\n' Zapamietuje stan arkusza PSMD historia (wywolaj PRZED dopisaniem nowych linii)\nPublic Function ZleceniaSMT_Zrzut() As Object\n    On Error Resume Next\n    Set ZleceniaSMT_Zrzut = ZbierzLinie()\nEnd Function\n\n' Wysyla do aplikacji linie, ktorych nie bylo w zrzucie\nPublic Sub ZleceniaSMT_WyslijNowe(ByVal przed As Object)\n    Dim po As Object, k As Variant, tekst As String, n As Long\n    On Error GoTo Blad\n    If przed Is Nothing Then\n        MsgBox \"Zlecenia SMT: nie znaleziono arkusza \"\"\" & ARKUSZ_HISTORIA & \"\"\" - zlecenia nie zostaly wyslane.\" & vbCrLf & _\n               \"Uruchom makro ZleceniaSMT_Test (Alt+F8), aby sprawdzic polaczenie.\", vbExclamation, \"Zlecenia SMT\"\n        Exit Sub\n    End If\n    Set po = ZbierzLinie()\n    If po Is Nothing Then Exit Sub\n    For Each k In po.Keys\n        If Not przed.Exists(k) Then\n            tekst = tekst & \"ZLECENIE=\" & Left(k, InStrRev(k, vbTab & \"~\") - 1) & vbCrLf\n            n = n + 1\n        End If\n    Next k\n    Dim uw As String, nu As Long, pw As String, np As Long, uh As String, nh As Long, el As String, ne As Long\n    uw = UwagiPSMD(nu)\n    pw = Powiazania(np)\n    uh = UwagiHistorii(nh)\n    If n > 0 Then el = Elementy(ne)   ' elementy zmontowane (TotalComponent z pliku JOB) - tylko przy wydruku nowych zlecen\n    If n = 0 And nu = 0 And np = 0 And nh = 0 Then\n        Application.StatusBar = \"Zlecenia SMT: brak nowych linii w arkuszu \" & ARKUSZ_HISTORIA & \" (\" & Format(Now, \"hh:nn\") & \")\"\n        Exit Sub\n    End If\n    If n > PYTAJ_POWYZEJ Then\n        If MsgBox(\"Znaleziono \" & n & \" nowych linii w arkuszu \" & ARKUSZ_HISTORIA & \".\" & vbCrLf & _\n                  \"Wyslac je wszystkie do aplikacji Zlecenia SMT?\", vbQuestion + vbYesNo, \"Zlecenia SMT\") = vbNo Then Exit Sub\n    End If\n    ZapiszDoSkrzynki tekst & uw & pw & uh & el\n    Application.StatusBar = \"Zlecenia SMT: wyslano \" & n & \" nowych linii, \" & nu & \" wierszy uwag PSMD, \" & np & \" powiazan i \" & nh & \" uwag z historii (\" & Format(Now, \"hh:nn\") & \")\"\n    Exit Sub\nBlad:\n    MsgBox \"Wydruk zakonczony, ale nie udalo sie wyslac zlecen do aplikacji Zlecenia SMT:\" & vbCrLf & _\n           Err.Description & vbCrLf & vbCrLf & \"Folder: \" & SKRZYNKA_SMT, vbExclamation, \"Zlecenia SMT\"\nEnd Sub\n\n' Wysyla pojedyncza linie recznie, np. WyslijDoZleceniaSMT \"PSMD491\", \"2026-07-13 08:17:42, M67702, 300 szt\"\nPublic Sub WyslijDoZleceniaSMT(ByVal psmd As String, ByVal linia As String)\n    On Error GoTo Blad\n    ZapiszDoSkrzynki \"ZLECENIE=\" & psmd & vbTab & linia & vbCrLf\n    Exit Sub\nBlad:\n    MsgBox \"Nie udalo sie wyslac zlecenia do aplikacji Zlecenia SMT:\" & vbCrLf & Err.Description, vbExclamation, \"Zlecenia SMT\"\nEnd Sub\n\n'' Test: Alt+F8 -> ZleceniaSMT_Test -> Uruchom. Sprawdza arkusz, kolumny i folder skrzynki.\nPublic Sub ZleceniaSMT_Test()\n    Dim ws As Worksheet, d As Object, msg As String, k As Variant, n As Long, ost As String, f As String, nr As Integer\n    msg = \"TEST POLACZENIA Z APLIKACJA ZLECENIA SMT\" & vbCrLf & vbCrLf\n    Set ws = ArkuszHistorii()\n    If ws Is Nothing Then\n        msg = msg & \"[X] Nie znaleziono arkusza \"\"\" & ARKUSZ_HISTORIA & \"\"\"\" & vbCrLf & \"     Arkusze w pliku: \" & ListaArkuszy() & vbCrLf\n    Else\n        Set d = ZbierzLinie()\n        msg = msg & \"[OK] Arkusz: \" & ws.Name & vbCrLf & \"     \" & kolInfo & vbCrLf\n        If d.Count > 0 Then msg = msg & \"[OK]\" Else msg = msg & \"[X]\"\n        msg = msg & \" Odczytane linie z kolumny Dane: \" & d.Count & vbCrLf\n        For Each k In d.Keys\n            n = n + 1\n            If n > d.Count - 3 Then ost = ost & \"     \" & Replace(Left(CStr(k), InStrRev(CStr(k), vbTab & \"~\") - 1), vbTab, \"  |  \") & vbCrLf\n        Next k\n        If ost <> \"\" Then msg = msg & \"     Ostatnie linie:\" & vbCrLf & ost\n    End If\n    Dim nuT As Long\n    Call UwagiPSMD(nuT)\n    If nuT > 0 Then msg = msg & \"[OK] Uwagi PSMD: \" & uwInfo & \", wierszy: \" & nuT & vbCrLf Else msg = msg & \"[-] Uwagi PSMD: \" & uwInfo & vbCrLf\n    Dim npT As Long, nhT As Long\n    Call Powiazania(npT)\n    If npT > 0 Then msg = msg & \"[OK] Powiazania: \" & pwInfo & \", wierszy: \" & npT & vbCrLf Else msg = msg & \"[-] Powiazania: \" & pwInfo & vbCrLf\n    Call UwagiHistorii(nhT)\n    Dim neT As Long\n    Call Elementy(neT)\n    If neT > 0 Then msg = msg & \"[OK] Elementy zmontowane: \" & elInfo & vbCrLf Else msg = msg & \"[-] Elementy zmontowane: \" & elInfo & vbCrLf\n    If nhT > 0 Then msg = msg & \"[OK] Uwagi z historii: \" & uhInfo & \", wierszy: \" & nhT & vbCrLf Else msg = msg & \"[-] Uwagi z historii: \" & uhInfo & vbCrLf\n    msg = msg & vbCrLf\n    If Dir(SKRZYNKA_SMT, vbDirectory) = \"\" Then\n        msg = msg & \"[X] Folder skrzynki NIE istnieje:\" & vbCrLf & \"     \" & SKRZYNKA_SMT & vbCrLf & _\n              \"     Popraw stala SKRZYNKA_SMT na folder z ZleceniaSMT.exe + \\skrzynka\\\" & vbCrLf & _\n              \"     albo pobierz modul z aplikacji: Ustawienia -> Makro Excela.\"\n    Else\n        f = SKRZYNKA_SMT & \"test_\" & Environ(\"COMPUTERNAME\") & \".tmp\"\n        On Error Resume Next\n        nr = FreeFile\n        Open f For Output As #nr\n        Print #nr, \"test\"\n        Close #nr\n        If Err.Number = 0 Then\n            Kill f\n            msg = msg & \"[OK] Zapis do skrzynki dziala: \" & SKRZYNKA_SMT\n        Else\n            msg = msg & \"[X] Brak prawa zapisu do: \" & SKRZYNKA_SMT & \" (\" & Err.Description & \")\"\n        End If\n        On Error GoTo 0\n    End If\n    MsgBox msg, vbInformation, \"Zlecenia SMT - test\"\nEnd Sub\n\n' ---------- funkcje wewnetrzne ----------\nPrivate Function ListaArkuszy() As String\n    Dim ws As Worksheet\n    For Each ws In ThisWorkbook.Worksheets\n        ListaArkuszy = ListaArkuszy & IIf(ListaArkuszy = \"\", \"\", \", \") & ws.Name\n    Next ws\nEnd Function\n\nPrivate Function Kolumna(ByVal ws As Worksheet, ByVal c As Long) As String\n    Kolumna = Split(ws.UsedRange.Cells(1, c).Address(True, False), \"$\")(0)\nEnd Function\n\nPrivate Sub ZapiszDoSkrzynki(ByVal tresc As String)\n    Dim nazwa As String, tmp As String, st As Object\n    If Dir(SKRZYNKA_SMT, vbDirectory) = \"\" Then MkDir SKRZYNKA_SMT\n    Randomize\n    nazwa = Format(Now, \"yyyymmdd_hhnnss\") & \"_\" & Environ(\"COMPUTERNAME\") & \"_\" & Format(Int(Rnd * 1000000), \"000000\")\n    tmp = SKRZYNKA_SMT & nazwa & \".tmp\"\n    Set st = CreateObject(\"ADODB.Stream\")\n    st.Type = 2\n    st.Charset = \"utf-8\"\n    st.Open\n    st.WriteText \"UZYTKOWNIK=\" & Environ(\"USERNAME\") & vbCrLf & \"KOMPUTER=\" & Environ(\"COMPUTERNAME\") & vbCrLf & tresc\n    st.SaveToFile tmp, 2\n    st.Close\n    Name tmp As SKRZYNKA_SMT & nazwa & \".txt\"\nEnd Sub\n\nPrivate Function ArkuszHistorii() As Worksheet\n    Dim ws As Worksheet\n    On Error Resume Next\n    Set ArkuszHistorii = ThisWorkbook.Worksheets(ARKUSZ_HISTORIA)\n    On Error GoTo 0\n    If ArkuszHistorii Is Nothing Then\n        For Each ws In ThisWorkbook.Worksheets\n            If InStr(1, ws.Name, \"historia\", vbTextCompare) > 0 Then\n                Set ArkuszHistorii = ws\n                Exit Function\n            End If\n        Next ws\n    End If\nEnd Function\n\nPrivate Function Tekst(ByVal x As Variant) As String\n    If IsError(x) Or IsEmpty(x) Then Tekst = \"\" Else Tekst = CStr(x)\nEnd Function\n\n' Zwraca slownik: klucz = PSMD + TAB + linia z kolumny Dane\nPrivate Function ZbierzLinie() As Object\n    Dim d As Object, ws As Worksheet, v As Variant\n    Dim r As Long, c As Long, i As Long, wNag As Long, kPSMD As Long, kDane As Long\n    Dim linie() As String, psmd As String, t As String, n As Long\n    Set ws = ArkuszHistorii()\n    If ws Is Nothing Then Exit Function\n    Set d = CreateObject(\"Scripting.Dictionary\")\n    v = ws.UsedRange.Value\n    If Not IsArray(v) Then Set ZbierzLinie = d: Exit Function\n    ' naglowki \"PSMD\" i \"Dane\" w pierwszych wierszach\n    For r = 1 To IIf(UBound(v, 1) < 15, UBound(v, 1), 15)\n        kPSMD = 0: kDane = 0\n        For c = 1 To UBound(v, 2)\n            t = LCase(Trim(Tekst(v(r, c))))\n            If t = \"psmd\" Then kPSMD = c\n            If t = \"dane\" Then kDane = c\n        Next c\n        If kPSMD > 0 And kDane > 0 Then wNag = r: Exit For\n    Next r\n    If wNag = 0 Then\n        kPSMD = 1: kDane = 2: wNag = 1\n        kolInfo = \"Nie znaleziono naglowkow PSMD i Dane - przyjeto kolumny \" & Kolumna(ws, 1) & \" i \" & Kolumna(ws, 2)\n    Else\n        kolInfo = \"Kolumna PSMD: \" & Kolumna(ws, kPSMD) & \", kolumna Dane: \" & Kolumna(ws, kDane) & \" (naglowki w wierszu \" & (ws.UsedRange.Row + wNag - 1) & \")\"\n    End If\n    For r = wNag + 1 To UBound(v, 1)\n        psmd = Trim(Tekst(v(r, kPSMD)))\n        If psmd <> \"\" Then\n            linie = Split(Replace(Tekst(v(r, kDane)), vbCr, \"\"), vbLf)\n            For i = LBound(linie) To UBound(linie)\n                t = Trim(linie(i))\n                If t <> \"\" Then\n                    ' identyczne linie tez sie licza (przerywane zlecenie = ta sama linia drugi raz)\n                    n = 1\n                    Do While d.Exists(psmd & vbTab & t & vbTab & \"~\" & n)\n                        n = n + 1\n                    Loop\n                    d.Add psmd & vbTab & t & vbTab & \"~\" & n, True\n                End If\n            Next i\n        End If\n    Next r\n    Set ZbierzLinie = d\nEnd Function\n\n' Uwagi PSMD z arkusza z naglowkami PSMD i Uwagi - linie UWAGA_PSMD=PSMD<TAB>Uwagi<TAB>Formatka<TAB>Szablon<TAB>PCB\nPrivate Function UwagiPSMD(ByRef ile As Long) As String\n    Dim ws As Worksheet, hist As Worksheet, v As Variant, r As Long, c As Long, wNag As Long, rMax As Long\n    Dim kP As Long, kU As Long, kF As Long, kS As Long, kB As Long, t As String, ps As String, uw As String, s As String\n    ile = 0: uwInfo = \"nie znaleziono arkusza z naglowkami PSMD i Uwagi (opcjonalnie)\"\n    On Error GoTo Koniec\n    Set hist = ArkuszHistorii()\n    Set ws = Nothing\n    On Error Resume Next\n    Set ws = ThisWorkbook.Worksheets(ARKUSZ_UWAGI)\n    On Error GoTo Koniec\n    If Not ws Is Nothing Then\n        If Not ZnajdzNaglowkiUwag(ws, wNag, kP, kU, kF, kS, kB) Then Set ws = Nothing\n    End If\n    If ws Is Nothing Then\n        For Each ws In ThisWorkbook.Worksheets\n            If hist Is Nothing Then\n                If ZnajdzNaglowkiUwag(ws, wNag, kP, kU, kF, kS, kB) Then Exit For\n            ElseIf ws.Name <> hist.Name Then\n                If ZnajdzNaglowkiUwag(ws, wNag, kP, kU, kF, kS, kB) Then Exit For\n            End If\n        Next ws\n    End If\n    If ws Is Nothing Then Exit Function\n    v = ws.UsedRange.Value\n    rMax = UBound(v, 1)\n    For r = wNag + 1 To rMax\n        ps = Czysc(Tekst(v(r, kP)))\n        If ps <> \"\" Then\n            uw = Czysc(Tekst(v(r, kU)))\n            If uw <> \"\" Or Pole(v, r, kF) <> \"\" Or Pole(v, r, kS) <> \"\" Or Pole(v, r, kB) <> \"\" Then\n                s = s & \"UWAGA_PSMD=\" & ps & vbTab & uw & vbTab & Pole(v, r, kF) & vbTab & Pole(v, r, kS) & vbTab & Pole(v, r, kB) & vbCrLf\n                ile = ile + 1\n            End If\n        End If\n    Next r\n    uwInfo = \"arkusz \" & ws.Name\n    UwagiPSMD = s\n    Exit Function\nKoniec:\n    uwInfo = \"blad odczytu: \" & Err.Description\nEnd Function\n\nPrivate Function ZnajdzNaglowkiUwag(ByVal ws As Worksheet, ByRef wNag As Long, ByRef kP As Long, ByRef kU As Long, ByRef kF As Long, ByRef kS As Long, ByRef kB As Long) As Boolean\n    Dim v As Variant, r As Long, c As Long, t As String\n    v = ws.UsedRange.Value\n    If Not IsArray(v) Then Exit Function\n    For r = 1 To IIf(UBound(v, 1) < 15, UBound(v, 1), 15)\n        kP = 0: kU = 0: kF = 0: kS = 0: kB = 0\n        For c = 1 To UBound(v, 2)\n            t = UCase(Trim(Tekst(v(r, c))))\n            If kP = 0 And (t = \"PSMD\" Or t = \"NR PSMD\" Or t = \"PSMD NR\" Or t = \"PROGRAM\") Then kP = c\n            If kU = 0 And InStr(1, t, \"UWAG\") > 0 Then kU = c\n            If kF = 0 And Left(t, 8) = \"FORMATKA\" Then kF = c\n            If kS = 0 And Left(t, 7) = \"SZABLON\" Then kS = c\n            If kB = 0 And (t = \"PCB\" Or t = \"PWB\") Then kB = c\n        Next c\n        If kP > 0 And kU > 0 Then wNag = r: ZnajdzNaglowkiUwag = True: Exit Function\n    Next r\nEnd Function\n\nPrivate Function Pole(ByRef v As Variant, ByVal r As Long, ByVal k As Long) As String\n    If k > 0 Then Pole = Czysc(Tekst(v(r, k)))\nEnd Function\n\nPrivate Function Czysc(ByVal t As String) As String\n    t = Replace(Replace(Replace(t, vbCr, \"\"), vbLf, \" | \"), vbTab, \" \")\n    Czysc = Trim(t)\nEnd Function\n\n' Powiazania z arkusza z naglowkami Indeks SMD i Indeks GM - linie POWIAZANIE=SMD<TAB>GM\nPrivate Function Powiazania(ByRef ile As Long) As String\n    Dim ws As Worksheet, v As Variant, r As Long, c As Long, wNag As Long, kS As Long, kG As Long, t As String, sm As String, gm As String, s As String\n    ile = 0: pwInfo = \"nie znaleziono arkusza z naglowkami Indeks SMD / Nazwa skrocona i Indeks GM / Nazwa magazynowa (opcjonalnie)\"\n    On Error GoTo Koniec\n    For Each ws In ThisWorkbook.Worksheets\n        v = Wycinek(ws, 10)   ' tylko naglowki - szybko\n        If IsArray(v) Then\n            For r = 1 To IIf(UBound(v, 1) < 10, UBound(v, 1), 10)\n                kS = 0: kG = 0\n                For c = 1 To UBound(v, 2)\n                    t = UCase(Trim(Tekst(v(r, c))))\n                    ' Nazwa skrocona = Indeks SMD, Nazwa magazynowa = Indeks GM (stare i nowe naglowki)\n                    If kS = 0 And (InStr(t, \"INDEKS SMD\") > 0 Or InStr(t, \"INDEX SMD\") > 0 Or InStr(t, \"NAZWA SKR\") > 0) Then kS = c\n                    If kG = 0 And (InStr(t, \"INDEKS GM\") > 0 Or InStr(t, \"INDEX GM\") > 0 Or InStr(t, \"NAZWA MAGAZYN\") > 0) Then kG = c\n                Next c\n                If kS > 0 And kG > 0 Then wNag = r: Exit For\n            Next r\n            If wNag > 0 Then Exit For\n        End If\n    Next ws\n    If wNag = 0 Then Exit Function\n    v = Wycinek(ws, 0)   ' caly arkusz tylko tego, w ktorym sa powiazania\n    For r = wNag + 1 To UBound(v, 1)\n        sm = Czysc(Tekst(v(r, kS))): gm = Czysc(Tekst(v(r, kG)))\n        If sm <> \"\" And gm <> \"\" Then\n            s = s & \"POWIAZANIE=\" & sm & vbTab & gm & vbCrLf\n            ile = ile + 1\n        End If\n    Next r\n    pwInfo = \"arkusz \" & ws.Name\n    Powiazania = s\n    Exit Function\nKoniec:\n    pwInfo = \"blad odczytu: \" & Err.Description\nEnd Function\n\n' Uwagi z kolumny Uwagi arkusza PSMD historia - linie UWAGI_HIST=PSMD<TAB>linie Dane<TAB>uwagi (linie rozdzielone znakiem 31)\nPrivate Function UwagiHistorii(ByRef ile As Long) As String\n    Dim ws As Worksheet, v As Variant, r As Long, c As Long, wNag As Long, kP As Long, kD As Long, kU As Long, t As String, s As String, ps As String, dn As String, uw As String\n    ile = 0: uhInfo = \"brak kolumny Uwagi w arkuszu \" & ARKUSZ_HISTORIA & \" (opcjonalnie)\"\n    On Error GoTo Koniec\n    Set ws = ArkuszHistorii()\n    If ws Is Nothing Then Exit Function\n    v = ws.UsedRange.Value\n    If Not IsArray(v) Then Exit Function\n    For r = 1 To IIf(UBound(v, 1) < 15, UBound(v, 1), 15)\n        kP = 0: kD = 0: kU = 0\n        For c = 1 To UBound(v, 2)\n            t = LCase(Trim(Tekst(v(r, c))))\n            If kP = 0 And t = \"psmd\" Then kP = c\n            If kD = 0 And t = \"dane\" Then kD = c\n            If kU = 0 And InStr(1, t, \"uwag\") > 0 Then kU = c\n        Next c\n        If kP > 0 And kD > 0 And kU > 0 Then wNag = r: Exit For\n    Next r\n    If wNag = 0 Then Exit Function\n    For r = wNag + 1 To UBound(v, 1)\n        ps = Trim(Tekst(v(r, kP)))\n        uw = Trim(Tekst(v(r, kU)))\n        dn = Trim(Tekst(v(r, kD)))\n        If ps <> \"\" And uw <> \"\" And dn <> \"\" Then\n            s = s & \"UWAGI_HIST=\" & Czysc(ps) & vbTab & Linie(dn) & vbTab & Linie(uw) & vbCrLf\n            ile = ile + 1\n        End If\n    Next r\n    uhInfo = \"arkusz \" & ws.Name & \", kolumna \" & Kolumna(ws, kU)\n    UwagiHistorii = s\n    Exit Function\nKoniec:\n    uhInfo = \"blad odczytu: \" & Err.Description\nEnd Function\n\nPrivate Function Linie(ByVal t As String) As String\n    Linie = Replace(Replace(Replace(t, vbCr, \"\"), vbTab, \" \"), vbLf, ChrW(31))\nEnd Function\n\n' Elementy zmontowane do statystyk Zlecenia SMT:\n'  1) arkusz z tabela (naglowki Data i Suma Total Component, opcjonalnie Nazwa pliku, Program) - wysyla wszystkie wiersze\n'     (aplikacja dopisuje tylko nowe), linie ELEMENTY_TAB=data<TAB>plik<TAB>program<TAB>ilosc\n'  2) inaczej: zaimportowany plik JOB (CSV) - suma kolumny TotalComponent, linia ELEMENTY=suma<TAB>plik<TAB>programy\nPrivate Function Elementy(ByRef ile As Long) As String\n    Dim ws As Worksheet, v As Variant, r As Long, c As Long, t As String, s As String\n    Dim kD As Long, kT As Long, kF As Long, kP As Long, wN As Long, d As String, x As Variant\n    ile = 0: elInfo = \"nie znaleziono kolumny TotalComponent ani tabeli Data / Suma Total Component (opcjonalnie)\"\n    On Error GoTo Koniec\n    ' 1) tabela statystyki\n    For Each ws In ThisWorkbook.Worksheets\n        v = Wycinek(ws, 15)\n        If IsArray(v) Then\n            For r = 1 To IIf(UBound(v, 1) < 15, UBound(v, 1), 15)\n                kD = 0: kT = 0: kF = 0: kP = 0\n                For c = 1 To UBound(v, 2)\n                    t = UCase(Trim(Tekst(v(r, c))))\n                    If kD = 0 And t = \"DATA\" Then kD = c\n                    If kT = 0 And InStr(t, \"TOTAL\") > 0 And InStr(t, \"COMPONENT\") > 0 Then kT = c\n                    If kF = 0 And InStr(t, \"NAZWA PLIKU\") > 0 Then kF = c\n                    If kP = 0 And InStr(t, \"PROGRAM\") > 0 Then kP = c\n                Next c\n                If kD > 0 And kT > 0 Then wN = r: Exit For\n            Next r\n            If wN > 0 Then Exit For\n        End If\n    Next ws\n    If wN > 0 Then\n        v = Wycinek(ws, 0)\n        For r = wN + 1 To UBound(v, 1)\n            x = v(r, kD)\n            If VarType(x) = vbDate Then d = Format(x, \"yyyy-mm-dd\") Else d = Trim(Tekst(x))\n            s = s & \"ELEMENTY_TAB=\" & d & vbTab & IIf(kF > 0, Czysc(Tekst(v(r, IIf(kF > 0, kF, 1)))), \"\") & vbTab & IIf(kP > 0, Czysc(Tekst(v(r, IIf(kP > 0, kP, 1)))), \"\") & vbTab & Trim(Tekst(v(r, kT))) & vbCrLf\n            ile = ile + 1\n        Next r\n        elInfo = \"arkusz \" & ws.Name & \" (tabela Data / Suma Total Component), wierszy: \" & ile\n        Elementy = s\n        Exit Function\n    End If\n    ' 2) plik JOB zaimportowany do arkusza: kolumna TotalComponent\n    Dim suma As Double, plik As String, progs As String, kTC As Long, rTC As Long, rr As Long\n    For Each ws In ThisWorkbook.Worksheets\n        v = Wycinek(ws, 400)\n        If IsArray(v) Then\n            kTC = 0: rTC = 0: plik = \"\": progs = \"\"\n            For r = 1 To IIf(UBound(v, 1) < 400, UBound(v, 1), 400)\n                For c = 1 To UBound(v, 2)\n                    t = UCase(Trim(Tekst(v(r, c))))\n                    If t = \"RESERVEFILENAME\" And c < UBound(v, 2) Then plik = Trim(Tekst(v(r, c + 1)))\n                    If t = \"[PROGRAMLIST]\" Then\n                        For rr = r + 1 To UBound(v, 1)\n                            If Trim(Tekst(v(rr, c))) = \"\" Or Left(Trim(Tekst(v(rr, c))), 1) = \"[\" Then Exit For\n                            progs = progs & IIf(progs = \"\", \"\", \";\") & Trim(Tekst(v(rr, c)))\n                        Next rr\n                    End If\n                    If kTC = 0 And t = \"TOTALCOMPONENT\" Then kTC = c: rTC = r\n                Next c\n            Next r\n            If kTC > 0 Then\n                For r = rTC + 1 To UBound(v, 1)\n                    t = Trim(Tekst(v(r, kTC)))\n                    If t = \"\" Or Left(Trim(Tekst(v(r, 1))), 1) = \"[\" Then Exit For\n                    If IsNumeric(t) Then suma = suma + CDbl(t)\n                Next r\n                If suma > 0 Then\n                    Elementy = \"ELEMENTY=\" & CStr(Round(suma, 0)) & vbTab & Czysc(plik) & vbTab & Czysc(progs) & vbCrLf\n                    ile = 1\n                    elInfo = \"arkusz \" & ws.Name & \" (kolumna TotalComponent), suma: \" & CStr(Round(suma, 0))\n                End If\n                Exit Function\n            End If\n        End If\n    Next ws\n    Exit Function\nKoniec:\n    elInfo = \"blad odczytu: \" & Err.Description\nEnd Function\n\n' Wartosci arkusza od A1 (maxW > 0 - tylko pierwsze maxW wierszy); szybciej niz czytanie calego UsedRange kazdego arkusza\nPrivate Function Wycinek(ByVal ws As Worksheet, ByVal maxW As Long) As Variant\n    Dim lr As Long, lc As Long\n    On Error GoTo Koniec\n    With ws.UsedRange\n        lr = .Row + .Rows.Count - 1\n        lc = .Column + .Columns.Count - 1\n    End With\n    If maxW > 0 And lr > maxW Then lr = maxW\n    If lr < 2 And lc < 2 Then Exit Function\n    Wycinek = ws.Range(ws.Cells(1, 1), ws.Cells(lr, lc)).Value\nKoniec:\nEnd Function\n";
 function vbaCode() {
   const dir = (Store.server ? Store.info.dir : "Z:\\APLIKACJE AI\\ZleceniaSMT\\").replace(/\\?$/, "\\") + "skrzynka\\";
   return VBA_TEMPLATE.replace("{{SKRZYNKA}}", dir).replace(/\r?\n/g, "\r\n");
@@ -5012,6 +5378,15 @@ resetPassword = function (u) {
    USTAWIENIA (administrator)
    ===================================================================== */
 function renderSettings() {
+  renderSettingsBase();
+  const col = $("#setRoot .set-col"); if (!col || !Store.server) return;
+  col.insertAdjacentHTML("beforeend", elPanelHTML());
+  $("#elImp").onclick = openElImport;
+  const q = $("#elQ"); q.oninput = () => { elQ = q.value; elPanelFill(); };
+  $("#elPanelList").addEventListener("click", e => { const d = e.target.closest("[data-eld]"), r = e.target.closest("[data-elr]"); if (d) elToggle(d.dataset.eld, true); if (r) elToggle(r.dataset.elr, false); });
+  elPanelFill();
+}
+function renderSettingsBase() {
   const counts = {}; if (D) D.orders.forEach(o => { const s = statusOf(o); counts[s] = (counts[s] || 0) + 1; });
   const n = U.orderDigits;
   const xlToday = D ? D.orders.filter(o => (o.createdBy || "").startsWith("excel:")).length : 0;
@@ -5222,7 +5597,10 @@ async function boot() {
     const t = performance.now();
     await Store.init();
     APP_MODE = "orders";
-    loadPrefs(); applyTheme(prefs.theme);
+    loadPrefs();
+    // ustawienia tego komputera zapisane w pliku (%LOCALAPPDATA%) – motyw, sortowanie itd. nie giną po restarcie komputera
+    if (Store.server) { try { const pr = await (await fetch("/api/pcprefs", { cache: "no-store" })).json(); if (pr && typeof pr === "object" && pr.theme) { prefs = Object.assign(prefs, pr); try { localStorage.setItem("smt-prefs-" + APP_MODE, JSON.stringify(prefs)); } catch (e) {} } } catch (e) {} }
+    applyTheme(prefs.theme);
     document.title = appTitle() + " v" + APP_VERSION;
     $("#splashTitle").textContent = APP_MODE === "admin" ? "Zlecenia SMT · Administrator" : "Zlecenia SMT";
     $("#splashVer").textContent = "wersja " + APP_VERSION + (Store.server ? " · " + Store.info.machine : "");
@@ -5277,6 +5655,11 @@ async function boot() {
   enterApp();
   setInterval(poll, 4000);
   processInbox();
+  // skrzynka sprawdzana co 1 s (lekkie zapytanie o liczbę plików) – zlecenia z Excela i Zbrojenia pojawiają się od razu, nie po kilku sekundach
+  if (Store.server) setInterval(async () => {
+    if (inboxBusy || !D || !me || APP_MODE !== "orders" || document.hidden && Date.now() % 4000 > 1000) return;
+    try { const j = await (await fetch("/api/inbox/count", { cache: "no-store" })).json(); if (j && j.count) processInbox(); } catch (e) {}
+  }, 1000);
   if (Store.server) window.addEventListener("pagehide", () => { try { navigator.sendBeacon("/api/close", "1"); } catch (e) {} });
   setInterval(() => { if (me && APP_MODE === "orders") { quiet = true; try { renderOrderKpis(); } finally { quiet = false; } } }, 60000);
 }
@@ -5373,10 +5756,10 @@ function renderPrep(animate) {
   const list = all.filter(x => (f === "all" || x.status === f || (f === "urgent" && x.urgent) || (f === "service" && x.service) || (f.startsWith("sv:") && x.service === f.slice(3))) &&
       (!q || norm(x.psmd + " " + x.pcb + " " + x.notes).includes(q)))
     .sort(prepSorter());
-  const prepRow = (x, i, g) =>
+  const prepRow = (x, i, g, sq, sn) =>
     '<tr data-id="' + x.id + '" class="' + (animate && !quiet ? "anim " : "") + (x.urgent ? "urgent " : "") + (x.status === "p_ready" ? "ready " : "") + (ui.flashId === x.id ? "flash " : "") + (g ? "in-group" : "") + '" style="--i:' + Math.min(i, 18) + '">' +
       '<td class="urg-cell">' + (x.urgent ? '<span class="urg" title="Pilne">' + ICON.fire + 'PILNE</span>' : "") + '</td>' +
-      '<td class="psmd">' + esc(x.psmd) + noteTag("prep", x.id) + '</td>' +
+      '<td class="psmd">' + (g && sq ? '<span class="seq-tag" title="Kolejność przygotowania w grupie">' + sq + '.</span><span class="seq-mv"><button class="seq-b" data-pmv="-1" data-pid="' + x.id + '" title="Wcześniej"' + (sq > 1 ? "" : " disabled") + '>▲</button><button class="seq-b" data-pmv="1" data-pid="' + x.id + '" title="Później"' + (sq < sn ? "" : " disabled") + '>▼</button></span>' : "") + esc(x.psmd) + noteTag("prep", x.id) + '</td>' +
       '<td class="pcb">' + (x.pcb ? ICON.chip + '<span>' + esc(x.pcb) + '</span>' : '<span style="color:var(--dim)">—</span>') + '</td>' +
       '<td>' + ordCell(x) + '</td>' +
       '<td><b>' + fmt(x.qty) + '</b></td>' +
@@ -5405,7 +5788,8 @@ function renderPrep(animate) {
       '<button class="gh-tog" data-gt="' + u.g + '" title="' + (col ? "Rozwiń" : "Zwiń") + '">' + (col ? "▸" : "▾") + '</button>' + ICON.job +
       '<b>' + esc(allG[0].groupName || "Grupa") + '</b><span class="gh-meta">' + allG.length + ' ' + plural(allG.length, "job", "joby", "jobów") + ' · ' + nZl(allG.reduce((s, x) => s + (x.orders || 0), 0)) + ' · ' + fmt(allG.reduce((s, x) => s + x.qty, 0)) + ' szt.' + (urg ? ' · <span style="color:#f87171">pilne</span>' : "") + (ready ? ' · <span style="color:var(--green)">przygotowane</span>' : "") + ' · <span class="gh-date" title="Data dodania grupy">dodano ' + dtShort(allG.map(x => x.createdAt).sort()[0]) + '</span>' + (u.items.length < allG.length ? ' · widoczne ' + u.items.length + ' (filtr)' : "") + '</span>' +
       '<span class="gh-btns"><button class="btn sm" data-ge="' + u.g + '">' + ICON.edit + 'Edytuj grupę</button><button class="btn sm" data-gs="' + u.g + '">Status grupy ▾</button><button class="btn sm" data-gu="' + u.g + '">Rozgrupuj</button><button class="act del" data-gd="' + u.g + '" title="Usuń całą grupę">' + ICON.del + '</button></span></div></td></tr>';
-    return head + (col ? "" : u.items.map(x => prepRow(x, ri++, true)).join(""));
+    const its = u.items.slice().sort(prepSeqCmp), allS = allG.slice().sort(prepSeqCmp);
+    return head + (col ? "" : its.map(x => prepRow(x, ri++, true, allS.indexOf(x) + 1, allS.length)).join(""));
   }).join("") ||
     '<tr><td colspan="11"><div class="empty">' + ICON.box + '<b>' + (all.length ? "Brak wyników" : "Brak jobów do przygotowania") + '</b>' + (all.length ? "Zmień filtr lub wyszukiwanie." : 'Kliknij <b style="display:inline">+ Dodaj job do przygotowania</b>.') + '</div></td></tr>';
   if (ui.flashId && list.some(x => x.id === ui.flashId)) ui.flashId = null;
@@ -5780,7 +6164,9 @@ renderSettings = function () {
 const HELP = [
   { id: "start", t: "Pierwsze kroki", h: `
     <p><b>Zlecenia SMT</b> to ewidencja zleceń produkcji SMT. Program uruchamiasz plikiem <b>ZleceniaSMT.exe</b> – otwiera się we własnym oknie (Microsoft WebView2; jeśli tego składnika brakuje, program sam go jednorazowo instaluje). Ponowne uruchomienie przy otwartym programie nie otwiera drugiego okna – przełącza do już otwartego. Logowanie nie jest potrzebne. W kolumnie <b>Dodał</b> zapisuje się <b>nazwa komputera</b> (widoczna w prawym górnym rogu), a przy zleceniach z makra – <b>Makro Excel</b>.</p>
-    <ul><li>Na górze: numer wersji programu, <b>licznik komputerów</b> z otwartym programem, motyw jasny/ciemny, przycisk <b>+ Dodaj zlecenie</b> i czerwony przycisk <b>Zamknij</b>. Pod spodem zakładki: Zlecenia, Joby, Joby do przygotowania, Przygotowanie, Notatki, Statystyki miesięczne i roczne, Import z Excela, Logi, Ustawienia i Instrukcja.</li>
+    <ul><li>Na górze: numer wersji programu, <b>licznik komputerów</b> z otwartym programem, motyw jasny/ciemny, przycisk <b>+ Dodaj zlecenie</b> i czerwony przycisk <b>Zamknij</b>. Pod spodem zakładki: Zlecenia, Joby do przygotowania, Statystyki miesięczne, Statystyki roczne i Ustawienia (w nich: Import z Excela, Logi i ta Instrukcja).</li>
+    <li>Program ma <b>trzy części</b> – przełącznik w lewym górnym rogu: <b>Zlecenia SMT</b> (ta lista), <b>Zbrojenie JUKI</b> (listy zbrojenia maszyn RX, 2070, 2080) i <b>Narzędzia</b> (Nowe pliki BOM do JUKI). Wszystkie działają w jednym oknie programu ZleceniaSMT.exe.</li>
+    <li>Motyw <b>jasny/ciemny</b>, sortowanie, liczba na stronie i ostatnio otwarta część zapamiętują się na <b>każdym komputerze osobno</b> (plik w %LOCALAPPDATA%\ZleceniaSMT) – także po wyłączeniu komputera.</li>
     <li>Dane zapisują się same po każdej zmianie – nie ma przycisku „Zapisz”.</li>
     <li><b>Zamknij</b> – czerwony przycisk w prawym górnym rogu. Po potwierdzeniu program wyłącza się całkowicie na tym komputerze: okno, procesy w tle (WebView2 / Edge) i serwer programu. Dane są już zapisane. Na innych komputerach program działa dalej.</li>
     <li>Kilka osób może mieć program otwarty jednocześnie (np. z dysku Z:). Zmiany z innych komputerów pojawiają się po kilku sekundach.</li>
@@ -5788,7 +6174,7 @@ const HELP = [
   { id: "add", t: "Dodawanie zlecenia", h: `
     <p>Kliknij <b>+ Dodaj zlecenie</b> (lub <span class="kbd">Ctrl</span>+<span class="kbd">N</span>).</p>
     <ul><li><b>Numer zlecenia</b> – litera <b>M</b> jest wpisana na stałe, dopisujesz tylko cyfry (ich liczbę ustala się w Ustawieniach, domyślnie 5).</li>
-    <li><b>Nazwa PSMD</b> – „PSMD” jest wpisane na stałe, dopisujesz tylko numer, np. <code>604.3</code>. Program podpowiada numery użyte wcześniej.</li>
+    <li><b>Nazwa PSMD</b> – „PSMD” jest wpisane na stałe, dopisujesz tylko numer, np. <code>604.3</code>.</li>
     <li><b>Ilość</b>, <b>data rozpoczęcia</b> (kalendarz, przyciski Dzisiaj/Wczoraj), opcjonalnie <b>data zakończenia</b>.</li>
     <li><b>Status</b> – „Automatycznie” liczy status z dat; możesz wybrać inny lub utworzyć własny (+ Nowy status…).</li>
     <li><b>Job</b> – przypisanie do joba, <b>Wykonano</b> – ile sztuk już zrobiono, <b>Usługa</b> – produkcja własna albo usługa (AIUT, C-E, Hybryd lub własny rodzaj), <b>Uwagi</b>.</li></ul>
@@ -5804,27 +6190,17 @@ const HELP = [
     <ul><li><b>Wyszukiwarka</b> (<span class="kbd">Ctrl</span>+<span class="kbd">F</span>) szuka po PSMD i numerze zlecenia. <b>Koło zębate ⚙</b> w polu „Szukaj” otwiera menu: <b>PSMD i numer</b>, <b>tylko PSMD</b>, <b>tylko numer</b>, <b>Uwagi</b> albo <b>Wszędzie</b> (także usługa, job, status). Wybór zapamiętuje ten komputer; gdy jest inny niż domyślny, koło świeci na niebiesko. Wyniki są podświetlone.</li>
     <li><b>Historia zlecenia</b> – niebieska ikona ⟲ obok numeru zlecenia (na liście i w jobach). Otwiera okno z pełną historią od utworzenia: zmiany statusu, ilości, wykonanych, uwag, dat, usługi i joba, kontynuacja, dodanie do Przygotowania i do archiwum – z datą, godziną, osobą i komputerem. Historia zostaje także po archiwizacji; gdy zlecenie zostanie usunięte, jego historia jest widoczna w nowym zleceniu o tym samym numerze („Wcześniej usunięte zlecenia o tym numerze”).</li>
     <li><b>Sortowanie</b> – kliknij nagłówek kolumny (drugie kliknięcie odwraca kolejność) albo wybierz z listy „Sortuj”.</li>
-    <li><b>Filtry statusów</b> nad tabelą – w tym Twoje własne statusy – oraz <b>filtry usług</b> (Produkcja własna, Wszystkie usługi, AIUT, C-E, Hybryd…).</li>
+    <li><b>Filtry statusów</b> nad tabelą – w tym Twoje własne statusy.</li>
+    <li><b>Filtr usług</b> – kliknij nagłówek kolumny <b>Usługa</b>: lista z Produkcją własną i wszystkimi rodzajami usług; można zaznaczyć <b>kilka naraz</b>. Gdy filtr działa, przy nagłówku widać niebieską liczbę wybranych.</li>
     <li>Kolumny: Nr, PSMD (z oznaczeniem joba), Ilość, daty, Status, <b>Usługa</b>, <b>Wykonane</b> (np. 300 / 800 z pomarańczowym paskiem; zlecenie zakończone – także od razu po imporcie ze statusem Zakończone – ma pełny zielony pasek, np. 800 / 800), Uwagi (w tym <b>UWAGA AUTOMATYCZNA</b> z makra), <b>Dodał</b>.</li>
     <li>Zlecenie wykonane w mniej niż 100% lekko świeci na szaro; zlecenie bez ilości ma czerwony przycisk <b>Uzupełnij</b>.</li>
     <li><b>Dwuklik</b> na wierszu – edycja. <b>Prawy przycisk</b> – menu: edycja, zmiana ilości, cofnięcie zmiany ilości, zakończenie i wstrzymanie zlecenia, przypisanie do joba, status (+ Nowy status…), usługa (+ Nowa usługa…), duplikowanie, kopiowanie nazwy PSMD, usuwanie.</li>
     <li><b>Eksport CSV</b> – lista (z filtrami) zapisuje się do folderu <b>Pobrane</b>; plik otwiera się w Excelu.</li>
     <li><b>Kilka statusów naraz</b> – na pasku filtrów kliknij kolejne statusy (np. Zbrojenie i Wydrukowano listy); lista pokaże zlecenia z dowolnego z nich. Ponowne kliknięcie usuwa status z filtra, <b>Wszystkie</b> czyści wybór.</li>
     <li><b>Kilka zleceń naraz</b> – zaznacz kwadraciki z lewej (kwadracik w nagłówku = wszystkie widoczne). Nad tabelą pojawi się pasek: <b>Zakończ</b>, Status, Usługa, Job, Usuń, Odznacz.</li>
-    <li>Kafelki nad listą pokazują podsumowanie: wszystkie zlecenia (z łączną ilością), w trakcie, ilość w bieżącym miesiącu i zakończone.</li></ul>` },
-{ id: "notes", t: "Notatki", h: `
-    <p>Zakładka <b>Notatki</b> to wspólny notatnik – notatki widzą wszystkie komputery, zapisują się same (ok. 1 sekundy po ostatniej zmianie; status „✓ Zapisano” przy nazwie).</p>
-    <ul><li><b>+ Nowa notatka</b> – wpisz <b>nazwę</b> u góry, potem treść. Po lewej jest lista notatek z wyszukiwarką (szuka w nazwie, treści i przypisanych zleceniach) i filtrami: Przypięte, Z przypisaniem, Ze zdjęciami.</li>
-    <li><b>Edytor jak w Wordzie</b>: cofnij/ponów, styl (Tekst, Nagłówek 1–3, Cytat), <b>pogrubienie</b> (Ctrl+B), <i>kursywa</i> (Ctrl+I), <u>podkreślenie</u> (Ctrl+U), przekreślenie, kolor tekstu, zakreślacz, lista punktowana i numerowana, <b>lista zadań</b> (kliknij kwadracik, aby odhaczyć), wyrównanie, linia pozioma, wyczyść formatowanie. Tab / Shift+Tab – wcięcie.</li>
-    <li><b>Zdjęcia</b>: przycisk zdjęcia na pasku, <b>wklejenie Ctrl+V</b> (np. zrzut ekranu lub zdjęcie skopiowane z Eksploratora) albo <b>przeciągnięcie</b> pliku do notatki. Duże zdjęcia są automatycznie zmniejszane. Kliknij zdjęcie – rozmiar 25/50/75/100%, Powiększ, Usuń; dwuklik – powiększenie na cały ekran. Zdjęcia zapisują się w folderze <code>notatki-zdjecia</code> i trafiają do kopii zapasowych.</li>
-    <li><b>Przypisanie</b>: <b>+ Przypisz zlecenie / job</b> – wybierz zakładkę Zlecenia, Joby albo Do przygotowania, wyszukaj i kliknij (ponowne kliknięcie odpina). Kliknięcie przypisanej pozycji otwiera ją w programie.</li>
-    <li>Przy zleceniu lub jobie do przygotowania z notatką widać żółtą <b>ikonkę notatki</b> obok PSMD – kliknij, aby ją otworzyć. W menu pod prawym przyciskiem jest <b>Dodaj notatkę</b> / <b>Notatki (N)</b>, a przy jobie przycisk <b>Notatka</b>.</li>
-    <li><b>WAŻNE</b> – przycisk z trójkątem i wykrzyknikiem obok nazwy. Ważna notatka ma trójkąt na liście, <b>mruga na żółto</b> i jest wyżej na liście; zakładka Notatki pokazuje żółty licznik ważnych notatek. Filtr <b>Ważne</b> pokazuje tylko je. Ponowne kliknięcie usuwa oznaczenie.</li>
-    <li><b>Załączniki</b> – przycisk <b>📎 Załącznik</b> na pasku edytora albo przeciągnięcie / wklejenie pliku. Można dodać <b>dowolny plik do 5 GB</b> – szczegóły w rozdziale <b>Załączniki w notatkach – jakie pliki</b>. Załączniki są wyświetlane <b>jeden pod drugim z pełną nazwą</b>; przy każdym: 👁 podgląd, ⬇ pobranie do folderu Pobrane, ✕ usunięcie.</li>
-    <li><b>Archiwum</b> – przycisk <b>Archiwizuj</b> przy nazwie notatki (albo prawy przycisk na notatce w liście) przenosi ją do archiwum: znika z listy i nie pokazuje się przy zleceniach. Na górze listy przełącznik <b>Notatki / Archiwum</b>; w archiwum notatkę przeczytasz, poprawisz i przywrócisz przyciskiem <b>Przywróć</b>.</li>
-    <li>Prawy przycisk na notatce w liście: Ważne, Przypnij, Archiwizuj / Przywróć, Usuń.</li>
-    <li>Kolorowy pasek obok nazwy – kolor notatki na liście. Pinezka – przypięcie na górze listy. Kosz – usunięcie (z potwierdzeniem).</li>
-    <li>Jeśli ktoś na innym komputerze zmieni notatkę, którą właśnie edytujesz, pojawi się pomarańczowy pasek z wyborem: wczytać jego wersję albo pisać dalej.</li></ul>` },
+    <li>Podsumowanie miesiąca jest na górnym pasku (np. „Listopad 2026 · 8377 szt.”), szczegóły w Statystykach.</li></ul>` },
+{ id: "notes", t: "Notatki przy zleceniach", h: `
+    <p>Osobnej zakładki Notatki już nie ma. Notatka przypięta do zlecenia lub joba ma <b>ikonkę notatki</b> przy numerze PSMD – kliknięcie otwiera ją w edytorze (formatowanie jak w Wordzie, zdjęcia, załączniki). Zmiany zapisują się same i widzą je wszystkie komputery.</p>` },
   { id: "attach", t: "Załączniki w notatkach – jakie pliki", h: `
     <p>Do notatki można dołączyć <b>każdy plik</b> o rozmiarze do <b>5 GB</b>. Zdjęcie wstawiane w <b>treść notatki</b> może mieć do <b>2 GB</b> (program sam zmniejsza je do 1920 px, więc notatka zostaje lekka). Przy wysyłaniu pod plikiem widać pasek i postęp, np. „Wysyłanie… 42% · 1,2 GB z 2,9 GB”. Pliki zapisują się w folderze <code>notatki-zalaczniki</code> obok programu. Do <b>kopii zapasowych</b> trafiają załączniki do 1 GB – większe zostają tylko w folderze <code>notatki-zalaczniki</code> (lista pominiętych jest w pliku <code>kopia-info.txt</code> w kopii). Jak dodać: przycisk <b>📎 Załącznik</b> (można wybrać kilka plików naraz), przeciągnięcie plików z Eksploratora na notatkę albo wklejenie <span class="kbd">Ctrl</span>+<span class="kbd">V</span>.</p>
     <p>Dla części formatów program ma <b>podgląd w swoim oknie</b> (bez otwierania innych programów):</p>
@@ -5860,18 +6236,19 @@ const HELP = [
     <li><b>Wstrzymaj zlecenie</b> (prawy przycisk) – ustawia status Wstrzymane i pyta, ile sztuk wykonano.</li>
     <li>Gdy ustawiasz status <b>Wstrzymane</b>, program zapyta <b>ile sztuk wykonano</b> – wynik pojawi się w kolumnie Wykonane.</li>
     <li>Zlecenie wykonane w <b>mniej niż 100%</b> lekko świeci na szaro (na liście, w jobach i przy przypisywaniu). Filtr <b>◐ Niewykonane w 100%</b> pokazuje tylko takie zlecenia.</li></ul>` },
-  { id: "jobs", t: "Joby", h: `
-    <p>Job grupuje zlecenia (np. partia produkcji, zamówienie klienta).</p>
-    <ul><li><b>+ Nowy job</b> – nazwa, opis, termin.</li>
-    <li><b>Przypisz zlecenia</b> – wybierasz zlecenia z listy (domyślnie tylko te bez joba).</li>
-    <li>Status każdego zlecenia zmieniasz kliknięciem w kolumnie Status – zmienia się też na liście głównej.</li>
-    <li>Zaznacz kilka zleceń, aby naraz zmienić status, zakończyć, przenieść do innego joba lub odłączyć.</li>
-    <li>Kafelek joba pokazuje <b>datę dodania</b>, postęp (procent zakończonych) i kolorowy pasek statusów.</li>
-    <li><b>Sortuj</b> (obok wyszukiwarki): data dodania – najnowsze lub najstarsze, najbliższy termin, nazwa A–Z. Wybór zapamiętuje się na tym komputerze.</li>
-    <li><b>Historia joba</b> – ikona ⟲ na kafelku joba albo przycisk <b>Historia</b> w szczegółach: utworzenie, zmiany nazwy/opisu/terminu, przypisane, odłączone i usunięte zlecenia – z datą, osobą i komputerem. Przy każdym zleceniu w jobie jest też ikona jego historii.</li></ul>` },
+  { id: "jobs", t: "Joby (grupy)", h: `
+    <p>Job grupuje zlecenia drukowane razem w Zbrojeniu JUKI. Osobnej zakładki Joby już nie ma – job widać <b>przy zleceniu</b>, pod nazwą PSMD (fioletowa plakietka z <b>numerem grupy</b> i nazwą).</p>
+    <ul><li><b>Automatycznie:</b> po wydrukowaniu arkuszy w Zbrojeniu JUKI z wysłaniem zleceń program tworzy job o nazwie z numerów programów z arkuszy – po kolei, po przecinku, bez „PSMD” (np. „996, 953, 1018”) i od razu przypisuje do niego wysłane zlecenia.</li>
+    <li>Tak samo przy wydruku z Excela (makro <b>Drukuj</b>): zlecenia z jednego wydruku trafiają do nowego joba o nazwie z ich numerów PSMD.</li>
+    <li><b>Numer grupy</b> to najmniejszy wolny numer: gdy jest już grupa 1, nowy job dostaje 2 itd.</li>
+    <li>Gdy <b>wszystkie zlecenia joba są Zakończone albo Wstrzymane</b> albo zostały <b>usunięte</b>, job sam znika (z nazwą i numerem grupy) – numer znowu jest wolny.</li>
+    <li>Nazwa joba przy zleceniu: po 4 numery w linii; dłuższa nazwa (więcej niż 4 programy) jest pod numerem zlecenia.</li>
+    <li><b>Edycja:</b> kliknij plakietkę joba przy zleceniu albo prawy przycisk na zleceniu → <b>Edytuj job</b>. Zmienisz nazwę, opis, numer grupy, termin i usługę (usługa ustawia się we wszystkich zleceniach joba), odłączysz zlecenia (×), dodasz kolejne (<b>+ Dodaj zlecenia do joba…</b>) albo usuniesz job (zlecenia zostają).</li>
+    <li>Ręcznie: prawy przycisk na zleceniu (albo kilku zaznaczonych) → <b>Job</b> – przypisanie do istniejącego albo nowego joba.</li></ul>` },
   { id: "prep", t: "Joby do przygotowania", h: `
     <p>Lista rzeczy do przygotowania przed produkcją. Przycisk <b>Dodaj job do przygotowania</b> (pomarańczowy).</p>
     <ul><li>Przełącznik <b>Jeden job / Kilka naraz</b> – w trybie „Kilka naraz” wpisujesz wiele jobów w tabeli (lub wklejasz z Excela: PSMD · Nr PCB · Ilość zleceń · Ilość szt. · Uwagi), wspólny status i usługę, a PILNE zaznaczasz dla każdego wiersza.</li>
+    <li><b>Kolejność przygotowania</b> w grupie: w oknie Kilka naraz / Edytuj grupę strzałkami ▲▼ przy numerze wiersza; na liście pomarańczowy numer (1., 2., 3.…) i strzałki ▲▼ przy PSMD.</li>
     <li>Joby dodane razem tworzą <b>grupę</b> (z nazwą). Na liście mają wspólny nagłówek: <b>Edytuj grupę</b> otwiera tę samą tabelę co przy dodawaniu – zmieniasz wszystkie joby naraz, możesz dopisać lub usunąć wiersze. Dostępne też: zwijanie ▾, <b>Status grupy</b>, <b>Rozgrupuj</b>, usuwanie całej grupy. Ołówek lub dwuklik na jobie z grupy też otwiera edycję grupy; pojedynczy job edytujesz przez prawy przycisk → „Edytuj tylko ten job”.</li>
     <li><b>Ilość zleceń</b> – ile zleceń jest dla danego PSMD.</li>
     <li>Pola: <b>PSMD</b>, <b>numer PCB</b>, <b>ilość zleceń</b>, <b>ilość sztuk</b>, <b>status</b> (Do przygotowania / W przygotowaniu / Przygotowane lub własny), <b>usługa</b> (produkcja własna albo USŁUGA: AIUT, C-E, Hybryd lub własny rodzaj), <b>PILNE</b> i <b>uwagi przed przygotowaniem produkcji</b>.</li>
@@ -5901,7 +6278,9 @@ const HELP = [
     <p>To samo zlecenie można kontynuować dowolną liczbę razy (np. 300 szt. → wstrzymane po 150 → kontynuacja → znowu wstrzymane → kolejna kontynuacja…). Okno kontynuacji pokazuje wcześniejsze części.</p>
     <p>W kolumnie „Dodał” takie zlecenia mają wpis <b>Makro Excel</b>. Uwagi z makra są w polu <b>UWAGA AUTOMATYCZNA</b>. Jeśli program jest zamknięty, zlecenia dodadzą się przy najbliższym uruchomieniu.</p>` },
   { id: "stats", t: "Statystyki", h: `
-    <ul><li><b>Miesięczne</b> – wybierz rok i miarę (suma ilości / liczba zleceń). Kliknij słupek lub wiersz tabeli, aby zobaczyć PSMD w danym miesiącu. Tabela pokazuje zmianę miesiąc do miesiąca i udział w roku.</li>
+    <ul><li><b>Elementy zmontowane</b> – wykres pod wykresem ilości (miesięczny i roczny): suma kolumny <b>TotalComponent</b> z pliku JOB (CSV) każdego joba wydrukowanego w Zbrojeniu JUKI, liczona w miesiącu wydruku.</li>
+    <li>Makro Excela <b>Drukuj</b> (moduł 1.13.7+) przy każdym wydruku wysyła elementy zmontowane: z tabeli Data / Suma Total Component albo sumę kolumny TotalComponent z zaimportowanego pliku JOB.</li>
+    <li><b>Ustawienia → Elementy zmontowane</b>: <b>Import z Excela</b> (wklej kolumny Data, Nazwa pliku, Program, Suma Total Component – ilość trafia do miesiąca z kolumny Data; wiersze bez daty to kolejne programy tego samego joba; ponowny import tych samych wierszy ich nie dubluje) oraz lista wszystkich wpisów (nazwa z programów, plik, data, ilość) z przyciskiem <b>Usuń ze statystyk</b> / <b>Przywróć</b>.</li><li><b>Miesięczne</b> – wybierz rok i miarę (suma ilości / liczba zleceń). Kliknij słupek lub wiersz tabeli, aby zobaczyć PSMD w danym miesiącu. Tabela pokazuje zmianę miesiąc do miesiąca i udział w roku.</li>
     <li><b>Roczne</b> – porównanie lat, zmiana rok do roku (ten sam okres), najczęstszy PSMD i top PSMD wszystkich lat. Kliknięcie słupka roku otwiera jego statystyki miesięczne.</li>
     <li>Zlecenia liczą się do miesiąca <b>daty rozpoczęcia</b>.</li></ul>` },
   { id: "logs", t: "Logi", h: `
@@ -5946,7 +6325,40 @@ const HELP = [
     <li>Zmiany z innych komputerów pojawiają się po kilku sekundach. Dwie osoby zmieniające dane w tej samej chwili nie nadpiszą sobie zmian – program to wykrywa i ponawia zapis.</li>
     <li>Jeśli serwer jest chwilowo niedostępny, program przy starcie <b>nie uruchomi się z pustą listą</b> – pokaże czerwony komunikat „Nie udało się wczytać danych z serwera”, nic nie zapisze i sam spróbuje ponownie.</li>
     <li>Program blokuje zapis pustej listy zleceń (ochrona przed przypadkowym wyczyszczeniem). Usunięcie ostatniego zlecenia ręcznie jest dozwolone.</li>
-    <li><b>Historia zapisów</b> (Ustawienia) przechowuje 60 ostatnich wersji pliku zleceń – każdą można przywrócić jednym kliknięciem.</li></ul>` },
+    <li><b>Historia zapisów</b> (Ustawienia) przechowuje 60 ostatnich wersji pliku zleceń – każdą można przywrócić jednym kliknięciem.</li>
+    <li><b>Kontynuacja zlecenia</b> – pytanie „Kontynuować zlecenie?” pojawia się tylko na komputerze, z którego wysłano zlecenie (wydruk w Zbrojeniu JUKI albo makro Excela), o ile program jest tam otwarty.</li>
+    <li><b>Pasek zadań na NAS</b> – program uruchamiany z dysku sieciowego da się przypiąć do paska zadań (przez lokalny starter w %LOCALAPPDATA%\ZleceniaSMT\Start).</li></ul>` },
+  { id: "zb-start", t: "Zbrojenie JUKI – jak zacząć", h: `
+    <p><b>Zbrojenie JUKI</b> tworzy listy zbrojenia maszyn linii (RX, 2070, 2080) z pliku <b>JOB (CSV)</b> z JUKI. Przełącznik w lewym górnym rogu → Zbrojenie JUKI.</p>
+    <ul><li><b>Import CSV JOB</b> – wybierz plik JOB (albo przeciągnij go do okna). Program odczyta maszyny, programy (PSMD) i podajniki.</li>
+    <li><b>Stany magazynowe</b> – wczytaj plik stanów (CSV); w kolumnie MAG widać stan każdego elementu, braki są czerwone. Zużycie z wydrukowanych jobów można odejmować od stanu.</li>
+    <li>Każdy komputer ma <b>własny job i arkusze</b>; uwagi PSMD, powiązania, historia jobów i ustawienia są wspólne.</li>
+    <li><b>Ostatnie joby</b> (Ustawienia) – 20 ostatnio wczytanych jobów ze <b>wszystkich komputerów</b> (z nazwą komputera) razem z wpisanym zleceniem, zaznaczeniami i komentarzami – przycisk <b>Przywróć</b>.</li></ul>` },
+  { id: "zb-sheets", t: "Zbrojenie JUKI – arkusze maszyn", h: `
+    <ul><li>Zakładki <b>RX-7R, 2070L, 2080L</b> (pomarańczowe) to arkusze maszyn. Liczba na zakładce = podajniki, czerwony ⚠ = braki w magazynie.</li>
+    <li>W nagłówku arkusza wpisujesz <b>numer zlecenia</b> (M + cyfry), <b>ilość</b>, <b>szablon (sito)</b>, <b>PCB</b> i <b>formatkę</b> – PWB liczy się samo. Dane są wspólne dla wszystkich arkuszy joba.</li>
+    <li>Domyślnie dane wpisujesz na każdym arkuszu. <b>Ustawienia → Arkusze → Blokuj arkusze 2070 i 2080</b> – wtedy tylko na RX (kłódka na pozostałych).</li>
+    <li>Gdy programowi brakuje szablonu, PCB albo formatki, przy wejściu na arkusz pojawia się okno <b>Uzupełnij dane programu</b>. Opcja w Ustawieniach decyduje, czy pokazuje się też na 2070 / 2080.</li>
+    <li>Kolumny listy: Supply, Nr, Rolki (kwadraciki do odhaczania), Chg, Component Name (pogrubione, gdy Chg ≠ „-”; zmienia się w Ustawieniach), Comment, Package, Type, QTY, MAG, numery programów.</li>
+    <li><b>Uwagi PSMD</b> pod nagłówkiem (duża czcionka) pochodzą z zakładki Uwagi PSMD (wklejane z Excela albo wysyłane makrem Drukuj).</li></ul>` },
+  { id: "zb-print", t: "Zbrojenie JUKI – drukowanie i wysyłanie zleceń", h: `
+    <ul><li><b>DRUKUJ</b> – okno z wyborem arkuszy, drukarką, orientacją, <b>Dopasuj do strony</b> (cała lista na jednej kartce, czcionka nie mniejsza niż 11 pt) i listą zleceń do wysłania do Zlecenia SMT.</li>
+    <li><b>Pierwszy wydruk</b> na komputerze idzie przez okno drukowania (jak w Edge); potem program pyta, czy zapamiętać drukarkę – następne DRUKUJ drukuje od razu na niej, tak samo jak z okna (5,5 mm od krawędzi kartki). <b>Ustaw drukowanie od nowa</b> w Ustawieniach → Drukowanie.</li>
+    <li><b>Wysyłanie zleceń:</b> zaznaczone zlecenia trafiają do Zlecenia SMT ze statusem <b>Wydrukowano listy</b>. Zlecenie, które w Zlecenia SMT jest <b>Wstrzymane</b>, jest od razu zaznaczone do wysłania (kontynuacja). Wysłane zlecenia od razu trafiają do nowego joba (grupy).</li>
+    <li>Po wydruku (DRUKUJ albo Tylko drukuj – nie przy „Tylko wyślij”): zużycie materiałów zapisuje się do zakładki Stany, elementy (TotalComponent) do Statystyk, a PSMD joba znikają z <b>Joby do przygotowania</b> (program szuka po numerze PSMD wydruków zrobionych po dodaniu joba do listy – w Zbrojeniu JUKI i makrem Excela).</li>
+    <li><b>Tylko wyślij</b> – wysyła zlecenia bez drukowania; <b>PDF</b> – zapisuje arkusze do pliku PDF; <b>Podgląd</b> – jak będzie wyglądać kartka.</li></ul>` },
+  { id: "zb-links", t: "Zbrojenie JUKI – uwagi PSMD i powiązania", h: `
+    <ul><li><b>Uwagi PSMD</b> – uwagi, szablon, PCB i formatka dla numerów PSMD. Wklejasz je z Excela (Ustawienia → Import uwag PSMD) albo wysyła je makro <b>Drukuj</b> (nowe dopisuje, zmienione poprawia).</li>
+    <li><b>Powiązania</b> – <b>Nazwa magazynowa → Nazwa skrócona</b>: nazwa skrócona to nazwa elementu w programie JUKI (Indeks SMD w Excelu, do 20 znaków), nazwa magazynowa to nazwa z magazynu (Indeks GM w Excelu). Na arkuszach element z powiązaniem pokazuje się pod nazwą magazynową (znak ⇄).</li>
+    <li>Na zakładce Powiązania: na górze elementy zmienione w bieżącym jobie, pod nimi <b>Dodaj powiązanie ręcznie</b> (poziomo: Nazwa magazynowa → Nazwa skrócona; Enter przechodzi dalej, w ostatnim polu dodaje; nazwa skrócona ponad 20 znaków – nie da się dodać), przy każdej nazwie skróconej ikonka kopiowania do schowka, niżej lista wszystkich powiązań z wyszukiwarką, edycją i eksportem CSV.</li>
+    <li>Makro <b>Drukuj</b> w Excelu wysyła też powiązania z arkusza z nagłówkami Indeks SMD / Nazwa skrócona i Indeks GM / Nazwa magazynowa – nowe dopisuje, zmienione poprawia wg Excela.</li></ul>` },
+  { id: "zb-multi", t: "Zbrojenie JUKI – kilka komputerów", h: `
+    <ul><li>Licznik komputerów na górnym pasku Zbrojenia pokazuje, gdzie Zbrojenie JUKI jest teraz otwarte.</li>
+    <li><b>Ustawienia → Zbrojenie JUKI tylko na 1 komputerze naraz</b>: kto otworzy później, widzi komunikat „Zbrojenie JUKI jest już otwarte na innym komputerze” (Zlecenia SMT i Narzędzia działają normalnie).</li>
+    <li>W tym komunikacie przycisk <b>Wymuś zamknięcie na tamtym komputerze</b> zamyka Zbrojenie JUKI na tamtym komputerze (przełącza go na Zlecenia SMT z informacją, kto to zrobił); Twój odblokuje się po kilkunastu sekundach.</li></ul>` },
+  { id: "tools", t: "Narzędzia – Nowe pliki BOM do JUKI", h: `
+    <p>Przełącznik w lewym górnym rogu → <b>Narzędzia</b>. Zastępuje makra Excela do przygotowania BOM dla JUKI:</p>
+    <ol><li><b>Pobierz CSV_Excel</b> – plik z PM.</li><li><b>Przekonwertuj CSV</b> – zostają SymbolMat i Oznaczenia, sumy ilości i długość symbolu.</li><li><b>Przenieś powiązania</b> – nazwy magazynowe zamieniane na skrócone wg Powiązań.</li><li><b>Eksportuj CSV</b> – gotowy plik dla JUKI (folder ustawisz w Zbrojenie JUKI → Ustawienia → Foldery).</li></ol>` },
   { id: "trouble", t: "Rozwiązywanie problemów", h: `
     <ul><li><b>Zniknęły zlecenia</b> – Ustawienia → <b>Historia zapisów zleceń</b> → wybierz wersję z właściwą liczbą zleceń (także „Poprzednia wersja pliku (.bak)”) → Przywróć. Można też przywrócić automatyczną kopię (Kopie zapasowe) – lista pokazuje, ile zleceń jest w każdej kopii.</li>
     <li><b>„Nie udało się wczytać danych z serwera”</b> – sprawdź dostęp do dysku sieciowego, kliknij „Spróbuj ponownie”. Szczegóły błędu są w komunikacie i w Logach (filtr Błędy).</li>
@@ -5963,16 +6375,24 @@ const HELP = [
     <li><b>Aktualizacja:</b> rozpakuj nową wersję do <b>tego samego folderu</b> (nadpisz pliki), zamknij program i uruchom <b>ZBUDUJ_EXE.bat</b>. Na wszystkich komputerach uruchamiaj ten sam ZleceniaSMT.exe z tego folderu. Dane zostaną. Nie rozpakowuj nowej wersji do nowego folderu – program zacząłby z pustymi danymi.</li>
     <li>Jeśli coś nie działa – zajrzyj do <b>Ustawienia → Logi</b>, filtr <b>Błędy</b>.</li></ul>` }
 ];
+// spis treści instrukcji przewija się osobno (wysokość = widoczna część okna)
+function fitHelpToc() {
+  const t = $(".help-toc"), m = $("#main"); if (!t || !m) return;
+  const top = Math.max(m.getBoundingClientRect().top, 0);
+  t.style.setProperty("--toc-h", Math.max(200, window.innerHeight - top - 24) + "px");
+}
+window.addEventListener("resize", () => { if (ui.view === "help") fitHelpToc(); });
 function renderHelp() {
   const q = norm(ui.helpQ || "");
   const vis = HELP.filter(s => !q || norm(s.t + " " + s.h.replace(/<[^>]+>/g, " ")).includes(q));
-  $("#helpRoot").innerHTML = '<div class="toolbar"><h2>Instrukcja obsługi <span class="hint" style="font-weight:500;color:var(--muted);font-size:13px">· Zlecenia SMT v' + APP_VERSION + '</span></h2>' +
+  $("#helpRoot").innerHTML = '<div class="toolbar"><h2>Instrukcja obsługi <span class="hint" style="font-weight:500;color:var(--muted);font-size:13px">· cały program: Zlecenia SMT, Zbrojenie JUKI i Narzędzia · v' + APP_VERSION + '</span></h2>' +
     '<div class="search ' + (ui.helpQ ? "has" : "") + '" id="hSearchBox"><input id="hSearch" type="text" placeholder="Szukaj w instrukcji…" spellcheck="false" autocomplete="off" value="' + esc(ui.helpQ || "") + '"><svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><button class="s-clr" id="hSearchClr">✕</button></div></div>' +
     '<div class="help-grid"><nav class="help-toc panel">' + HELP.map((s, i) => '<a data-h="' + s.id + '" class="' + (vis.includes(s) ? "" : "off") + '"><span>' + (i + 1) + '</span>' + esc(s.t) + '</a>').join("") + '</nav>' +
     '<div class="help-body">' + (vis.map(s => '<section class="panel help-sec" id="help-' + s.id + '"><h3><span class="hn">' + (HELP.indexOf(s) + 1) + '</span>' + esc(s.t) + '</h3><div class="help-txt">' + s.h + '</div></section>').join("") || '<div class="empty">' + ICON.box + '<b>Nic nie znaleziono</b>Spróbuj innego słowa.</div>') + '</div></div>';
   const inp = $("#hSearch");
   inp.oninput = () => { ui.helpQ = inp.value; const pos = inp.selectionStart; renderHelp(); const n = $("#hSearch"); n.focus(); n.setSelectionRange(pos, pos); };
   $("#hSearchClr").onclick = () => { ui.helpQ = ""; renderHelp(); };
+  fitHelpToc();
   $$(".help-toc a").forEach(a => a.onclick = () => { const el = $("#help-" + a.dataset.h); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.remove("hl"); void el.offsetWidth; el.classList.add("hl"); } });
 }
 
@@ -5982,7 +6402,7 @@ function renderHelp() {
 function openPrepBatch(fromWidth, groupId) {
   const COLS = ["psmd", "pcb", "orders", "qty", "notes"];
   const empty = () => ({ psmd: "", pcb: "", orders: "", qty: "", notes: "", urgent: false });
-  const gItems = groupId ? D.prep.filter(x => x.groupId === groupId) : [];
+  const gItems = groupId ? D.prep.filter(x => x.groupId === groupId).sort(prepSeqCmp) : [];
   const isGroupEdit = gItems.length > 0;
   let rows = isGroupEdit ? gItems.map(x => ({ id: x.id, psmd: psmdNum(x.psmd), pcb: x.pcb || "", orders: x.orders ? String(x.orders) : "", qty: String(x.qty || ""), notes: x.notes || "", urgent: !!x.urgent })) : [empty(), empty(), empty()];
   let busy = false;
@@ -6018,7 +6438,7 @@ function openPrepBatch(fromWidth, groupId) {
     if (rows.some((x, k) => k !== i && !isEmpty(x) && psmdFull(x.psmd) === psmdFull(r.psmd) && x.pcb === r.pcb)) return { st: "warn", txt: "PSMD powtarza się w tabeli" };
     return { st: "ok", txt: "Gotowe" };
   }
-  const rowHTML = (r, i) => '<tr data-r="' + i + '"><td class="bn">' + (i + 1) + '</td>' +
+  const rowHTML = (r, i) => '<tr data-r="' + i + '"><td class="bn"><div class="seq-cell"><b title="Kolejność przygotowania">' + (i + 1) + '</b><span class="seq-btns"><button type="button" class="seq-b" data-mv="-1" data-i="' + i + '" title="Wyżej (wcześniej)" tabindex="-1"' + (i ? "" : " disabled") + '>▲</button><button type="button" class="seq-b" data-mv="1" data-i="' + i + '" title="Niżej (później)" tabindex="-1"' + (i < rows.length - 1 ? "" : " disabled") + '>▼</button></span></div></td>' +
     '<td><div class="pfx sm psmdp"><span class="p">PSMD</span><input class="inp" data-k="psmd" data-sug="psmd" placeholder="XXXX" value="' + esc(r.psmd) + '" spellcheck="false" autocomplete="off"></div></td>' +
     '<td><input class="inp" data-k="pcb" data-sug="pcb" placeholder="PCB…" value="' + esc(r.pcb) + '" spellcheck="false" autocomplete="off"></td>' +
     '<td><input class="inp" data-k="orders" type="number" min="1" step="1" placeholder="0" value="' + esc(r.orders) + '"></td>' +
@@ -6050,7 +6470,7 @@ function openPrepBatch(fromWidth, groupId) {
     rows[i][k] = inp.value.trim(); refreshInfo();
   });
   body.addEventListener("change", e => { const u = e.target.closest("[data-u]"); if (!u) return; rows[Number(u.dataset.u)].urgent = u.checked; refreshInfo(); });
-  body.addEventListener("click", e => { const d = e.target.closest("[data-del]"); if (!d) return; const r = rows.splice(Number(d.dataset.del), 1)[0]; if (r && r.id) removedIds.push(r.id); if (!rows.length) rows.push(empty()); render(); });
+  body.addEventListener("click", e => { const mv = e.target.closest("[data-mv]"); if (mv) { const i = Number(mv.dataset.i), j = i + Number(mv.dataset.mv); if (j < 0 || j >= rows.length) return; const t = rows[i]; rows[i] = rows[j]; rows[j] = t; render(); return; } const d = e.target.closest("[data-del]"); if (!d) return; const r = rows.splice(Number(d.dataset.del), 1)[0]; if (r && r.id) removedIds.push(r.id); if (!rows.length) rows.push(empty()); render(); });
   body.addEventListener("keydown", e => {
     const inp = e.target.closest("[data-k]"); if (!inp || e.key !== "Enter" || e.ctrlKey) return;
     e.preventDefault(); e.stopPropagation();
@@ -6086,12 +6506,12 @@ function openPrepBatch(fromWidth, groupId) {
     if (isGroupEdit && removedIds.length && !await confirmDialog("Usunąć joby z grupy?", "Z grupy zostanie usuniętych " + removedIds.length + " " + plural(removedIds.length, "job", "joby", "jobów") + " do przygotowania.", "Zapisz i usuń", true)) return;
     busy = true;
     const now = new Date().toISOString(), gid = isGroupEdit ? groupId : "g" + uid();
-    const list = res.map(x => ({ id: x.r.id || ("p" + uid()), isNew: !x.r.id, psmd: psmdFull(x.r.psmd), pcb: x.r.pcb, orders: Number(x.r.orders), qty: Number(x.r.qty), notes: x.r.notes, urgent: !!x.r.urgent }));
+    const list = res.map((x, i) => ({ id: x.r.id || ("p" + uid()), isNew: !x.r.id, seq: i + 1, psmd: psmdFull(x.r.psmd), pcb: x.r.pcb, orders: Number(x.r.orders), qty: Number(x.r.qty), notes: x.r.notes, urgent: !!x.r.urgent }));
     const ok = await commit("dane", d => {
       if (isGroupEdit) d.prep = d.prep.filter(y => !removedIds.includes(y.id));
       list.forEach(x => {
         const y = d.prep.find(z => z.id === x.id);
-        const base = { psmd: x.psmd, pcb: x.pcb, orders: x.orders, qty: x.qty, notes: x.notes, urgent: x.urgent, groupId: gid, groupName: gName, updatedAt: now, updatedBy: me.login };
+        const base = { psmd: x.psmd, pcb: x.pcb, orders: x.orders, qty: x.qty, notes: x.notes, urgent: x.urgent, seq: x.seq, groupId: gid, groupName: gName, updatedAt: now, updatedBy: me.login };
         if (st !== "__keep") base.status = st;
         if (sv !== "__keep") base.service = sv;
         if (y) Object.assign(y, base);
@@ -6147,8 +6567,35 @@ function serviceOptions() {
   return [{ value: "", label: "Produkcja własna (nie usługa)", color: "var(--dim)" }].concat(U.serviceTypes.map(t => ({ value: t.id, label: "USŁUGA · " + t.label, color: t.color }))).concat([{ sep: true }, { value: "__new", label: "+ Nowy rodzaj usługi…", add: true }]);
 }
 ui.svc = "all";
-function svcMatch(o) { const f = ui.svc; return f === "all" || (f === "own" && !o.service) || (f === "any" && !!o.service) || o.service === f; }
+// filtr usług w nagłówku kolumny „Usługa” – można zaznaczyć kilka naraz (puste = wszystkie)
+ui.svcSel = new Set();
+function svcMatch(o) { if (!ui.svcSel.size) return true; return ui.svcSel.has(o.service && serviceById(o.service) ? o.service : "own"); }
+function renderSvcHead() {
+  [...ui.svcSel].forEach(k => { if (k !== "own" && !serviceById(k)) ui.svcSel.delete(k); });
+  ui.svc = ui.svcSel.size ? [...ui.svcSel].sort().join("+") : "all";
+  const f = $("#svcF"), th = $("#svcTh"); if (!f || !th) return;
+  const n = ui.svcSel.size;
+  th.classList.toggle("on", !!n);
+  f.innerHTML = n ? '<b>' + (n === 1 ? esc([...ui.svcSel][0] === "own" ? "własna" : serviceById([...ui.svcSel][0]).label) : n) + '</b>' : "";
+}
+function openSvcFilter(th) {
+  const all = D.orders, cnt = k => all.filter(o => (o.service && serviceById(o.service) ? o.service : "own") === k).length;
+  const opts = [["own", "Produkcja własna", "var(--dim)"]].concat(U.serviceTypes.map(t => [t.id, "USŁUGA · " + t.label, t.color]));
+  const draw = () => '<div class="grp">Filtr usług <small style="font-weight:500">(można kilka)</small></div>' +
+    '<button class="opt' + (!ui.svcSel.size ? " sel" : "") + '" data-sf="__all">' + dotHTML("var(--muted)") + 'Wszystkie <span class="cn">' + all.length + '</span></button>' +
+    '<button class="opt" data-sf="__svc">' + dotHTML("#a855f7") + 'Wszystkie usługi <span class="cn">' + all.filter(o => o.service && serviceById(o.service)).length + '</span></button><div class="sep"></div>' +
+    opts.map(c => '<label class="opt svc-ck"><input type="checkbox" data-sk="' + esc(c[0]) + '"' + (ui.svcSel.has(c[0]) ? " checked" : "") + '>' + dotHTML(c[2]) + esc(c[1]) + ' <span class="cn">' + cnt(c[0]) + '</span></label>').join("");
+  const p = showPopup(th, draw(), null, "svc-pop");
+  const apply = () => { ui.page = 1; renderSvcHead(); renderOrders(true); p.innerHTML = draw(); positionPopup(p, th);
+    log("nawigacja", "Filtr usługi: " + (ui.svcSel.size ? [...ui.svcSel].map(k => k === "own" ? "Produkcja własna" : serviceById(k).label).join(" + ") : "Wszystkie")); };
+  p.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-sf]");
+    if (b) { ui.svcSel.clear(); if (b.dataset.sf === "__svc") U.serviceTypes.forEach(t => ui.svcSel.add(t.id)); apply(); return; }
+  });
+  p.addEventListener("change", ev => { const c = ev.target.closest("[data-sk]"); if (!c) return; if (c.checked) ui.svcSel.add(c.dataset.sk); else ui.svcSel.delete(c.dataset.sk); apply(); });
+}
 function renderServiceChips() {
+  renderSvcHead();
   const all = D.orders, f = ui.svc;
   if (f !== "all" && f !== "own" && f !== "any" && !serviceById(f)) ui.svc = "all";
   const n = fn => all.filter(fn).length;
@@ -6419,7 +6866,7 @@ async function deleteNote(id) {
 function openLinked(l) {
   if (NT.dirty) saveNote();
   if (l.t === "order") { const o = D.orders.find(x => x.id === l.id); if (!o) return; ui.search = ""; const si = $("#search"); if (si) si.value = ""; ui.status = "all"; ui.flashId = o.id; switchView("orders"); setTimeout(() => { const r = $('#ordBody tr[data-id="' + o.id + '"]'); if (r) r.scrollIntoView({ block: "center", behavior: "smooth" }); }, 120); }
-  if (l.t === "job") { if (!jobById(l.id)) return; ui.jobSel = l.id; switchView("jobs"); }
+  if (l.t === "job") { if (!jobById(l.id)) return; openJobModal(l.id); }
   if (l.t === "prep") { const p = D.prep.find(x => x.id === l.id); if (!p) return; ui.flashId = p.id; switchView("prep"); setTimeout(() => { const r = $('#prepBody tr[data-id="' + p.id + '"]'); if (r) r.scrollIntoView({ block: "center", behavior: "smooth" }); }, 120); }
 }
 /* otwarcie notatek przypisanych do zlecenia / joba (z menu lub ikonki) */
@@ -6709,6 +7156,8 @@ const SUG_SRC = {
 const sug = { el: null, inp: null, items: [], idx: -1 };
 function sugClose() { if (sug.el) { sug.el.remove(); sug.el = null; } sug.inp = null; sug.items = []; sug.idx = -1; }
 function sugShow(inp) {
+  // v1.13.4: podpowiedzi „Wcześniej użyte PSMD / numery PCB” wyłączone w całej aplikacji
+  sugClose(); return;
   const kind = inp.dataset.sug, src = SUG_SRC[kind]; if (!src || !D) { sugClose(); return; }
   const q = norm(inp.value);
   let all = src().filter(v => norm(v) !== q);
@@ -8171,7 +8620,9 @@ let contBusy = false;
 const contLater = new Set();
 async function contCheck() {
   if (contBusy || !D || !me || APP_MODE !== "orders" || topModal()) return;
-  const o = D.orders.find(x => x.contAsk && !contLater.has(x.id)); if (!o) return;
+  // pytanie o kontynuację tylko na komputerze, z którego wysłano zlecenie (gdy tam program jest otwarty)
+  const here = x => !x.contAskPc || !presence || !presence.me || x.contAskPc === presence.me || !(presence.list || []).some(p => p.pc === x.contAskPc);
+  const o = D.orders.find(x => x.contAsk && !contLater.has(x.id) && here(x)); if (!o) return;
   const p = D.orders.find(x => x.id === o.contAsk);
   if (!p) { await commit("dane", d => { const n = d.orders.find(x => x.id === o.id); if (!n || !n.contAsk) return false; delete n.contAsk; }); return; }
   contBusy = true;
@@ -8182,7 +8633,7 @@ function contDialog(o, p) {
     const left = p.done != null ? p.done : (p.qty > o.qty && !o.qtyMissing ? p.qty - o.qty : p.qty);
     const chain = contChain(D.orders, p), part = chain.length + 1;
     const earlier = chain.length > 1 ? '<div class="cont-chain"><small>Wcześniejsze części</small>' + chain.slice(0, -1).map((x, i) => '<span><b>cz. ' + (i + 1) + '</b> ' + fmt(x.qty) + ' szt. · ' + dmy(x.start) + '</span>').join("") + '</div>' : "";
-    const m = openModal('<div class="modal-head"><div class="mi cont-mi">↻</div><div><h2>Kontynuować zlecenie ' + esc(o.nr) + '?</h2><p>Makro Excel wysłało ponownie to samo zlecenie (ten sam numer i PSMD) – to będzie <b>część ' + part + '</b>.</p></div></div>' +
+    const m = openModal('<div class="modal-head"><div class="mi cont-mi">↻</div><div><h2>Kontynuować zlecenie ' + esc(o.nr) + '?</h2><p>' + (o.viaApp ? "Zbrojenie JUKI wysłało" : "Makro Excel wysłało") + ' ponownie to samo zlecenie (ten sam numer i PSMD) – to będzie <b>część ' + part + '</b>.</p></div></div>' +
       '<div class="modal-body"><div class="cont-cmp">' +
       '<div class="cc"><small>' + (chain.length > 1 ? "Poprzednia część (" + chain.length + ")" : "Pierwsze zlecenie (1)") + '</small><b>' + esc(p.nr) + ' · ' + esc(p.psmd) + '</b><span>' + (p.qtyMissing ? "ilość do uzupełnienia" : fmt(p.qty) + " szt.") + ' · od ' + dmy(p.start) + '</span>' + statusBadge(p) + '</div>' +
       '<div class="cc-arr">→</div>' +
@@ -8224,6 +8675,56 @@ function contDialog(o, p) {
   });
 }
 setInterval(() => { contCheck().catch(() => {}); }, 3000);
+// historia zlecenia: najpierw job do przygotowania (dodanie, zmiany statusu), potem wydruk list – gdy zlecenie powstaje z wydruku PSMD, które było na liście „Joby do przygotowania”
+function prepHistInto(d, o, via) {
+  const k = psmdKeyZ(o.psmd); if (!k) return;
+  const preps = (d.prep || []).filter(p => String(p.psmd || "").split(/[,;\/+&]|\s{2,}/).map(psmdKeyZ).includes(k));
+  if (!preps.length) return;
+  const now = Date.now();
+  preps.forEach(p => {
+    const t0 = Date.parse(p.createdAt) || now - 3;
+    const st = (prepStatuses().find(x => x.id === p.status) || {}).label || p.status || "";
+    const svc = p.service && serviceById(p.service) ? serviceById(p.service).label : "Produkcja własna";
+    const nt = String(p.notes || "").replace(/\s+/g, " ").trim();
+    hPush(o, { t: t0, u: p.createdBy || "", pc: "", a: "Job do przygotowania – dodany" + (p.groupName ? " (grupa „" + p.groupName + "”" + (p.seq ? ", kolejność " + p.seq : "") + ")" : ""),
+      ch: ["PSMD: " + p.psmd, "Numer PCB: " + (p.pcb || "—"), "Ilość zleceń: " + (p.orders || "—"), "Ilość: " + fmt(p.qty || 0) + " szt.", "Usługa: " + svc, "Pilne: " + (p.urgent ? "tak" : "nie")].concat(nt ? ["Uwagi przed przygotowaniem: „" + (nt.length > 120 ? nt.slice(0, 120) + "…" : nt) + "”"] : []) });
+    if (p.status && p.status !== "p_todo") hPush(o, { t: Math.max(t0 + 1, Date.parse(p.updatedAt) || t0 + 1), u: p.updatedBy || "", pc: "", a: "Job do przygotowania – status: " + st });
+  });
+  hPush(o, { t: now - 1, u: me ? me.login : "system", pc: Store.info ? Store.info.machine : "", a: "Przygotowano – wydrukowano listy (" + via + ")", ch: ["Usunięto z „Joby do przygotowania”: " + preps.map(p => p.psmd).join(", ")] });
+}
+// Joby do przygotowania: PSMD wydrukowane po dodaniu do listy (Zbrojenie JUKI – plik zużycia / skrzynka, makro Excela „Drukuj”) → usuwamy z listy
+let prepCleanBusy = false;
+async function prepAutoClean() {
+  if (prepCleanBusy || !D || !me || APP_MODE !== "orders" || !D.prep.length) return;
+  prepCleanBusy = true;
+  try {
+    const printed = [];   // { k: klucz PSMD, at: kiedy wydrukowano, src }
+    D.orders.forEach(o => { if (o.inboxSrc) printed.push({ k: psmdKeyZ(o.psmd), at: o.createdAt || "", src: o.viaApp ? "Zbrojenie JUKI" : "makro Excela" }); });
+    if (Store.server) {
+      try {
+        const g = await Store.get("zuzycie"), u = (g && g.obj) || {};
+        (u.list || []).forEach(r => String(r.name || "").split(/\s*,\s*/).concat((r.orders || []).map(x => x.psmd)).forEach(ps => { const k = psmdKeyZ(ps); if (k) printed.push({ k: k, at: r.at || "", src: "Zbrojenie JUKI" }); }));
+      } catch (e) {}
+    }
+    if (!printed.length) return;
+    const hit = x => { const ks = String(x.psmd || "").split(/[,;\/+&]|\s{2,}/).map(psmdKeyZ).filter(Boolean); return printed.find(p => ks.includes(p.k) && (!x.createdAt || String(p.at) >= String(x.createdAt))); };
+    const gone = D.prep.filter(hit); if (!gone.length) return;
+    const ids = new Set(gone.map(x => x.id)), info = gone.map(x => x.psmd + " (" + hit(x).src + ")");
+    const ok = await commit("dane", d => { const n = d.prep.length; d.prep = d.prep.filter(x => !ids.has(x.id)); if (d.prep.length === n) return false; });
+    if (ok) {
+      log("joby", "Przygotowano (wydrukowano) – usunięto z „Joby do przygotowania”: " + info.join(", "), "ok");
+      toast("Wydrukowano – usunięto z „Joby do przygotowania”: " + gone.map(x => x.psmd).join(", "), "ok", { duration: 8000 });
+      refreshAll(false);
+    }
+  } finally { prepCleanBusy = false; }
+}
+setInterval(() => { prepAutoClean().catch(() => {}); }, 20000);
+// zlecenia kończą się też same (data zakończenia) – job ze wszystkimi zleceniami zamkniętymi usuwamy przy najbliższym sprawdzeniu
+setInterval(() => {
+  if (!D || !me || APP_MODE !== "orders" || !D.jobs.length) return;
+  const has = D.jobs.some(j => { const os = D.orders.filter(o => o.jobId === j.id); return os.length ? os.every(o => closedKind(o)) : (j.auto || j.hadOrders || !j.createdAt || Date.now() - Date.parse(j.createdAt) > 120000); });
+  if (has) commit("dane", d => true).then(ok => { if (ok) refreshAll(false); }).catch(() => {});
+}, 30000);
 
 /* ---------- wyszukiwanie: koło zębate w polu „Szukaj” ---------- */
 const SRCH_OPTS = [
@@ -8658,6 +9159,17 @@ function dateCell(t) {
   return '<b>' + pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear() + '</b><small>' + pad(d.getHours()) + ":" + pad(d.getMinutes()) + '</small>';
 }
 const byNew = (a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+// kolejność przygotowania w grupie (Kilka naraz): pole seq; starsze grupy bez kolejności – wg daty dodania
+const prepSeqCmp = (a, b) => (a.seq || 1e9) - (b.seq || 1e9) || String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
+async function prepMove(id, dir) {
+  const x = D.prep.find(y => y.id === id); if (!x || !x.groupId) return;
+  const g = D.prep.filter(y => y.groupId === x.groupId).sort(prepSeqCmp), i = g.indexOf(x), j = i + dir;
+  if (j < 0 || j >= g.length) return;
+  const ids = g.map(y => y.id); ids.splice(i, 1); ids.splice(j, 0, id);
+  const ok = await commit("dane", d => { d.prep.forEach(y => { const k = ids.indexOf(y.id); if (k >= 0) y.seq = k + 1; }); });
+  if (ok) { log("doprzyg", "Kolejność w grupie „" + (x.groupName || "Grupa") + "”: " + ids.map(k => (D.prep.find(y => y.id === k) || {}).psmd).join(" → ")); renderPrep(false); }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-pmv]"); if (!b) return; e.stopPropagation(); prepMove(b.dataset.pid, Number(b.dataset.pmv)); }, true);
 function prepSorter() {
   const s = ui.pSort;
   if (s === "new") return byNew;
@@ -8824,11 +9336,13 @@ const HDR_CSS = "html #app header.top,html.embed header.top{display:flex;align-i
 window.HDR_CSS = HDR_CSS;
 window.APP_SW_CSS = APP_SW_CSS;
 let curApp = "zlecenia";
+const NT_LOGO = '<svg class="nt-logo" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>';
 function appSwHTML(active) {
   const z = document.querySelector(".brand .logo");
   const zl = z ? z.outerHTML.replace(/class="logo"/, "").replace(/lgH/g, "lgHs") : "";
   return '<div class="app-sw" role="tablist"><button class="as-b' + (active === "zlecenia" ? " on" : "") + '" data-app="zlecenia" title="Zlecenia SMT – lista zleceń">' + zl + '<span>Zlecenia SMT</span></button>' +
-    '<button class="as-b' + (active === "zbrojenie" ? " on" : "") + '" data-app="zbrojenie" title="Zbrojenie JUKI – listy zbrojenia maszyn (RX, 2070, 2080)">' + ZB_LOGO + '<span>Zbrojenie JUKI</span></button></div>';
+    '<button class="as-b' + (active === "zbrojenie" ? " on" : "") + '" data-app="zbrojenie" title="Zbrojenie JUKI – listy zbrojenia maszyn (RX, 2070, 2080)">' + ZB_LOGO + '<span>Zbrojenie JUKI</span></button>' +
+    '<button class="as-b' + (active === "narzedzia" ? " on" : "") + '" data-app="narzedzia" title="Narzędzia – Nowe pliki BOM do JUKI">' + NT_LOGO + '<span>Narzędzia</span></button></div>';
 }
 function initAppSwitch() {
   const st = document.createElement("style");
@@ -8854,30 +9368,33 @@ function initAppSwitch() {
   // po zalogowaniu wraca do ostatnio otwartej części; po wylogowaniu – zawsze Zlecenia SMT
   let wasMe = null;
   setInterval(() => {
-    if (me && !wasMe) { let last = ""; try { last = localStorage.getItem("smt-app") || ""; } catch (e) {} if (last === "zbrojenie") appSwitch(last, true); }
+    if (me && !wasMe) { let last = ""; try { last = localStorage.getItem("smt-app") || ""; } catch (e) {} if (last === "zbrojenie" || last === "narzedzia") appSwitch(last, true); }
     if (!me && curApp !== "zlecenia") appSwitch("zlecenia", true);
     wasMe = me;
   }, 700);
 }
 function appSwitch(app, silent) {
   if (app !== "zlecenia" && !me) return;
-  if (app === "zbrojenie") {
-    if (!Store.server) { toast("Zbrojenie JUKI działa w programie ZleceniaSMT.exe", "info"); return; }
+  // Zbrojenie JUKI i Narzędzia (Nowe pliki BOM do JUKI) – ta sama ramka, inny tryb
+  if (app === "zbrojenie" || app === "narzedzia") {
+    if (!Store.server) { toast((app === "narzedzia" ? "Narzędzia działają" : "Zbrojenie JUKI działa") + " w programie ZleceniaSMT.exe", "info"); return; }
     let f = document.getElementById("zbFrame");
-    if (!f) { f = document.createElement("iframe"); f.id = "zbFrame"; f.title = "Zbrojenie JUKI"; f.src = "/zbrojenie.html?embed=1"; document.body.appendChild(f); if (!silent) log("nawigacja", "Otwarto Zbrojenie JUKI"); }
+    if (!f) { f = document.createElement("iframe"); f.id = "zbFrame"; f.title = "Zbrojenie JUKI"; f.src = "/zbrojenie.html?embed=1" + (app === "narzedzia" ? "&mode=tools" : ""); document.body.appendChild(f); if (!silent) log("nawigacja", app === "narzedzia" ? "Otwarto Narzędzia" : "Otwarto Zbrojenie JUKI"); }
+    else { try { if (f.contentWindow.zbMode) f.contentWindow.zbMode(app === "narzedzia" ? "tools" : "zb"); } catch (e) {} }
     setTimeout(() => { try { f.contentWindow.focus(); } catch (e) {} }, 50);
   }
   const prev = curApp;
-  curApp = app === "zbrojenie" ? app : "zlecenia";
-  document.body.classList.toggle("zb-on", curApp === "zbrojenie");
+  curApp = app === "zbrojenie" || app === "narzedzia" ? app : "zlecenia";
+  document.body.classList.toggle("zb-on", curApp !== "zlecenia");
+  document.body.classList.toggle("nt-on", curApp === "narzedzia");
   if (curApp !== "zlecenia") { closePopup(); hideTip(); }
   try { localStorage.setItem("smt-app", curApp); } catch (e) {}
   $$(".app-sw .as-b").forEach(b => b.classList.toggle("on", b.dataset.app === curApp));
   const zf = document.getElementById("zbFrame");
   if (prev === "zbrojenie" && curApp !== "zbrojenie" && Store.server) fetch("/api/presence/beat?leave=1", { cache: "no-store" }).catch(() => {});
-  if (curApp === "zbrojenie" && zf) { try { if (zf.contentWindow.zbShown) zf.contentWindow.zbShown(); } catch (e) {} }
+  if (curApp !== "zlecenia" && zf) { try { if (zf.contentWindow.zbShown) zf.contentWindow.zbShown(); } catch (e) {} }
   if (curApp === "zlecenia" && prev !== "zlecenia" && ui.needRender) { ui.needRender = false; renderView(); }
-  try { const f = document.getElementById("zbFrame"); if (f && f.contentWindow) f.contentWindow.document.querySelectorAll(".app-sw .as-b").forEach(b => b.classList.toggle("on", b.dataset.app === "zbrojenie")); } catch (e) {}
+  try { const f = document.getElementById("zbFrame"); if (f && f.contentWindow) f.contentWindow.document.querySelectorAll(".app-sw .as-b").forEach(b => b.classList.toggle("on", b.dataset.app === (curApp === "narzedzia" ? "narzedzia" : "zbrojenie"))); } catch (e) {}
 }
 
 /* =====================================================================
