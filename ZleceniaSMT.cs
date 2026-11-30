@@ -40,12 +40,12 @@ using Microsoft.Web.WebView2.Core;
 #endif
 [assembly: AssemblyProduct("Zlecenia SMT")]
 [assembly: AssemblyDescription("Ewidencja zleceń SMT")]
-[assembly: AssemblyVersion("1.13.19.0")]
-[assembly: AssemblyFileVersion("1.13.19.0")]
+[assembly: AssemblyVersion("1.13.20.0")]
+[assembly: AssemblyFileVersion("1.13.20.0")]
 
 static class Program
 {
-    const string VERSION = "1.13.19";
+    const string VERSION = "1.13.20";
     const string BK_PREFIX = "ZleceniaSMT_kopia_";
     const int BK_KEEP = 10;
 #if ADMIN

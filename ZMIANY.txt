@@ -1,7 +1,10 @@
 ZLECENIA SMT + ZBROJENIE JUKI – HISTORIA ZMIAN
 =============================================
 Każda nowa wersja jest dopisywana NA GÓRZE tego pliku (najnowsza pierwsza).
-Numer wersji widać w programie obok nazwy (np. v1.13.19).
+Numer wersji widać w programie obok nazwy (np. v1.13.20).
+
+v1.13.20 (30.11.2026)
+  - Nowy plik KONTEKST_DLA_AI.md – pełny opis aplikacji (budowa, pliki danych, skrzynka, makro Excela, najważniejsze funkcje w kodzie, zasady wersji i ZMIANY.txt, testowanie). Wklej go na początku nowego czatu z AI, żeby nie trzeba było analizować całego programu.
 
 v1.13.19 (30.11.2026)
   - Zlecenia: zlecenie ze statusem Wstrzymane nie dostaje koloru joba – ma własny różowy kolor wiersza z różowym paskiem po lewej (jak status Wstrzymane), więc od razu odróżnia się od pozostałych zleceń grupy.
@@ -179,7 +182,7 @@ v1.10.0 (24.11.2026)
   - Górny pasek wygląda tak samo w 3 częściach (Zlecenia SMT, Zbrojenie JUKI, Zbrojenie Panasonic): licznik „N komputery”, przełącznik motywu Ciemny / Jasny (w Zlecenia SMT zamiast samej ikonki) i czerwony przycisk Zamknij – te same rozmiary, kolory i czcionki.
 
 v1.9.9 (24.11.2026)
-  - Zbrojenie JUKI: znaczek wersji (np. v1.13.19) wygląda tak samo jak w Zlecenia SMT.
+  - Zbrojenie JUKI: znaczek wersji (np. v1.13.20) wygląda tak samo jak w Zlecenia SMT.
 
 v1.9.8 (24.11.2026)
   - Nowa część „Zbrojenie Panasonic” w przełączniku u góry (obok Zlecenia SMT i Zbrojenie JUKI) – na razie strona „Work in progress” (w przygotowaniu); u góry: na ilu komputerach otwarty jest program, przełącznik motywu Ciemny / Jasny i przycisk Zamknij.
