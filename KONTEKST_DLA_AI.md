@@ -2,14 +2,14 @@
 
 > Wklej ten plik (albo jego treść) na początku nowej rozmowy, razem z paczką plików.
 > Opisuje, czym jest aplikacja, jak jest zbudowana, gdzie co leży w kodzie i jakie są zasady pracy.
-> Stan: wersja **1.13.20** (30.11.2026).
+> Stan: wersja **1.13.26** (01.12.2026).
 
 ---
 
 ## 1. Zasady pracy (od właściciela – OBOWIĄZKOWE)
 
 1. Użytkownik pisze po polsku – **odpowiadaj po polsku**, konkretnie.
-2. **Każda zmiana = nowa wersja** (np. 1.13.20 → 1.13.21). Numer wersji podbijasz w **5 miejscach**:
+2. **Każda zmiana = nowa wersja** (np. 1.13.26 → 1.13.27). Numer wersji podbijasz w **5 miejscach**:
    - `index.html` → `const APP_VERSION = "x.y.z";` + nowy wpis na górze `const CHANGELOG = [` (`{ v:"x.y.z", date:"DD.MM.RRRR", items:[ "...", ... ] },`)
    - `zbrojenie.html` → `const APP_VERSION = "x.y.z";`
    - `ZleceniaSMT.cs` → `VERSION = "x.y.z"` oraz `AssemblyVersion("x.y.z.0")` (szukaj `x.y.z.0`)
@@ -68,7 +68,7 @@ Pliki `skrzynka\RRRRMMDD_hhmmss_KOMPUTER_xxxxxx.txt` (UTF-8, zapis .tmp → rena
 - `JOB=996, 953` – nazwa joba z wydruku Zbrojenia (numery programów)
 - `UWAGA_PSMD=PSMD<TAB>Uwagi<TAB>Formatka<TAB>Szablon<TAB>PCB` → `mergeExcelPsmdNotes`
 - `POWIAZANIE=SMD<TAB>GM` → `mergeExcelLinks` (nowe dopisz, zmienione popraw, takie same pomiń)
-- `UWAGI_HIST=PSMD<TAB>linie Dane (znak 31)<TAB>uwagi` → zwykła uwaga zleceń (`histNoteItems`, `applyHistNotes`, `o.xlNotes`)
+- `UWAGI_HIST=PSMD<TAB>linie Dane (znak 31)<TAB>uwagi` → zwykła uwaga zleceń (`histNoteItems`, `applyHistNotes`, `o.xlNotes`): linia z numerem Mxxxxx tylko do tego zlecenia, bez numeru – do zleceń z Dane; złe przypisania sprzątane
 - `PRZYGOTOWANY=PSMD<TAB>plik` → usunięcie z „Joby do przygotowania”
 - `ELEMENTY_TAB=data<TAB>plik<TAB>program<TAB>ilość` / `ELEMENTY=suma<TAB>plik<TAB>programy` → statystyka elementów (`u.imp`)
 
@@ -82,7 +82,7 @@ Pliki `skrzynka\RRRRMMDD_hhmmss_KOMPUTER_xxxxxx.txt` (UTF-8, zapis .tmp → rena
 
 ## 5. Makro Excela (VBA)
 
-Tekst modułu w `index.html` → `const VBA_TEMPLATE = "...";` (JSON string; generuje `vbaCode()`, pobierany w Ustawienia → Makro Excela jako `ZleceniaSMT.bas`). Wersja modułu: **1.13.8**.
+Tekst modułu w `index.html` → `const VBA_TEMPLATE = "...";` (JSON string; generuje `vbaCode()`, pobierany w Ustawienia → Makro Excela jako `ZleceniaSMT.bas`). Wersja modułu: **1.13.26** (niezmienione sekcje nie są wysyłane ponownie – zmienne `ostUw/ostPw/ostUh/ostEl`).
 Edycja: wyciągnij przez node (`JSON.parse` dopasowania `/const VBA_TEMPLATE = (".*?");\n/`), zmień, wstaw z powrotem `JSON.stringify`.
 Funkcje: `ZleceniaSMT_Zrzut`, `ZleceniaSMT_WyslijNowe` (wywoływane w makrze Drukuj), `ZbierzLinie` (arkusz „PSMD historia”, kolumny PSMD / Dane), `UwagiPSMD`, `Powiazania` (nagłówki Indeks SMD / Nazwa skrócona, Indeks GM / Nazwa magazynowa), `UwagiHistorii`, `Elementy`, `Wycinek` (szybkie czytanie od A1), `ZapiszDoSkrzynki`, `ZleceniaSMT_Test`.
 
@@ -110,6 +110,8 @@ Funkcje: `ZleceniaSMT_Zrzut`, `ZleceniaSMT_WyslijNowe` (wywoływane w makrze Dru
 - Drukowanie: `openPrintDialog` (lista zleceń do wysłania – Wstrzymane w Zlecenia SMT → zaznaczone, `onHold`), `run(send, noPrint)`: wysyłka `sendOrders` (z linią `JOB=`), `recordUsage()` **tylko przy wydruku** (zużycie + `total` TotalComponent + toast), `sendPrepared()`. Druk: `printSheets` → pierwszy raz okno (`needSetup`, `askRememberPrint`), potem cichy `hostPrint` (C# PrintAsync, bez wymuszania rozmiaru papieru), `pageCss`, `marginsFor` (5,5 mm), `buildPages` (dopasuj do strony, min 11 pt).
 - Historia jobów: `pushHist`, `addHistSh`, `histAll` (wspólny plik).
 - Tryb „tylko 1 komputer”: `singlePcGuard`, przycisk **Wymuś zamknięcie** (czerwony) → `SH.kick`, `kickStart` (pasek postępu, `KICK_MAX` 45 s), tamten: `checkKick` → `SH.kickAck`, przełącza na Zlecenia.
+- BOM: `bomMove`, `bomMissingDialog(B, showShort)` (tylko nazwy > 20 znaków bez powiązania, opcjonalnie krótsze → dopisanie do `SH.links`), `BOM_MAX`=20.
+- Obecność: `refreshPresence` co 5 s; C# `PresenceAlive` (odporne na różnice zegarów).
 - Elementy: `S.job.hist[k].total` (sekcja `[HistgramOfComponent]` pliku JOB, kolumna TotalComponent).
 
 ## 8. ZleceniaSMT.cs – najważniejsze
@@ -133,5 +135,11 @@ Brak Windows/C#. HTML testowany Playwrightem (Chrome) z serwerem-mockiem Node (`
 - 1.13.18 historia zlecenia: job do przygotowania → wydruk → zlecenie
 - 1.13.19 Wstrzymane – własny różowy kolor wiersza (nie kolor joba)
 - 1.13.20 ten plik KONTEKST_DLA_AI.md
+- 1.13.26 szybsze Excel → aplikacja (zlecenia od razu, `quickHash` pomija niezmienione powiązania/uwagi PSMD)
+- 1.13.25 płynne przełączanie części (`swNoAnim`, `frameShown`), import elementów: duplikaty wierszy liczone osobno (`#n` w id)
+- 1.13.24 Powiązania: źródło „BOM JUKI” / „Excel – makro Drukuj”
+- 1.13.23 eksport BOM zablokowany bez powiązań (długie nazwy)
+- 1.13.22 okno „Uzupełnij powiązania” – tylko wymagane, nowy wygląd
+- 1.13.21 BOM: okno elementów bez powiązania, płynne przełączanie Zbrojenie/Narzędzia, poprawne przypisywanie uwag z PSMD historia po numerze zlecenia, pewniejszy tryb 1 komputera
 
 > Aktualizuj ten plik przy większych zmianach (sekcje 3–8 i 10), żeby kolejny czat od razu miał aktualny obraz.

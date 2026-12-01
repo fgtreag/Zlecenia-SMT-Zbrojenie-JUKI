@@ -1,7 +1,30 @@
 ZLECENIA SMT + ZBROJENIE JUKI – HISTORIA ZMIAN
 =============================================
 Każda nowa wersja jest dopisywana NA GÓRZE tego pliku (najnowsza pierwsza).
-Numer wersji widać w programie obok nazwy (np. v1.13.20).
+Numer wersji widać w programie obok nazwy (np. v1.13.26).
+
+v1.13.26 (01.12.2026)
+  - Szybsze Excel → aplikacja: nowe zlecenia pojawiają się na liście od razu po zapisaniu, a uwagi PSMD, powiązania i statystyki zapisują się dopiero potem; dane z Excela takie same jak przy poprzednim wydruku (powiązania, uwagi PSMD) nie są ponownie przetwarzane (bez czytania dużego pliku Zbrojenia).
+  - Makro Excela (moduł 1.13.26): niezmienione od poprzedniego wysyłania (w tej sesji Excela) uwagi PSMD, powiązania, elementy i uwagi z historii nie są wysyłane ponownie – mniejszy plik, szybszy wydruk i szybsze pojawienie się zleceń. Wymaga ponownego zaimportowania ZleceniaSMT.bas.
+
+v1.13.25 (01.12.2026)
+  - Przełączanie między Zlecenia SMT, Zbrojenie JUKI i Narzędzia bez mrugania: na czas przełączenia wyłączone animacje w obu częściach, a Narzędzia odświeżają się w tle (nie dopiero po przełączeniu).
+  - Statystyki elementów – import z Excela liczy zgodnie z sumą w Excelu: ten sam wiersz występujący kilka razy (ta sama data, plik i ilość) liczy się osobno (wcześniej był łączony w jeden), ilość w wierszu bez daty liczy się do daty wiersza wyżej, rozpoznawane są liczby z separatorem tysięcy (12 050, 12.050, 12,050). W oknie importu widać sumę wszystkich wierszy do porównania z Excelem i ewentualnie pominięte wiersze. Żeby poprawić już zaimportowane dane – zaimportuj tabelę jeszcze raz (dopisze tylko brakujące).
+
+v1.13.24 (01.12.2026)
+  - Zbrojenie JUKI – Powiązania, kolumna Źródło: powiązanie dodane w „Nowe pliki BOM do JUKI” pokazuje się jako „BOM JUKI (komputer)”, wysłane makrem Excela – „Excel – makro Drukuj”, dodane ręcznie – „ręcznie (komputer)”.
+
+v1.13.23 (01.12.2026)
+  - Nowe pliki BOM do JUKI: bez powiązania nie da się wyeksportować CSV – „Eksportuj CSV” najpierw przenosi powiązania, a gdy któraś nazwa magazynowa ponad 20 znaków nadal nie ma powiązania, pokazuje komunikat i otwiera okno „Uzupełnij powiązania” (plik nie jest zapisywany).
+
+v1.13.22 (01.12.2026)
+  - Nowe pliki BOM do JUKI – okno „Uzupełnij powiązania”: pokazuje tylko nazwy magazynowe, które powiązania wymagają (ponad 20 znaków, bez powiązania i niebędące już nazwą skróconą); krótsze można dołożyć przyciskiem „Pokaż też … krótsze nazwy”. Nowy wygląd: każda nazwa jako karta (nazwa magazynowa z liczbą znaków → pole nazwy skróconej z licznikiem 0/20), wypełnione na zielono, za długie na czerwono, licznik „Wpisano X z Y”.
+
+v1.13.21 (01.12.2026)
+  - Nowe pliki BOM do JUKI: po „Przenieś powiązania” – gdy są elementy bez powiązania – okno z listą wszystkich takich nazw magazynowych (najpierw te ponad 20 znaków). Wpisujesz nazwy skrócone (max 20 znaków, licznik), „Zapisz powiązania i przenieś” dopisuje je do Zbrojenie JUKI → Powiązania i od razu podmienia w BOM.
+  - Przełączanie Zbrojenie JUKI ⇄ Narzędzia płynne – bez animacji wejścia i bez skoku przewijania.
+  - Uwagi z arkusza PSMD historia (przy każdym wydruku z Excela): linia z numerem zlecenia (np. „Zlecenie M69893 …”) trafia tylko do zlecenia o tym numerze (gdy takiego nie ma w programie – pomijana), linie bez numeru – do zleceń z kolumny Dane. Takie same linie nie są dublowane, nowe / inne są dopisywane. Linie dopisane wcześniej do złego zlecenia (z innym numerem) są przy następnym wydruku usuwane z jego uwag. Import z Excela: linia z numerem zlecenia spoza wiersza nie trafia już do wszystkich zleceń wiersza.
+  - Zbrojenie JUKI – tryb „tylko na 1 komputerze”: sprawdzanie co 5 s (było 10 s) i odporność na różne zegary komputerów / NAS – komputer z innym czasem nie znikał z listy obecności i dało się pracować na 2 komputerach naraz.
 
 v1.13.20 (30.11.2026)
   - Nowy plik KONTEKST_DLA_AI.md – pełny opis aplikacji (budowa, pliki danych, skrzynka, makro Excela, najważniejsze funkcje w kodzie, zasady wersji i ZMIANY.txt, testowanie). Wklej go na początku nowego czatu z AI, żeby nie trzeba było analizować całego programu.
@@ -182,7 +205,7 @@ v1.10.0 (24.11.2026)
   - Górny pasek wygląda tak samo w 3 częściach (Zlecenia SMT, Zbrojenie JUKI, Zbrojenie Panasonic): licznik „N komputery”, przełącznik motywu Ciemny / Jasny (w Zlecenia SMT zamiast samej ikonki) i czerwony przycisk Zamknij – te same rozmiary, kolory i czcionki.
 
 v1.9.9 (24.11.2026)
-  - Zbrojenie JUKI: znaczek wersji (np. v1.13.20) wygląda tak samo jak w Zlecenia SMT.
+  - Zbrojenie JUKI: znaczek wersji (np. v1.13.26) wygląda tak samo jak w Zlecenia SMT.
 
 v1.9.8 (24.11.2026)
   - Nowa część „Zbrojenie Panasonic” w przełączniku u góry (obok Zlecenia SMT i Zbrojenie JUKI) – na razie strona „Work in progress” (w przygotowaniu); u góry: na ilu komputerach otwarty jest program, przełącznik motywu Ciemny / Jasny i przycisk Zamknij.

@@ -1,4 +1,4 @@
-ZLECENIA SMT + ZBROJENIE JUKI v1.13.20
+ZLECENIA SMT + ZBROJENIE JUKI v1.13.26
 ===================================
 
 BUDOWANIE PLIKU .EXE (ok. 5 sekund)

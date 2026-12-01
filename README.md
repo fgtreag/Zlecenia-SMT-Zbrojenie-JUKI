@@ -33,6 +33,6 @@ Pliki z danymi firmy – `zlecenia-*.json`, `zbrojenie-*.json`, foldery `skrzynk
 
 ## Wersja
 
-v1.13.20
+v1.13.26
 
 `KONTEKST_DLA_AI.md` – opis całej aplikacji dla nowego czatu z AI.

@@ -147,6 +147,7 @@ nav.tabs{flex:none;display:flex;gap:4px;padding:8px 20px 0;border-bottom:1px sol
 @media (max-width:1450px){.tab{padding:9px 7px 11px;font-size:13px}.tab .cnt{padding:1px 5px;font-size:11px}.tab.mach{padding:9px 9px 10px;font-size:14.5px}.tab.mach .lock{display:none}}
 /* czcionka paska zakładek taka sama jak w Zlecenia SMT (14 px, półgruba) */
 nav.tabs .tab:not(.mach){font-size:14px;font-weight:600;font-family:var(--font)}
+body.noanim-all *,body.noanim-all *::before,body.noanim-all *::after{animation:none!important;transition:none!important}
 body.tools #jobPill,body.tools #presPill,body.tools #stockPill{display:none!important}
 /* Nowe pliki BOM do JUKI */
 .bom-wrap{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
@@ -376,6 +377,22 @@ main{flex:1;min-height:0;overflow:auto;position:relative}
 .cp-btn{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:6px;vertical-align:middle;border-radius:7px;border:1px solid var(--border);background:var(--card2);color:var(--muted);cursor:pointer;padding:0}
 .cp-btn:hover{color:var(--accent);border-color:var(--accent)}.cp-btn.done{color:#fff;background:var(--green);border-color:var(--green)}
 .lk-btns .btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+.bm-modal{max-width:880px}
+.bm-head{display:flex;align-items:center;gap:14px}.bm-head h3{margin:0}.bm-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;font-weight:800;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);flex:none}
+.bm-sub{font-size:13px;color:var(--muted);margin-top:3px}.bm-head .x{margin-left:auto}
+.bm-body{max-height:60vh;overflow:auto;padding-top:14px}
+.bm-list{display:flex;flex-direction:column;gap:10px}
+.bm-row{display:grid;grid-template-columns:minmax(0,1.15fr) 28px minmax(0,1fr);gap:12px;align-items:end;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--card2);transition:border-color .15s,background .15s}
+.bm-row.long{border-left:4px solid var(--red)}.bm-row.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 7%,var(--card2))}.bm-row.ok.long{border-left-color:var(--green)}.bm-row.bad{border-color:var(--red)}
+.bm-lab{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.bm-g{min-width:0;position:relative}.bm-name{font-weight:700;font-size:14px;padding:9px 11px;border-radius:10px;background:var(--bg);border:1px dashed var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:62px}
+.bm-len{position:absolute;right:8px;bottom:8px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--card2);color:var(--muted)}.bm-len.over{background:var(--red);color:#fff}
+.bm-arr{font-size:20px;font-weight:800;color:var(--muted);text-align:center;padding-bottom:9px}
+.bm-s{display:block;margin:0}.bm-in{width:100%;box-sizing:border-box;padding:9px 11px;font-size:14px;font-weight:600;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);outline:none}
+.bm-in:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}.bm-row.bad .bm-in{border-color:var(--red)}
+.bm-c{font-style:normal;font-weight:700;text-transform:none;letter-spacing:0}.bm-c.over{color:var(--red)}
+.bm-more{margin-top:12px;width:100%;padding:10px;border-radius:12px;border:1px dashed var(--border);background:transparent;color:var(--muted);font-weight:600;cursor:pointer}.bm-more:hover{color:var(--accent);border-color:var(--accent)}
+.bm-foot{display:flex;align-items:center;gap:8px}.bm-info{margin-right:auto;font-size:13px;color:var(--muted)}
 .lk-line{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}.lk-line>.lk-f{flex:1 1 280px;margin:0}.lk-arr{font-size:22px;font-weight:800;color:var(--muted);padding-bottom:10px}.lk-btns{display:flex;gap:8px;padding-bottom:1px}
 .lk-row h3{margin-bottom:10px}
 .lk-edit{border:1px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:2px 12px 12px;margin-top:12px}
@@ -598,7 +615,7 @@ body:has(.overlay) .toast{max-width:340px}
    • arkusz dla każdej maszyny; numer zlecenia, ilość, szablon i formatkę wpisuje się na każdym arkuszu (RX, 2070, 2080) – dane są wspólne
    • DRUKUJ → wydruk + zlecenia wysłane do Zlecenia SMT (folder „skrzynka”, ten sam format co makro Excela)
    ===================================================================== */
-const APP_VERSION = "1.13.20";
+const APP_VERSION = "1.13.26";
 // 2 w 1: Zbrojenie JUKI działa jako zakładka w oknie Zlecenia SMT (ramka) – okno, drukowanie i motyw należą do Zlecenia SMT
 const EMBED = (() => { try { return window.parent !== window && /[?&]embed=1/.test(location.search) && !!window.parent.document; } catch (e) { return false; } })();
 const WV = (() => { try { return EMBED ? (window.parent.chrome && window.parent.chrome.webview) || null : (window.chrome && window.chrome.webview) || null; } catch (e) { return null; } })();
@@ -1611,7 +1628,10 @@ window.zbMode = m => {
   const t = m === "tools"; if (t === TOOLS) return;
   TOOLS = t; document.body.classList.toggle("tools", TOOLS);
   $$(".app-sw .as-b").forEach(b => b.classList.toggle("on", b.dataset.app === (TOOLS ? "narzedzia" : "zbrojenie")));
-  lastViewTab = null; render(); singlePcGuard();
+  // płynne przełączanie Zbrojenie JUKI ⇄ Narzędzia: bez animacji wejścia widoku i bez skoku przewijania
+  document.body.classList.add("noanim-all"); const sy = window.scrollY;
+  render(); singlePcGuard(); window.scrollTo(0, t ? 0 : sy);
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("noanim-all")));
   if (!TOOLS) setTimeout(checkMissing, 300);
 };
 function render() {
@@ -2245,7 +2265,7 @@ function linksResults() {
   if (!tot) return '<div class="empty">' + (Object.keys(all).length ? "Nic nie znaleziono." : "Brak powiązań – wczytaj plik albo dodaj ręcznie.") + '</div>';
   const used = new Set(jobLinked().map(x => linkKey(x.s)));
   return '<table class="list"><thead><tr><th>Nazwa magazynowa</th><th></th><th>Nazwa skrócona</th><th>Źródło</th><th></th></tr></thead><tbody>' +
-    ks.map(k => '<tr' + (LE && LE.k === k ? ' style="background:var(--orange-soft);outline:2px solid var(--orange)"' : used.has(k) ? ' style="background:var(--accent-soft)"' : "") + '><td><b>' + esc(all[k].g) + '</b> <small class="help" title="Liczba znaków">(' + all[k].g.length + ')</small></td><td>→</td><td' + (all[k].s.length > SMD_MAX ? ' class="smd-over" title="Nazwa skrócona ma ponad ' + SMD_MAX + ' znaków"' : "") + '>' + esc(all[k].s) + ' <small class="help" title="Liczba znaków">(' + all[k].s.length + ')</small>' + copyBtn(all[k].s) + '</td><td>' + (all[k].m ? "ręcznie" + (all[k].pc ? " (" + esc(all[k].pc) + ")" : "") : "plik") + (used.has(k) ? ' · <span class="green-t">w bieżącym jobie</span>' : "") + '</td><td class="r"><button class="btn sm danger" data-act="lkEdit" data-k="' + esc(k) + '">Edytuj</button> <button class="btn sm danger" data-act="lkDel" data-k="' + esc(k) + '">Usuń</button></td></tr>').join("") +
+    ks.map(k => '<tr' + (LE && LE.k === k ? ' style="background:var(--orange-soft);outline:2px solid var(--orange)"' : used.has(k) ? ' style="background:var(--accent-soft)"' : "") + '><td><b>' + esc(all[k].g) + '</b> <small class="help" title="Liczba znaków">(' + all[k].g.length + ')</small></td><td>→</td><td' + (all[k].s.length > SMD_MAX ? ' class="smd-over" title="Nazwa skrócona ma ponad ' + SMD_MAX + ' znaków"' : "") + '>' + esc(all[k].s) + ' <small class="help" title="Liczba znaków">(' + all[k].s.length + ')</small>' + copyBtn(all[k].s) + '</td><td>' + (all[k].m ? (all[k].src === "Nowe pliki BOM do JUKI" ? "BOM JUKI" : all[k].src ? esc(all[k].src) : "ręcznie") + (all[k].pc ? " (" + esc(all[k].pc) + ")" : "") : all[k].xl ? "Excel – makro Drukuj" : "plik") + (used.has(k) ? ' · <span class="green-t">w bieżącym jobie</span>' : "") + '</td><td class="r"><button class="btn sm danger" data-act="lkEdit" data-k="' + esc(k) + '">Edytuj</button> <button class="btn sm danger" data-act="lkDel" data-k="' + esc(k) + '">Usuń</button></td></tr>').join("") +
     '</tbody></table>' + (tot > 300 ? '<div class="empty">… i ' + (tot - 300) + ' więcej – zawęź wyszukiwanie</div>' : "");
 }
 async function addLink() {
@@ -2355,6 +2375,51 @@ function bomConvert(B) {
   Object.assign(B, { step: 2, items: items, sumQ: sQ, sumO: sF, moved: 0 });
 }
 // 3. Przenieś powiązania – symbol z kolumny Lookup zastępuje SymbolMat
+// elementy BOM bez powiązania – okno tylko z nazwami, które powiązania WYMAGAJĄ (nazwa magazynowa ponad 20 znaków, bez powiązania
+// i niebędąca już nazwą skróconą); opcjonalnie „pokaż też krótsze”. Wpisane nazwy skrócone → Zbrojenie JUKI → Powiązania + ponowne przeniesienie
+function bomMissingDialog(B, showShort) {
+  const rev = bomRevLinks(), L = (SH.links && SH.links.map) || {}, shortK = new Set(Object.values(L).map(l => normKey(l.s))), seen = new Set();
+  const allMiss = B.items.filter(it => { const k = normKey(it.orig); if (!k || rev.has(k) || shortK.has(k) || seen.has(k)) return false; seen.add(k); return true; });
+  const longMiss = allMiss.filter(it => it.orig.length > BOM_MAX), shortCnt = allMiss.length - longMiss.length;
+  const miss = (showShort ? allMiss : longMiss).slice().sort((a, b) => (b.orig.length > BOM_MAX) - (a.orig.length > BOM_MAX) || a.orig.localeCompare(b.orig));
+  if (!miss.length && !showShort) return;
+  const md = modal('<div class="mh bm-head"><div class="bm-ic">⇄</div><div><h3>Uzupełnij powiązania</h3><div class="bm-sub">' +
+      (longMiss.length ? '<b class="red-t">' + longMiss.length + '</b> ' + plural(longMiss.length, "nazwa magazynowa ma", "nazwy magazynowe mają", "nazw magazynowych ma") + ' ponad ' + BOM_MAX + ' znaków i nie ma powiązania – bez niego eksport się nie uda.' : "Wszystkie długie nazwy mają powiązanie.") +
+    '</div></div><button class="x" data-x>' + ICON.close + '</button></div>' +
+    '<div class="mb bm-body">' +
+    (miss.length ? '<div class="bm-list">' + miss.map((it, i) => '<div class="bm-row' + (it.orig.length > BOM_MAX ? " long" : "") + '">' +
+      '<div class="bm-g"><span class="bm-lab">Nazwa magazynowa</span><div class="bm-name" title="' + esc(it.orig) + '">' + esc(it.orig) + '</div><span class="bm-len' + (it.orig.length > BOM_MAX ? " over" : "") + '">' + it.orig.length + ' zn.</span></div>' +
+      '<div class="bm-arr">→</div>' +
+      '<label class="bm-s"><span class="bm-lab">Nazwa skrócona <em class="bm-c" data-c="' + i + '">0 / ' + BOM_MAX + '</em></span><input class="bm-in" data-i="' + i + '" spellcheck="false" autocomplete="off" maxlength="60" placeholder="wpisz nazwę skróconą…"></label></div>').join("") + '</div>'
+      : '<div class="empty" style="padding:24px">Brak nazw bez powiązania.</div>') +
+    (shortCnt && !showShort ? '<button class="bm-more" type="button" data-more>+ Pokaż też ' + shortCnt + ' ' + plural(shortCnt, "krótszą nazwę", "krótsze nazwy", "krótszych nazw") + ' (do ' + BOM_MAX + ' znaków) bez powiązania – nie wymagają go</button>' : "") +
+    '</div><div class="mf bm-foot"><span class="bm-info" id="bmInfo"></span><button class="btn" data-x>Pomiń</button><button class="btn primary" data-save disabled>Zapisz powiązania i przenieś</button></div>', true);
+  md.el.querySelector(".modal").classList.add("bm-modal");
+  const more = $("[data-more]", md.el); if (more) more.onclick = () => { md.close(); bomMissingDialog(B, true); };
+  const ins = $$(".bm-in", md.el), btn = $("[data-save]", md.el), info = $("#bmInfo", md.el);
+  const chk = () => {
+    let bad = 0, n = 0;
+    ins.forEach(inp => { const v = inp.value.trim(), c = $('[data-c="' + inp.dataset.i + '"]', md.el), row = inp.closest(".bm-row"); c.textContent = v.length + " / " + BOM_MAX; c.classList.toggle("over", v.length > BOM_MAX); row.classList.toggle("bad", v.length > BOM_MAX); row.classList.toggle("ok", !!v && v.length <= BOM_MAX); if (v.length > BOM_MAX) bad++; if (v) n++; });
+    btn.disabled = !n || !!bad;
+    btn.textContent = bad ? "Nazwa skrócona ma ponad " + BOM_MAX + " znaków" : n ? "Zapisz " + n + " " + plural(n, "powiązanie", "powiązania", "powiązań") + " i przenieś" : "Zapisz powiązania i przenieś";
+    info.textContent = ins.length ? "Wpisano " + n + " z " + ins.length : "";
+  };
+  ins.forEach((inp, i) => { inp.addEventListener("input", chk); inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); const nx = ins[i + 1]; if (nx) nx.focus(); else if (!btn.disabled) btn.click(); } }); });
+  chk(); setTimeout(() => ins[0] && ins[0].focus(), 50);
+  btn.onclick = async () => {
+    const add = []; ins.forEach(inp => { const v = inp.value.trim(), g = miss[+inp.dataset.i].orig; if (v && v.length <= BOM_MAX && linkKey(v) !== linkKey(g)) add.push({ s: v, g: g }); });
+    if (!add.length) return;
+    try {
+      await mutateShared(sh => {
+        if (!sh.links) sh.links = { file: "", at: "", map: {} }; if (!sh.links.map) sh.links.map = {};
+        add.forEach(x => { sh.links.map[linkKey(x.s)] = { s: x.s, g: x.g, m: true, pc: srv.pc, at: new Date().toISOString(), src: "Nowe pliki BOM do JUKI" }; });
+      });
+    } catch (e) { toast("Nie zapisano powiązań: " + e.message, "err"); return; }
+    md.close();
+    const n = bomMove(B); saveLocal(true); render();
+    toast("Dodano " + add.length + " " + plural(add.length, "powiązanie", "powiązania", "powiązań") + " do Zbrojenia JUKI · w BOM zmieniono " + n + " " + plural(n, "symbol", "symbole", "symboli"), "ok", { duration: 7000 });
+  };
+}
 function bomMove(B) {
   const rev = bomRevLinks(); let n = 0;
   B.items.forEach(it => {
@@ -2441,10 +2506,20 @@ async function bomAct(act) {
     if (!B.items) return;
     const n = bomMove(B); saveLocal(true); render();
     toast(n ? "Powiązania zostały pobrane: zmieniono " + n + " " + plural(n, "symbol", "symbole", "symboli") : "Brak nowych powiązań do przeniesienia", n ? "ok" : "warn", { duration: 6000 });
+    bomMissingDialog(B);
     return;
   }
   if (act === "bomExport") {
     if (!B.items) return;
+    // bez powiązania (nazwa magazynowa ponad 20 znaków) nie da się wyeksportować – najpierw przenieś powiązania i uzupełnij brakujące
+    bomMove(B);
+    const rev = bomRevLinks(), noLink = B.items.filter(it => it.sym.length > BOM_MAX && !rev.has(normKey(it.orig)));
+    if (noLink.length) {
+      saveLocal(true); render();
+      toast("Nie można wyeksportować: " + noLink.length + " " + plural(noLink.length, "element nie ma", "elementy nie mają", "elementów nie ma") + " powiązania (nazwa ponad " + BOM_MAX + " znaków). Uzupełnij powiązania.", "err", { duration: 8000 });
+      bomMissingDialog(B);
+      return;
+    }
     const bad = B.items.filter(it => it.sym.length > BOM_MAX);
     if (bad.length) {
       modal('<div class="mh"><h3>Symbol materiału ma więcej niż ' + BOM_MAX + ' znaków</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb"><div class="msg err">Popraw symbole – plik nie został zapisany.</div><table class="list" style="margin-top:8px"><thead><tr><th>SymbolMat</th><th class="r">Długość</th></tr></thead><tbody>' +
@@ -3685,8 +3760,10 @@ let lastSharedRev = null, lastCfgRev = null;
 function zbVisible() { if (!EMBED) return true; if (TOOLS) return false; try { return window.parent.document.body.classList.contains("zb-on"); } catch (e) { return true; } }
 let zbPending = false;
 window.zbShown = () => { if (zbPending) { zbPending = false; renderKeepScroll(); } refreshPresence(); };
+// ramka widoczna (Zbrojenie JUKI albo Narzędzia) – wtedy odświeżamy od razu
+function frameShown() { if (!EMBED) return true; try { return window.parent.document.body.classList.contains("zb-on"); } catch (e) { return true; } }
 function renderKeepScroll() {
-  if (!zbVisible()) { zbPending = true; return; }
+  if (!frameShown()) { zbPending = true; return; }
   const se = $("main") || document.scrollingElement, top = se ? se.scrollTop : 0, tab = S.tab;
   const boxes = $$("#main .scrollbox[id]").map(b => [b.id, b.scrollTop]);
   render();
@@ -3753,7 +3830,8 @@ async function tick() {
   pollSmt();
   setInterval(tick, 8000);
   setInterval(pollSmt, 15000);
-  refreshPresence(); setInterval(refreshPresence, 10000);
+  // co 5 s (tryb „tylko 1 komputer” musi szybko widzieć drugi komputer)
+  refreshPresence(); setInterval(refreshPresence, 5000);
   if (EMBED) initEmbed();
   if (srv.on && srv.version && srv.version !== APP_VERSION) toast("Wersja programu (" + srv.version + ") różni się od strony (" + APP_VERSION + ") – uruchom ponownie ZBUDUJ_EXE.bat", "warn", { duration: 9000 });
 })();

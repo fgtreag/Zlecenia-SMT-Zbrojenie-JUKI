@@ -40,12 +40,12 @@ using Microsoft.Web.WebView2.Core;
 #endif
 [assembly: AssemblyProduct("Zlecenia SMT")]
 [assembly: AssemblyDescription("Ewidencja zleceń SMT")]
-[assembly: AssemblyVersion("1.13.20.0")]
-[assembly: AssemblyFileVersion("1.13.20.0")]
+[assembly: AssemblyVersion("1.13.26.0")]
+[assembly: AssemblyFileVersion("1.13.26.0")]
 
 static class Program
 {
-    const string VERSION = "1.13.20";
+    const string VERSION = "1.13.26";
     const string BK_PREFIX = "ZleceniaSMT_kopia_";
     const int BK_KEEP = 10;
 #if ADMIN
@@ -644,6 +644,17 @@ static class Program
     }
     static void ZbPresenceRemove() { lock (zbLock) { zbBeat = DateTime.MinValue; try { File.Delete(ZbPresenceFile()); } catch { } } }
     static string PresenceList() { return PresenceList(PresenceDir()); }
+    static readonly Dictionary<string, DateTime[]> presSeen = new Dictionary<string, DateTime[]>(StringComparer.OrdinalIgnoreCase);
+    static bool PresenceAlive(string f, DateTime mt)
+    {
+        lock (presSeen)
+        {
+            DateTime now = DateTime.UtcNow; DateTime[] v;
+            if (!presSeen.TryGetValue(f, out v)) { v = new DateTime[] { mt, Math.Abs((now - mt).TotalSeconds) < 600 ? now : now.AddSeconds(-41) }; presSeen[f] = v; }
+            else if (v[0] != mt) { v[0] = mt; v[1] = now; }
+            return (now - v[1]).TotalSeconds <= 40 || Math.Abs((now - mt).TotalSeconds) <= 40;
+        }
+    }
     static string PresenceList(string dir)
     {
         StringBuilder sb = new StringBuilder("{\"me\":" + Js(Environment.MachineName) + ",\"mePid\":" + Process.GetCurrentProcess().Id + ",\"list\":[");
@@ -655,7 +666,9 @@ static class Program
                 try
                 {
                     DateTime t = File.GetLastWriteTimeUtc(f);
-                    if ((DateTime.UtcNow - t).TotalSeconds > 40) continue;
+                    // zegary komputerów (i NAS) mogą się różnić o minuty – „żywy” = plik zmienił się w ciągu ostatnich 40 s
+                    // wg TEGO komputera (śledzimy zmiany daty pliku), albo jego data jest świeża
+                    if (!PresenceAlive(f, t)) continue;
                     string s = File.ReadAllText(f, Utf8).Trim();
                     if (!s.StartsWith("{") || !s.EndsWith("}")) continue;
                     if (!first) sb.Append(","); first = false;
