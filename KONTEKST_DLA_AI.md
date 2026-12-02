@@ -2,14 +2,14 @@
 
 > Wklej ten plik (albo jego treść) na początku nowej rozmowy, razem z paczką plików.
 > Opisuje, czym jest aplikacja, jak jest zbudowana, gdzie co leży w kodzie i jakie są zasady pracy.
-> Stan: wersja **1.13.26** (01.12.2026).
+> Stan: wersja **1.13.27** (02.12.2026).
 
 ---
 
 ## 1. Zasady pracy (od właściciela – OBOWIĄZKOWE)
 
 1. Użytkownik pisze po polsku – **odpowiadaj po polsku**, konkretnie.
-2. **Każda zmiana = nowa wersja** (np. 1.13.26 → 1.13.27). Numer wersji podbijasz w **5 miejscach**:
+2. **Każda zmiana = nowa wersja** (np. 1.13.27 → 1.13.28). Numer wersji podbijasz w **5 miejscach**:
    - `index.html` → `const APP_VERSION = "x.y.z";` + nowy wpis na górze `const CHANGELOG = [` (`{ v:"x.y.z", date:"DD.MM.RRRR", items:[ "...", ... ] },`)
    - `zbrojenie.html` → `const APP_VERSION = "x.y.z";`
    - `ZleceniaSMT.cs` → `VERSION = "x.y.z"` oraz `AssemblyVersion("x.y.z.0")` (szukaj `x.y.z.0`)
@@ -135,6 +135,7 @@ Brak Windows/C#. HTML testowany Playwrightem (Chrome) z serwerem-mockiem Node (`
 - 1.13.18 historia zlecenia: job do przygotowania → wydruk → zlecenie
 - 1.13.19 Wstrzymane – własny różowy kolor wiersza (nie kolor joba)
 - 1.13.20 ten plik KONTEKST_DLA_AI.md
+- 1.13.27 sterownik drukarki: `/api/printdriver` (WMI+rejestr, obszar A4 L/P) zapisany w `S.prn.drv`; cichy druk: marginesy WebView2 = marginesy sprzętowe (`hwMargins`, `PRN_SILENT`, `ml/mt/mr/mb` w `print|`), CSS dopełnia do 5,5 mm; `/api/driverpage`, `/api/installdriver`, `/api/openprinters`
 - 1.13.26 szybsze Excel → aplikacja (zlecenia od razu, `quickHash` pomija niezmienione powiązania/uwagi PSMD)
 - 1.13.25 płynne przełączanie części (`swNoAnim`, `frameShown`), import elementów: duplikaty wierszy liczone osobno (`#n` w id)
 - 1.13.24 Powiązania: źródło „BOM JUKI” / „Excel – makro Drukuj”

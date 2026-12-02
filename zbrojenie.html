@@ -525,7 +525,7 @@ body.img-dragging,body.img-dragging *{cursor:grabbing!important}
 .msg.err{background:var(--red-soft);border:1px solid color-mix(in srgb,var(--red) 40%,transparent)}
 .msg.ok{background:var(--green-soft);border:1px solid color-mix(in srgb,var(--green) 40%,transparent)}
 .msg.info{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
-.prn-grid{display:grid;grid-template-columns:1.6fr .5fr auto;gap:10px;align-items:end;margin-bottom:6px}
+.drv-box{border:1px solid var(--line,#ccd);border-radius:10px;padding:10px 12px;margin-top:6px;display:grid;gap:3px}.prn-grid{display:grid;grid-template-columns:1.6fr .5fr auto;gap:10px;align-items:end;margin-bottom:6px}
 .prn-grid select,.prn-grid input{width:100%;height:40px;border:1px solid var(--border2);background:var(--bg2);border-radius:10px;padding:0 10px;outline:none;color:var(--text);font:inherit}
 .prn-grid select:disabled,.prn-grid input:disabled{opacity:.5}
 .prn-grid .seg button{height:40px}
@@ -615,7 +615,7 @@ body:has(.overlay) .toast{max-width:340px}
    • arkusz dla każdej maszyny; numer zlecenia, ilość, szablon i formatkę wpisuje się na każdym arkuszu (RX, 2070, 2080) – dane są wspólne
    • DRUKUJ → wydruk + zlecenia wysłane do Zlecenia SMT (folder „skrzynka”, ten sam format co makro Excela)
    ===================================================================== */
-const APP_VERSION = "1.13.26";
+const APP_VERSION = "1.13.27";
 // 2 w 1: Zbrojenie JUKI działa jako zakładka w oknie Zlecenia SMT (ramka) – okno, drukowanie i motyw należą do Zlecenia SMT
 const EMBED = (() => { try { return window.parent !== window && /[?&]embed=1/.test(location.search) && !!window.parent.document; } catch (e) { return false; } })();
 const WV = (() => { try { return EMBED ? (window.parent.chrome && window.parent.chrome.webview) || null : (window.chrome && window.chrome.webview) || null; } catch (e) { return null; } })();
@@ -2019,6 +2019,7 @@ function renderSettings() {
   h += notesImportCardHTML() + linksImportCardHTML() + '</div>';
   h += '<div class="card"><h3><span class="num">' + ICON.print + '</span>Drukowanie</h3><div class="sub">Domyślne ustawienia okna DRUKUJ na tym komputerze (można je zmienić przy każdym wydruku).</div>' + prnFields(false) +
     '<label class="chk"><input type="checkbox" id="setSplit"' + (CFG.splitLR ? " checked" : "") + '><span class="t"><b>Osobne listy dla LeftFront i RightFront</b><br><small>Maszyna z lewą i prawą stroną (np. RX) drukuje się jako dwie listy</small></span></label></div>';
+  if (HOSTWIN) h += driverCardHTML();
   // foldery plików (na tym komputerze)
   const P = S.paths || {};
   const pathRow = (k, lab, hint) => '<label class="fld"><span>' + lab + '</span><div style="display:flex;gap:6px"><input id="path_' + k + '" value="' + esc(P[k] || "") + '" placeholder="' + hint + '" spellcheck="false" style="flex:1">' +
@@ -2065,6 +2066,7 @@ function renderSettings() {
     catch (er) { e.target.checked = !on; toast("Nie zapisano: " + er.message, "err"); }
   };
   bindPrnFields($("#main"), () => toast("Zapisano ustawienia druku", "ok", { duration: 1500 }));
+  bindDriverCard();
   $("#setSplit").onchange = e => { CFG.splitLR = e.target.checked; S.splitLR = CFG.splitLR; saveLocal(); toast(CFG.splitLR ? "Lewa i prawa strona będą drukowane osobno" : "Maszyna drukuje się jako jedna lista", "ok"); };
 }
 
@@ -3249,19 +3251,47 @@ const MM = 96 / 25.4;
 const PRINT_GAP = 5.5;
 const printAreas = {};
 const areaKey = opt => (opt.printer || "") + "|" + (opt.orient === "portrait" ? "P" : "L");
+// wgrany sterownik drukarki (zapisany na tym komputerze): obszar wydruku A4 z Windows odczytany RAZ i używany przy każdym wydruku –
+// każdy wydruk ma te same ustawienia (nie zależą od tego, co Windows/Edge zapamiętały po poprzednim drukowaniu)
+const drvOf = opt => { const d = prn().drv; return d && d.req === (opt.printer || "") && d.L && d.P ? d : null; };
+async function readDriver(printer) {
+  const j = await fetch("/api/printdriver?name=" + encodeURIComponent(printer || ""), { cache: "no-store" }).then(r => r.json());
+  if (!j || !j.ok || !j.L || !j.P) throw new Error((j && j.error) || "nie udało się odczytać sterownika");
+  const d = { req: printer || "", name: j.name, driver: j.driver, version: j.version, date: j.date, inf: j.inf, mfr: j.mfr, port: j.port, L: j.L, P: j.P, at: new Date().toISOString() };
+  setPrn({ drv: d });
+  Object.keys(printAreas).forEach(k => delete printAreas[k]);
+  return d;
+}
 async function loadPrintArea(opt) {
   if (!srv.on) return null;
   const key = areaKey(opt);
   if (printAreas[key] !== undefined) return printAreas[key];
+  let d = drvOf(opt);
+  if (!d) { try { d = await readDriver(opt.printer); } catch (e) { d = null; } }   // pierwszy raz – sterownik wgrywa się sam
+  if (d) { printAreas[key] = d[opt.orient === "portrait" ? "P" : "L"]; return printAreas[key]; }
   try { const j = await fetch("/api/printarea?name=" + encodeURIComponent(opt.printer || "") + "&landscape=" + (opt.orient === "portrait" ? 0 : 1), { cache: "no-store" }).then(r => r.json()); printAreas[key] = j && j.ok && j.W ? j : null; }
   catch (e) { printAreas[key] = null; }
   return printAreas[key];
 }
+// marginesy sprzętowe drukarki (mm) z wgranego sterownika: tyle przy każdej krawędzi drukarka nie zadrukuje
+function hwMargins(a) {
+  if (!a || !a.W) return { l: 0, t: 0, r: 0, b: 0 };
+  const c = v => Math.max(0, Math.min(15, Math.round((Number(v) || 0) * 10) / 10));
+  return { l: c(a.x), t: c(a.y), r: c(a.W - a.x - a.w), b: c(a.H - a.y - a.h) };
+}
+// cichy wydruk (DRUKUJ bez okna): drukarka dostaje marginesy = obszar wydruku sterownika, strona dokłada resztę do 5,5 mm –
+// wynik zawsze 5,5 mm od krawędzi kartki, taki sam przy pierwszym i każdym następnym wydruku
+let PRN_SILENT = false;
 function marginsFor(opt) {
   const a = printAreas[areaKey(opt)];
+  if (PRN_SILENT) {
+    const hw = hwMargins(a), g = PRINT_GAP, r1 = v => Math.round(v * 10) / 10;
+    return { silent: true, hw: hw, l: r1(Math.max(0, g - hw.l)), r: r1(Math.max(0, g - hw.r)), t: r1(Math.max(0, g - hw.t)), b: r1(Math.max(0, g - hw.b)), lr: g, tb: g, px: g * MM, auto: 0, src: a ? a.name : "", area: a,
+      outW: (Math.max(g, hw.l) + Math.max(g, hw.r)) * MM, outH: (Math.max(g, hw.t) + Math.max(g, hw.b)) * MM };
+  }
   // przesunięcie drukarki: drukarka liczy wydruk od swojego obszaru wydruku (x od lewej krawędzi) – program przesuwa listę o tyle w prawo
   const auto = a && opt.autoShift !== false ? Math.max(0, Math.min(PRINT_GAP, Number(a.x) || 0)) : 0;
-  return { lr: PRINT_GAP, tb: PRINT_GAP, px: PRINT_GAP * MM, auto: auto, src: a ? a.name : "", area: a };
+  return { lr: PRINT_GAP, tb: PRINT_GAP, l: PRINT_GAP, r: PRINT_GAP, t: PRINT_GAP, b: PRINT_GAP, px: PRINT_GAP * MM, auto: auto, src: a ? a.name : "", area: a, outW: 2 * PRINT_GAP * MM, outH: 2 * PRINT_GAP * MM };
 }
 let printers = null;
 async function loadPrinters() {
@@ -3275,7 +3305,7 @@ async function loadPrinters() {
 // (nigdy powiększany); „Dopasuj do strony” zmniejsza dodatkowo całość do jednej kartki (przy każdej liczbie programów, czcionka ≥ 11 pt)
 const SHEET_W = 1460;
 function buildPages(list, opt) {
-  const mg = marginsFor(opt), pg = PAGE_PX(opt.orient), W = pg.w - 2 * mg.px, H = pg.h - 2 * mg.px - 6;
+  const mg = marginsFor(opt), pg = PAGE_PX(opt.orient), W = pg.w - mg.outW, H = pg.h - mg.outH - 6;
   const box = document.createElement("div");
   box.style.cssText = "position:absolute;left:-30000px;top:0;visibility:hidden;background:#fff;width:" + SHEET_W + "px";
   document.body.appendChild(box);
@@ -3301,10 +3331,12 @@ const pageWrap = p => '<div class="pp"><div style="zoom:' + p.k.toFixed(4) + ';w
 // marginesy 5 mm robi sama strona (padding powtarzany na każdej kartce) – margines drukarki 0, więc nic z tła aplikacji
 // (ciemnego ani szarego) nie trafia na papier; zawsze jasny schemat kolorów i białe tło
 const shiftOf = opt => { const m = marginsFor(opt); return Math.max(-m.lr, Math.min(m.lr, m.auto + (Number(opt.shiftX) || 0))); };
+const silentFor = opt => HOSTWIN && !opt.dialog && !needSetup();
 // drukarka bez marginesów (nic z tła programu nie trafia na papier – żadnych czarnych pasków ani ramek);
 // 5 mm odstępu robi sama strona (biała), korekta w poziomie przesuwa listę w obrębie kartki – lista zawsze mieści się na A4
-const pageCss = opt => '@page{size:A4 ' + (opt.orient === "portrait" ? "portrait" : "landscape") + ';margin:0}:root{color-scheme:light!important;background:#fff!important}html,body,#printArea{background:#fff!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;outline:0!important}html::before,html::after,body::before,body::after{display:none!important}::-webkit-scrollbar{display:none!important}html{scrollbar-width:none!important}' +
-  '.pp{box-sizing:border-box;padding:' + marginsFor(opt).tb + 'mm ' + (marginsFor(opt).lr - shiftOf(opt)) + 'mm ' + marginsFor(opt).tb + 'mm ' + (marginsFor(opt).lr + shiftOf(opt)) + 'mm;width:100%;background:#fff;-webkit-box-decoration-break:clone;box-decoration-break:clone}.pp>div{background:#fff}.pp .zs{background:#fff;box-shadow:none!important;outline:0!important;margin:0!important}' +
+const pageMargin = opt => { const m = marginsFor(opt); return m.silent ? m.hw.t + "mm " + m.hw.r + "mm " + m.hw.b + "mm " + m.hw.l + "mm" : "0"; };
+const pageCss = opt => '@page{size:A4 ' + (opt.orient === "portrait" ? "portrait" : "landscape") + ';margin:' + pageMargin(opt) + '}:root{color-scheme:light!important;background:#fff!important}html,body,#printArea{background:#fff!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;outline:0!important}html::before,html::after,body::before,body::after{display:none!important}::-webkit-scrollbar{display:none!important}html{scrollbar-width:none!important}' +
+  '.pp{box-sizing:border-box;padding:' + marginsFor(opt).t + 'mm ' + Math.max(0, marginsFor(opt).r - shiftOf(opt)) + 'mm ' + marginsFor(opt).b + 'mm ' + Math.max(0, marginsFor(opt).l + shiftOf(opt)) + 'mm;width:100%;background:#fff;-webkit-box-decoration-break:clone;box-decoration-break:clone}.pp>div{background:#fff}.pp .zs{background:#fff;box-shadow:none!important;outline:0!important;margin:0!important}' +
   '.zs table td,.zs table th{border-color:#000!important}.zs .gt td,.zs .gt th,.zs .hd td,.zs .hd th,.zs .rbt td{border-color:#000!important}';
 const listName = x => mTitle(x.m) + (x.side ? " – " + x.side : "");
 function printPages(nos) { return buildPages(sheetList(nos), prn()).map(pageWrap).join(""); }
@@ -3340,7 +3372,8 @@ function hostPrint(opt) {
     const id = "zb" + (++printSeq);
     const t = setTimeout(() => { delete printWait[id]; res("err:Brak odpowiedzi drukarki (2 min)"); }, 120000);
     printWait[id] = r => { clearTimeout(t); res(r); };
-    hostMsg("print|id=" + id + "|printer=" + encodeURIComponent(opt.printer || "") + "|copies=" + (opt.copies || 1) + "|orient=" + opt.orient);
+    const hw = hwMargins(printAreas[areaKey(opt)]);
+    hostMsg("print|id=" + id + "|printer=" + encodeURIComponent(opt.printer || "") + "|copies=" + (opt.copies || 1) + "|orient=" + opt.orient + "|ml=" + hw.l + "|mt=" + hw.t + "|mr=" + hw.r + "|mb=" + hw.b);
   });
 }
 // w trybie 2 w 1 cichy wydruk drukuje stronę głównego okna – listy trafiają na chwilę do ukrytego obszaru w Zlecenia SMT
@@ -3362,7 +3395,11 @@ function parentPrintArea(opt) {
   return host.shadowRoot.getElementById("pa");
 }
 async function printSheets(nos) {
-  const opt = prn(); await loadPrintArea(opt);   // marginesy wg drukarki
+  const opt = prn(); await loadPrintArea(opt);   // marginesy wg wgranego sterownika drukarki
+  PRN_SILENT = silentFor(opt);
+  try { return await printSheetsMain(nos, opt); } finally { PRN_SILENT = false; }
+}
+async function printSheetsMain(nos, opt) {
   if (needSetup()) {
     $("#pageCss").textContent = "@media print{" + pageCss(opt) + "}";
     await printSheetsTo(nos, $("#printArea"), true);
@@ -3413,8 +3450,10 @@ async function printSheetsTo(nos, area, viaDialog) {
 }
 async function openPreview(nos) {
   const opt = prn(); await loadPrintArea(opt);
-  const list = sheetList(nos), pages = buildPages(list, opt), pg = PAGE_PX(opt.orient), mg = marginsFor(opt);
-  const html = pages.map(p => '<div class="pv-page" style="width:' + pg.w + 'px;min-height:' + pg.h + 'px;padding:' + mg.px.toFixed(1) + 'px"><div style="zoom:' + p.k.toFixed(4) + ';width:' + Math.floor(p.w) + 'px;margin:0 auto">' + p.html + '</div></div>').join("");
+  PRN_SILENT = silentFor(opt);
+  let list, pages, mg; const pg = PAGE_PX(opt.orient);
+  try { list = sheetList(nos); pages = buildPages(list, opt); mg = marginsFor(opt); } finally { PRN_SILENT = false; }
+  const html = pages.map(p => '<div class="pv-page" style="width:' + pg.w + 'px;min-height:' + pg.h + 'px;padding:' + (mg.outH / 2).toFixed(1) + 'px ' + (mg.outW / 2).toFixed(1) + 'px"><div style="zoom:' + p.k.toFixed(4) + ';width:' + Math.floor(p.w) + 'px;margin:0 auto">' + p.html + '</div></div>').join("");
   const md = modal('<div class="mh"><h3>Podgląd wydruku <small class="help">· A4 ' + (opt.orient === "portrait" ? "pionowo" : "poziomo") + (opt.fit && S.job && S.job.programs.length > 4 ? " · dopasowane do strony" : "") + ' · ' + list.length + ' ' + plural(list.length, "lista", "listy", "list") + '</small></h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb"><div class="pv-wrap" id="pvWrap">' + html + '</div></div>' +
     '<div class="mf"><span class="sp"></span><button class="btn" data-x>Zamknij</button><button class="btn" data-pdf>' + ICON.pdf + 'PDF</button><button class="btn primary" data-pr>' + ICON.print + 'DRUKUJ…</button></div>', true);
   const fit = () => { const w = $("#pvWrap", md.el); if (!w) return; const sc = Math.min(1, (w.clientWidth - 48) / pg.w); $$(".pv-page", w).forEach(p => { p.style.zoom = sc; }); };
@@ -3429,10 +3468,49 @@ function printDocHTML(nos) {
 }
 
 /* ---------- pola ustawień druku (okno DRUKUJ i zakładka Ustawienia) ---------- */
+/* ---------- sterownik drukarki (wgrany na tym komputerze) ---------- */
+const modelOf = d => { const t = ((d && (d.driver || "")) + " " + (d && d.name || "") + " " + (prn().printer || "")); const m = t.match(/\b(MFC|DCP|HL|ADS)-?[A-Z0-9]+[A-Z0-9]*/i); return m ? m[0].toUpperCase().replace(/^(MFC|DCP|HL|ADS)(?!-)/, "$1-") : (d && (d.driver || d.name)) || prn().printer || ""; };
+const genericDrv = d => !d || !d.driver || /class driver|ipp|universal|generic|microsoft|ogóln|type ?\d|pcl6? class|wsd/i.test(d.driver) || (/brother/i.test(d.name || "") && !/brother/i.test(d.driver));
+function driverCardHTML() {
+  const o = prn(), d = o.drv, f = v => String(Math.round((Number(v) || 0) * 10) / 10).replace(".", ","), mdl = o.drvModel || modelOf(d);
+  let h = '<div class="card" id="drvCard"><h3><span class="num">🖨</span>Sterownik drukarki</h3><div class="sub">Program wgrywa sterownik drukarki z Windows (obszar wydruku A4) i drukuje według niego – <b>każdy wydruk ma te same ustawienia co pierwszy</b>, bez dodatkowych odstępów od brzegu kartki. Zapis tylko na tym komputerze.</div>';
+  if (d) {
+    const hl = hwMargins(d.L), hp = hwMargins(d.P);
+    h += '<div class="drv-box"><div><b>' + esc(d.name || "Domyślna drukarka Windows") + '</b></div>' +
+      '<div class="help">Sterownik: <b>' + esc(d.driver || "nieznany") + '</b>' + (d.version ? ' · wersja ' + esc(d.version) : "") + (d.date ? ' · ' + esc(d.date) : "") + (d.inf ? ' · ' + esc(d.inf) : "") + (d.port ? ' · port ' + esc(d.port) : "") + '</div>' +
+      '<div class="help">Marginesy drukarki na A4 (mm): poziomo – lewy ' + f(hl.l) + ', górny ' + f(hl.t) + ', prawy ' + f(hl.r) + ', dolny ' + f(hl.b) + ' · pionowo – lewy ' + f(hp.l) + ', górny ' + f(hp.t) + ', prawy ' + f(hp.r) + ', dolny ' + f(hp.b) + '</div>' +
+      '<div class="help">Wgrany: ' + esc(new Date(d.at).toLocaleString("pl-PL")) + (d.req !== (o.printer || "") ? ' · <b style="color:var(--warn,#c80)">dotyczy innej drukarki niż wybrana – wgraj ponownie</b>' : "") + '</div>' +
+      (genericDrv(d) ? '<div class="help" style="color:var(--warn,#c80);margin-top:4px">⚠ Windows używa sterownika ogólnego, nie sterownika producenta – obszar wydruku może być niedokładny. Pobierz i zainstaluj sterownik producenta (przycisk poniżej), potem kliknij „Wgraj sterownik z Windows”.</div>' : "") + '</div>';
+  } else h += '<div class="help">Sterownik jeszcze nie wgrany – wgra się sam przy pierwszym wydruku albo kliknij „Wgraj sterownik z Windows”.</div>';
+  h += '<label class="fld" style="margin-top:10px"><span>Model drukarki (do pobrania sterownika)</span><input id="drvModel" value="' + esc(mdl) + '" placeholder="np. MFC-L2862DW" spellcheck="false"></label>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">' +
+    '<button class="btn primary" id="drvRead" type="button">Wgraj sterownik z Windows</button>' +
+    '<button class="btn" id="drvWeb" type="button" title="Otwiera stronę producenta z najnowszym sterownikiem dla podanego modelu">Pobierz najnowszy sterownik…</button>' +
+    '<button class="btn" id="drvInst" type="button" title="Wybierz pobrany instalator sterownika (.exe / .msi) albo plik .inf">Zainstaluj pobrany sterownik…</button>' +
+    '<button class="btn" id="drvWin" type="button">Drukarki w Windows</button></div>' +
+    '<div class="help" style="margin-top:6px">Zmiana drukarki albo nowy sterownik: 1) <b>Pobierz najnowszy sterownik</b> (strona producenta), 2) <b>Zainstaluj pobrany sterownik</b> (Windows zapyta o uprawnienia administratora), 3) wybierz drukarkę w polu Drukarka i kliknij <b>Wgraj sterownik z Windows</b>.</div></div>';
+  return h;
+}
+function bindDriverCard() {
+  const c = $("#drvCard"); if (!c) return;
+  const mdl = $("#drvModel", c);
+  mdl.onchange = () => setPrn({ drvModel: mdl.value.trim() });
+  $("#drvRead", c).onclick = async () => {
+    try { const d = await readDriver(prn().printer); toast("Wgrano sterownik „" + (d.driver || "?") + "” drukarki „" + d.name + "” – wydruki będą według niego", "ok", { duration: 7000 }); render(); }
+    catch (e) { toast("Nie udało się wgrać sterownika: " + e.message, "err", { duration: 8000 }); }
+  };
+  $("#drvWeb", c).onclick = () => { const m = mdl.value.trim(); if (!m) { toast("Wpisz model drukarki, np. MFC-L2862DW", "warn"); return; } setPrn({ drvModel: m }); fetch("/api/driverpage?model=" + encodeURIComponent(m)).catch(() => {}); toast("Otwieram stronę ze sterownikami dla " + m + " – pobierz „Pełny pakiet sterowników” albo „Sterownik drukarki”", "info", { duration: 8000 }); };
+  $("#drvInst", c).onclick = async () => {
+    try { const j = await fetch("/api/installdriver").then(r => r.json()); if (j.cancel) return; if (!j.ok) throw new Error(j.error || "błąd"); toast("Uruchomiono instalację sterownika – po jej zakończeniu kliknij „Wgraj sterownik z Windows”", "ok", { duration: 10000 }); }
+    catch (e) { toast("Nie udało się uruchomić instalacji: " + e.message, "err", { duration: 8000 }); }
+  };
+  $("#drvWin", c).onclick = () => fetch("/api/openprinters").catch(() => {});
+}
 function margInfo(o) {
   const mg = marginsFor(o), a = mg.area, f = v => String(Math.round(v * 10) / 10).replace(".", ",");
   if (!srv.on) return "Odstęp od krawędzi kartki: " + f(PRINT_GAP) + " mm z lewej i z prawej.";
   if (!a) return "Odstęp od krawędzi kartki: " + f(PRINT_GAP) + " mm z lewej i z prawej · nie udało się odczytać ustawień drukarki.";
+  if (silentFor(o)) { const hw = hwMargins(a); return "Odstęp od krawędzi kartki: <b>" + f(PRINT_GAP) + " mm</b> z każdej strony · DRUKUJ bez okna drukuje według wgranego sterownika „" + esc((prn().drv && prn().drv.driver) || a.name) + "” (marginesy drukarki: lewy " + f(hw.l) + ", górny " + f(hw.t) + ", prawy " + f(hw.r) + ", dolny " + f(hw.b) + " mm) – zawsze tak samo."; }
   return "Odstęp od krawędzi kartki: <b>" + f(PRINT_GAP) + " mm</b> z lewej i z prawej · drukarka „" + esc(a.name) + "”: obszar wydruku od " + f(a.x) + " mm do " + f(a.x + a.w) + " mm (kartka " + f(a.W) + " mm)" +
     (o.autoShift !== false ? " · przesunięcie listy: <b>" + f(mg.auto) + " mm</b>" : " · bez przesunięcia");
 }
@@ -3458,7 +3536,7 @@ function bindPrnFields(root, onChange) {
   const showMarg = async () => { const mEl = $("#prMarg", root); if (!mEl) return; const o = prn(); await loadPrintArea(o); mEl.innerHTML = margInfo(o); };
   const au = $("#prAuto", root); if (au) au.onchange = () => { setPrn({ autoShift: au.checked }); showMarg(); onChange && onChange(); };
   showMarg();
-  if (sel) sel.onchange = () => { setPrn({ printer: sel.value }); showMarg(); onChange && onChange(); };
+  if (sel) sel.onchange = async () => { setPrn({ printer: sel.value }); Object.keys(printAreas).forEach(k => delete printAreas[k]); await showMarg(); onChange && onChange(); if (root.closest && root.closest("#main") && $("#drvCard")) render(); };
   if (cp) cp.onchange = () => { const n = Math.min(20, Math.max(1, parseInt(cp.value, 10) || 1)); cp.value = n; setPrn({ copies: n }); onChange && onChange(); };
   $("#prOrient", root).onclick = e => { const b = e.target.closest("[data-o]"); if (!b) return; setPrn({ orient: b.dataset.o }); $$("#prOrient [data-o]", root).forEach(x => x.classList.toggle("on", x === b)); showMarg(); onChange && onChange(); };
   $("#prFit", root).onchange = e => { setPrn({ fit: e.target.checked }); onChange && onChange(); };

@@ -1,7 +1,11 @@
 ZLECENIA SMT + ZBROJENIE JUKI – HISTORIA ZMIAN
 =============================================
 Każda nowa wersja jest dopisywana NA GÓRZE tego pliku (najnowsza pierwsza).
-Numer wersji widać w programie obok nazwy (np. v1.13.26).
+Numer wersji widać w programie obok nazwy (np. v1.13.27).
+
+v1.13.27 (02.12.2026)
+  - Zbrojenie JUKI – sterownik drukarki: program wgrywa sterownik drukarki z Windows (nazwa, wersja i obszar wydruku A4) i drukuje według niego. DRUKUJ bez okna przekazuje drukarce dokładnie jej marginesy ze sterownika, a strona dokłada resztę do 5,5 mm – każdy wydruk ma ten sam odstęp od brzegu kartki co pierwszy (koniec z ok. 1 cm odstępu przy kolejnych wydrukach).
+  - Ustawienia → Sterownik drukarki: informacje o wgranym sterowniku, ostrzeżenie przy sterowniku ogólnym Windows, przyciski „Wgraj sterownik z Windows”, „Pobierz najnowszy sterownik…” (strona producenta dla podanego modelu, np. MFC-L2862DW), „Zainstaluj pobrany sterownik…” (.exe/.msi/.inf) i „Drukarki w Windows” – na wypadek zmiany drukarki. Przy zmianie drukarki sterownik wgrywa się sam. Wymaga przebudowy ZleceniaSMT.exe.
 
 v1.13.26 (01.12.2026)
   - Szybsze Excel → aplikacja: nowe zlecenia pojawiają się na liście od razu po zapisaniu, a uwagi PSMD, powiązania i statystyki zapisują się dopiero potem; dane z Excela takie same jak przy poprzednim wydruku (powiązania, uwagi PSMD) nie są ponownie przetwarzane (bez czytania dużego pliku Zbrojenia).

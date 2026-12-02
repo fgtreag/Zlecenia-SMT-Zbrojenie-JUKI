@@ -40,12 +40,12 @@ using Microsoft.Web.WebView2.Core;
 #endif
 [assembly: AssemblyProduct("Zlecenia SMT")]
 [assembly: AssemblyDescription("Ewidencja zleceń SMT")]
-[assembly: AssemblyVersion("1.13.26.0")]
-[assembly: AssemblyFileVersion("1.13.26.0")]
+[assembly: AssemblyVersion("1.13.27.0")]
+[assembly: AssemblyFileVersion("1.13.27.0")]
 
 static class Program
 {
-    const string VERSION = "1.13.26";
+    const string VERSION = "1.13.27";
     const string BK_PREFIX = "ZleceniaSMT_kopia_";
     const int BK_KEEP = 10;
 #if ADMIN
@@ -1137,6 +1137,110 @@ static class Program
                 SendJson(res, 200, sb.Append("]}").ToString());
                 return;
             }
+            if (path == "/api/printdriver")
+            {
+                // sterownik drukarki z Windows: nazwa sterownika, wersja, port + obszar wydruku A4 (poziomo i pionowo) – program zapisuje to jako „wgrany sterownik”
+                string pn = (req.QueryString["name"] ?? "").Trim();
+                try
+                {
+                    System.Drawing.Printing.PrinterSettings pset = new System.Drawing.Printing.PrinterSettings();
+                    if (pn.Length > 0) pset.PrinterName = pn;
+                    if (!pset.IsValid) { SendJson(res, 200, "{\"ok\":false,\"error\":\"Drukarka niedostępna\"}"); return; }
+                    string realName = pset.PrinterName, drv = "", port = "", ver = "", date = "", inf = "", mfr = "";
+                    try
+                    {
+                        using (ManagementObjectSearcher q = new ManagementObjectSearcher("SELECT DriverName, PortName FROM Win32_Printer WHERE Name='" + realName.Replace("\\", "\\\\").Replace("'", "\\'") + "'"))
+                            foreach (ManagementObject o in q.Get()) { drv = Convert.ToString(o["DriverName"]) ?? ""; port = Convert.ToString(o["PortName"]) ?? ""; }
+                    }
+                    catch { }
+                    if (drv.Length == 0)
+                    {
+                        try { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Print\Printers\" + realName)) if (k != null) { drv = Convert.ToString(k.GetValue("Printer Driver")) ?? ""; port = Convert.ToString(k.GetValue("Port")) ?? ""; } } catch { }
+                    }
+                    if (drv.Length > 0)
+                    {
+                        foreach (string env in new string[] { "Windows x64", "Windows NT x86", "Windows ARM64" })
+                        {
+                            try
+                            {
+                                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Print\Environments\" + env + @"\Drivers\Version-3\" + drv))
+                                {
+                                    if (k == null) continue;
+                                    ver = Convert.ToString(k.GetValue("DriverVersion")) ?? "";
+                                    date = Convert.ToString(k.GetValue("DriverDate")) ?? "";
+                                    inf = Path.GetFileName(Convert.ToString(k.GetValue("InfPath")) ?? "");
+                                    mfr = Convert.ToString(k.GetValue("Manufacturer")) ?? "";
+                                    break;
+                                }
+                            }
+                            catch { }
+                        }
+                    }
+                    StringBuilder sb = new StringBuilder("{\"ok\":true,\"name\":" + Js(realName) + ",\"driver\":" + Js(drv) + ",\"port\":" + Js(port) + ",\"version\":" + Js(ver) + ",\"date\":" + Js(date) + ",\"inf\":" + Js(inf) + ",\"mfr\":" + Js(mfr));
+                    sb.Append(",\"L\":").Append(AreaJson(realName, true)).Append(",\"P\":").Append(AreaJson(realName, false)).Append('}');
+                    SendJson(res, 200, sb.ToString());
+                }
+                catch (Exception ex) { SendJson(res, 200, "{\"ok\":false,\"error\":" + Js(ex.Message) + "}"); }
+                return;
+            }
+            if (path == "/api/driverpage")
+            {
+                // strona producenta z najnowszym sterownikiem (Brother: wyszukiwarka pobierania na support.brother.com), inna drukarka: wyszukiwanie w internecie
+                string model = (req.QueryString["model"] ?? "").Trim();
+                model = Regex.Replace(model, @"[^\w\- .]", "");
+                string url;
+                if (Regex.IsMatch(model, @"^(MFC|DCP|HL|ADS|PJ|QL|PT)-", RegexOptions.IgnoreCase) || model.ToLowerInvariant().Contains("brother"))
+                    url = "https://support.brother.com/g/b/productsearch.aspx?c=pl&lang=pl&content=dl&q=" + Uri.EscapeDataString(Regex.Replace(model, @"(?i)brother\s*", "").Trim());
+                else url = "https://www.bing.com/search?q=" + Uri.EscapeDataString(model + " sterownik drukarki Windows pobierz");
+                try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
+                SendJson(res, 200, "{\"ok\":true,\"url\":" + Js(url) + "}");
+                return;
+            }
+            if (path == "/api/openprinters")
+            {
+                try { Process.Start(new ProcessStartInfo("ms-settings:printers") { UseShellExecute = true }); }
+                catch { try { Process.Start("control.exe", "printers"); } catch { } }
+                SendJson(res, 200, "{\"ok\":true}");
+                return;
+            }
+            if (path == "/api/installdriver")
+            {
+                // wgranie nowego sterownika: wybór pobranego instalatora (.exe/.msi) albo pliku .inf – Windows zapyta o uprawnienia administratora
+                string picked = null, err = "";
+                Rectangle area = DialogArea(GetForegroundWindow());
+                Thread t = new Thread(delegate ()
+                {
+                    using (Form owner = DialogOwner(area))
+                    using (System.Windows.Forms.Timer ct = CenterDialogSoon(area))
+                    using (OpenFileDialog d = new OpenFileDialog())
+                    {
+                        d.Title = "Wybierz pobrany sterownik drukarki (instalator .exe / .msi albo plik .inf)";
+                        d.Filter = "Sterownik drukarki (*.exe;*.msi;*.inf)|*.exe;*.msi;*.inf|Wszystkie pliki (*.*)|*.*";
+                        try { d.InitialDirectory = DownloadsDir(); } catch { }
+                        if (d.ShowDialog(owner) == DialogResult.OK) picked = d.FileName;
+                    }
+                });
+                t.SetApartmentState(ApartmentState.STA); t.Start(); t.Join();
+                if (picked == null) { SendJson(res, 200, "{\"ok\":false,\"cancel\":true}"); return; }
+                try
+                {
+                    string ext = Path.GetExtension(picked).ToLowerInvariant();
+                    ProcessStartInfo psi;
+                    if (ext == ".inf")
+                    {
+                        psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "pnputil.exe"), "/add-driver \"" + picked + "\" /install");
+                        psi.Verb = "runas"; psi.UseShellExecute = true;
+                    }
+                    else if (ext == ".msi") { psi = new ProcessStartInfo("msiexec.exe", "/i \"" + picked + "\""); psi.UseShellExecute = true; }
+                    else { psi = new ProcessStartInfo(picked); psi.UseShellExecute = true; psi.WorkingDirectory = Path.GetDirectoryName(picked); }
+                    AllowSetForegroundWindow(-1);
+                    Process.Start(psi);
+                    WriteLog("system", "info", "Uruchomiono instalację sterownika drukarki: " + picked);
+                }
+                catch (Exception ex) { err = ex.Message; }
+                SendJson(res, 200, err.Length > 0 ? "{\"ok\":false,\"error\":" + Js(err) + ",\"file\":" + Js(picked) + "}" : "{\"ok\":true,\"file\":" + Js(picked) + "}");
+                return;
+            }
             if (path == "/api/printarea")
             {
                 // obszar, który drukarka potrafi zadrukować na A4 (marginesy sprzętowe w mm, kartka pionowo) – Zbrojenie JUKI dopasowuje do niego listę
@@ -2052,6 +2156,29 @@ static class Program
     {
         using (StreamReader r = new StreamReader(req.InputStream, Encoding.UTF8)) return r.ReadToEnd();
     }
+    // obszar wydruku A4 wg sterownika (mm): papier W×H, obszar x,y,w,h, marginesy sprzętowe hx,hy
+    static string AreaJson(string pn, bool land)
+    {
+        try
+        {
+            System.Drawing.Printing.PrinterSettings pset = new System.Drawing.Printing.PrinterSettings();
+            if (pn.Length > 0) pset.PrinterName = pn;
+            if (!pset.IsValid) return "null";
+            System.Drawing.Printing.PageSettings pg = pset.DefaultPageSettings;
+            try { foreach (System.Drawing.Printing.PaperSize sz in pset.PaperSizes) if (sz.Kind == System.Drawing.Printing.PaperKind.A4) { pg.PaperSize = sz; break; } } catch { }
+            try { pg.Landscape = land; } catch { }
+            RectangleF pa = pg.PrintableArea;
+            double W = pg.PaperSize.Width * 0.254, H = pg.PaperSize.Height * 0.254;
+            if (land) { double tt = W; W = H; H = tt; }
+            double hx = pg.HardMarginX * 0.254, hy = pg.HardMarginY * 0.254;
+            double x = pa.X * 0.254, y = pa.Y * 0.254, w = pa.Width * 0.254, h = pa.Height * 0.254;
+            System.Globalization.CultureInfo ic = System.Globalization.CultureInfo.InvariantCulture;
+            return "{\"name\":" + Js(pset.PrinterName) + ",\"W\":" + W.ToString("0.##", ic) + ",\"H\":" + H.ToString("0.##", ic) +
+                ",\"x\":" + x.ToString("0.##", ic) + ",\"y\":" + y.ToString("0.##", ic) + ",\"w\":" + w.ToString("0.##", ic) + ",\"h\":" + h.ToString("0.##", ic) +
+                ",\"hx\":" + hx.ToString("0.##", ic) + ",\"hy\":" + hy.ToString("0.##", ic) + ",\"landscape\":" + (land ? "true" : "false") + "}";
+        }
+        catch { return "null"; }
+    }
     static void SendJson(HttpListenerResponse res, int code, string text) { Send(res, code, "application/json; charset=utf-8", Utf8.GetBytes(text)); }
     // biblioteka podglądu PDF (pdf.js) wbudowana w exe jako zasób
     static readonly Dictionary<string, byte[]> libCache = new Dictionary<string, byte[]>();
@@ -2339,12 +2466,18 @@ class AppForm : Form
     async void DoPrint(string m)
     {
         string id = "", printer = "", orient = "landscape"; int copies = 1;
+        double mL = 0, mT = 0, mR = 0, mB = 0;   // marginesy (mm) = obszar wydruku z wgranego sterownika – sterownik nic nie przesuwa ani nie zmniejsza
         foreach (string part in m.Split('|'))
         {
             int eq = part.IndexOf('='); if (eq < 0) continue;
             string k = part.Substring(0, eq), v = Uri.UnescapeDataString(part.Substring(eq + 1));
             if (k == "id") id = v; else if (k == "printer") printer = v; else if (k == "orient") orient = v;
             else if (k == "copies") { int.TryParse(v, out copies); if (copies < 1) copies = 1; if (copies > 99) copies = 99; }
+            else if (k == "ml" || k == "mt" || k == "mr" || k == "mb")
+            {
+                double mm; if (double.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out mm) && mm >= 0 && mm <= 30)
+                { if (k == "ml") mL = mm; else if (k == "mt") mT = mm; else if (k == "mr") mR = mm; else mB = mm; }
+            }
         }
         string result;
         try
@@ -2360,7 +2493,7 @@ class AppForm : Form
             SetPS(ps, "PagesPerSide", 1);
             // rozmiar papieru: NIE wymuszamy (wcześniej 8,27 × 11,69 cala) – sterownik traktował to jako papier niestandardowy i zmniejszał
             // cały wydruk do obszaru wydruku (szersze białe pasy po bokach niż przy drukowaniu z okna); teraz papier drukarki (A4), jak w oknie drukowania
-            SetPS(ps, "MarginTop", 0); SetPS(ps, "MarginBottom", 0); SetPS(ps, "MarginLeft", 0); SetPS(ps, "MarginRight", 0);
+            SetPS(ps, "MarginTop", mT / 25.4); SetPS(ps, "MarginBottom", mB / 25.4); SetPS(ps, "MarginLeft", mL / 25.4); SetPS(ps, "MarginRight", mR / 25.4);
             SetPS(ps, "Copies", copies);
             if (printer.Length > 0) SetPS(ps, "PrinterName", printer);
             Color bgWas = wv.DefaultBackgroundColor;

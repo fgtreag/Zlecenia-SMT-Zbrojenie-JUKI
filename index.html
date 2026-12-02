@@ -1876,8 +1876,12 @@ tr.partial td{background-color:rgba(148,163,184,.13)}
    Przy KAŻDEJ zmianie aplikacji: podnieś APP_VERSION i dopisz wpis
    na początek CHANGELOG (pierwszy wpis = AKTUALNA).
    ===================================================================== */
-const APP_VERSION = "1.13.26";
+const APP_VERSION = "1.13.27";
 const CHANGELOG = [
+  { v:"1.13.27", date:"02.12.2026", items:[
+    "Zbrojenie JUKI – sterownik drukarki: program wgrywa sterownik drukarki z Windows (nazwa, wersja i obszar wydruku A4) i drukuje według niego. DRUKUJ bez okna przekazuje drukarce dokładnie jej marginesy ze sterownika, a strona dokłada resztę do 5,5 mm – każdy wydruk ma ten sam odstęp od brzegu kartki co pierwszy (koniec z ok. 1 cm odstępu przy kolejnych wydrukach).",
+    "Ustawienia → Sterownik drukarki: informacje o wgranym sterowniku, ostrzeżenie przy sterowniku ogólnym Windows, przyciski „Wgraj sterownik z Windows”, „Pobierz najnowszy sterownik…” (strona producenta dla podanego modelu, np. MFC-L2862DW), „Zainstaluj pobrany sterownik…” (.exe/.msi/.inf) i „Drukarki w Windows” – na wypadek zmiany drukarki. Przy zmianie drukarki sterownik wgrywa się sam. Wymaga przebudowy ZleceniaSMT.exe."
+  ]},
   { v:"1.13.26", date:"01.12.2026", items:[
     "Szybsze Excel → aplikacja: nowe zlecenia pojawiają się na liście od razu po zapisaniu, a uwagi PSMD, powiązania i statystyki zapisują się dopiero potem; dane z Excela takie same jak przy poprzednim wydruku (powiązania, uwagi PSMD) nie są ponownie przetwarzane (bez czytania dużego pliku Zbrojenia).",
     "Makro Excela (moduł 1.13.26): niezmienione od poprzedniego wysyłania (w tej sesji Excela) uwagi PSMD, powiązania, elementy i uwagi z historii nie są wysyłane ponownie – mniejszy plik, szybszy wydruk i szybsze pojawienie się zleceń. Wymaga ponownego zaimportowania ZleceniaSMT.bas."
@@ -6409,7 +6413,7 @@ const HELP = [
     <li><b>Uwagi PSMD</b> pod nagłówkiem (duża czcionka) pochodzą z zakładki Uwagi PSMD (wklejane z Excela albo wysyłane makrem Drukuj).</li></ul>` },
   { id: "zb-print", t: "Zbrojenie JUKI – drukowanie i wysyłanie zleceń", h: `
     <ul><li><b>DRUKUJ</b> – okno z wyborem arkuszy, drukarką, orientacją, <b>Dopasuj do strony</b> (cała lista na jednej kartce, czcionka nie mniejsza niż 11 pt) i listą zleceń do wysłania do Zlecenia SMT.</li>
-    <li><b>Pierwszy wydruk</b> na komputerze idzie przez okno drukowania (jak w Edge); potem program pyta, czy zapamiętać drukarkę – następne DRUKUJ drukuje od razu na niej, tak samo jak z okna (5,5 mm od krawędzi kartki). <b>Ustaw drukowanie od nowa</b> w Ustawieniach → Drukowanie.</li>
+    <li><b>Pierwszy wydruk</b> na komputerze idzie przez okno drukowania (jak w Edge); potem program pyta, czy zapamiętać drukarkę – następne DRUKUJ drukuje od razu na niej, tak samo jak z okna (5,5 mm od krawędzi kartki) – według <b>wgranego sterownika drukarki</b> (Ustawienia → Sterownik drukarki: wgranie sterownika z Windows, pobranie najnowszego ze strony producenta, instalacja pobranego, przy zmianie drukarki). <b>Ustaw drukowanie od nowa</b> w Ustawieniach → Drukowanie.</li>
     <li><b>Wysyłanie zleceń:</b> zaznaczone zlecenia trafiają do Zlecenia SMT ze statusem <b>Wydrukowano listy</b>. Zlecenie, które w Zlecenia SMT jest <b>Wstrzymane</b>, jest od razu zaznaczone do wysłania (kontynuacja). Wysłane zlecenia od razu trafiają do nowego joba (grupy).</li>
     <li>Po wydruku (DRUKUJ albo Tylko drukuj – nie przy „Tylko wyślij”): zużycie materiałów zapisuje się do zakładki Stany, elementy (TotalComponent) do Statystyk, a PSMD joba znikają z <b>Joby do przygotowania</b> (program szuka po numerze PSMD wydruków zrobionych po dodaniu joba do listy – w Zbrojeniu JUKI i makrem Excela).</li>
     <li><b>Tylko wyślij</b> – wysyła zlecenia bez drukowania; <b>PDF</b> – zapisuje arkusze do pliku PDF; <b>Podgląd</b> – jak będzie wyglądać kartka.</li></ul>` },
