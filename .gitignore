@@ -22,6 +22,11 @@ zbrojenie-dane.json
 zbrojenie-instrukcja.json
 zbrojenie-zuzycie.json
 zbrojenie-stan/
+zbrojenie-historia.json
+zlecenia-panasonic-*.json
+panasonic-dane.json
+panasonic-stany.json
+skrzynka-panasonic/
 skrzynka/
 kopie/
 historia-zapisow/

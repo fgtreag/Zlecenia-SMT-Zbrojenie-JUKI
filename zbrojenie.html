@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl" data-theme="dark">
 <head>
+<script>/* motyw od razu jak w głównym oknie (bez mignięcia przy przełączaniu grup) */try{if(window.parent&&window.parent!==window){var _t=window.parent.document.documentElement.dataset.theme;if(_t)document.documentElement.dataset.theme=_t;}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zbrojenie JUKI</title>
@@ -171,10 +172,33 @@ body.tools #jobPill,body.tools #presPill,body.tools #stockPill{display:none!impo
 .bom-list tr.bad td{background:rgba(220,38,38,.14)}
 .bom-list tr.bad td.len{color:#dc2626;font-weight:800}
 .bom-list tr.mv td{background:rgba(37,99,235,.10)}
-.bom-in{width:100%;min-width:220px;border:1px solid transparent;background:transparent;color:var(--text);font:inherit;font-weight:700;padding:4px 6px;border-radius:6px}
+.bom-list .bom-sym{font-weight:700;overflow-wrap:anywhere;word-break:break-all;white-space:normal}
+.qty-miss{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(239,68,68,.55);background:var(--red-soft);color:#f87171;font:800 12.5px inherit;font-weight:800;font-size:12.5px;letter-spacing:.3px;padding:3px 10px;border-radius:8px;cursor:pointer;animation:missPulse 2.2s ease-in-out infinite;white-space:nowrap}
+.qty-miss::before{content:"✎"}
+button.qty-miss:hover{background:rgba(239,68,68,.25);color:#fff}
+[data-theme="light"] .qty-miss{color:#dc2626}
+[data-theme="light"] button.qty-miss:hover{color:#fff;background:#dc2626}
+@keyframes missPulse{50%{box-shadow:0 0 0 3px rgba(239,68,68,.18)}}
+.bom-sh{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;color:var(--text);font:inherit;font-weight:800;padding:3px 8px;border-radius:8px;cursor:pointer;max-width:100%;text-align:left;overflow-wrap:anywhere}
+.bom-sh::after{content:"✎";font-weight:400;color:var(--muted);font-size:12px}
+.bom-sh:hover{border-color:var(--border2);background:var(--bg2)}
+.bom-fbtn{display:inline-flex;align-items:center;gap:8px;margin-left:auto;border:1px solid rgba(239,68,68,.5);background:var(--card);color:#f87171;font:inherit;font-size:13.5px;font-weight:800;padding:7px 14px;border-radius:99px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.bom-fbtn .cn{background:var(--red);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
+.bom-fbtn:hover{background:var(--red-soft)}
+.bom-fbtn.on{background:var(--red);color:#fff;box-shadow:0 0 0 3px var(--red-soft)}
+.bom-fbtn.on .cn{background:#fff;color:var(--red)}
+.bom-fbtn.zero{border-color:var(--border2);color:var(--muted)}
+.bom-fbtn.zero .cn{background:var(--green)}
+[data-theme="light"] .bom-fbtn{color:#dc2626}
+[data-theme="light"] .bom-fbtn.on{color:#fff}
+.bom-fbtn.zero.on{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 0 0 3px var(--green-soft)}.bom-fbtn.zero.on .cn{background:#fff;color:var(--green)}
+.bom-list{table-layout:fixed;width:100%}.bom-list th:nth-child(1){width:44px}.bom-list th:nth-child(2){width:28%}.bom-list th:nth-child(3){width:24%}.bom-list th:nth-child(4){width:80px}.bom-list th:nth-child(5){width:auto}
+.bom-filter{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;margin-left:12px}
+.bom-in{width:100%;min-width:300px;box-sizing:border-box;border:1px solid var(--border2);background:var(--bg2);color:var(--text);font:inherit;font-weight:700;padding:4px 6px;border-radius:6px}
 .bom-in:hover{border-color:var(--border2)}
 .bom-in:focus{outline:none;border-color:var(--accent);background:var(--bg2)}
 .bom-was{font-size:11.5px;color:var(--muted);padding-left:7px}
+.bom-in.empty-lk{font-weight:500}
 @media (max-width:1100px){.bom-wrap{grid-template-columns:1fr}}
 /* pasek postępu importu */
 .ip-steps{display:flex;flex-direction:column;gap:4px;margin-top:10px}
@@ -187,7 +211,7 @@ body.tools #jobPill,body.tools #presPill,body.tools #stockPill{display:none!impo
 .tab.on .cnt.red{background:var(--red);color:#fff}
 
 main{flex:1;min-height:0;overflow:auto;position:relative}
-.view{padding:18px 20px 40px;animation:fadeUp .35s var(--ease)}
+.view{padding:18px 20px 40px}   /* bez animacji wejścia – przełączanie zakładek i grup bez migania */
 .view.noanim{animation:none}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
@@ -299,6 +323,19 @@ main{flex:1;min-height:0;overflow:auto;position:relative}
 .zs .hd .zp{display:flex;align-items:center;gap:1px}
 .zs .hd .zp>i{font-style:normal;font-weight:800;color:#000;padding-right:1px}
 .zs .hd .zp>input{flex:1;min-width:0}
+/* kilka zleceń w jednej komórce ZLECENIE: „M45678 (60szt)” jedno pod drugim + przycisk „+” */
+.zs .hd .zpw{display:flex;align-items:center;gap:4px}
+.zs .hd .zpw>.zp,.zs .hd .zpw>.mlist{flex:1;min-width:0}
+.zs .hd .mlist>div{white-space:nowrap;line-height:1.2}
+.zs .hd .mplus{flex:none;width:24px;height:24px;border-radius:7px;border:1px solid #2563eb;background:#fff;color:#2563eb;font:800 17px/1 Arial,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0}
+.zs .hd .mplus:hover{background:#2563eb;color:#fff}
+.mo-row{display:grid;grid-template-columns:28px minmax(0,1fr) 140px 36px;gap:8px;align-items:center;margin-bottom:8px}
+.mo-row .mo-n{color:var(--muted);font-weight:700;text-align:right}
+.mo-row .pfx input{width:100%;border:1px solid var(--border2);background:var(--bg2);padding:0 12px;outline:none;letter-spacing:.04em}
+.mo-row .pfx input,.mo-row input.mo-q{height:40px;font-size:16px;font-weight:700}
+.mo-row input.mo-q{width:100%;border:1px solid var(--border2);background:var(--bg2);border-radius:10px;padding:0 12px;outline:none;text-align:right}
+.mo-row input.bad{border-color:var(--red)!important}
+.mo-sum{display:flex;justify-content:flex-end;gap:8px;font-weight:700;margin-top:4px}
 .zs .hd input::placeholder{color:#b08a77;font-weight:400}
 .zs .sgn{display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap;flex-wrap:wrap}
 .zs .sgn .n{margin-left:8px}
@@ -387,6 +424,8 @@ main{flex:1;min-height:0;overflow:auto;position:relative}
 .bm-lab{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
 .bm-g{min-width:0;position:relative}.bm-name{font-weight:700;font-size:14px;padding:9px 11px;border-radius:10px;background:var(--bg);border:1px dashed var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:62px}
 .bm-len{position:absolute;right:8px;bottom:8px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--card2);color:var(--muted)}.bm-len.over{background:var(--red);color:#fff}
+.bf-name{white-space:normal;word-break:break-all;overflow:visible;text-overflow:clip;padding-right:62px;min-height:20px}
+.bf-row{align-items:center}.bf-row .bm-arr{padding-bottom:0;padding-top:18px}
 .bm-arr{font-size:20px;font-weight:800;color:var(--muted);text-align:center;padding-bottom:9px}
 .bm-s{display:block;margin:0}.bm-in{width:100%;box-sizing:border-box;padding:9px 11px;font-size:14px;font-weight:600;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);outline:none}
 .bm-in:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}.bm-row.bad .bm-in{border-color:var(--red)}
@@ -587,7 +626,7 @@ body:has(.overlay) .toast{max-width:340px}
     <button class="pill pres-pill" id="presPill" style="display:none"></button>
     <div class="pill" id="stockPill" title="Plik stanów magazynowych – kliknij, aby otworzyć zakładkę Stany magazynowe" style="cursor:pointer"><span class="dot"></span><span id="stockTxt">Brak stanów</span></div>
     <div class="pill" id="jobPill" title="Wczytany JOB CSV"><span class="dot"></span><span id="jobTxt">Brak joba</span></div>
-    <button class="pill" id="smtPill" title="Połączenie z aplikacją Zlecenia SMT (skrzynka) – kliknij, aby otworzyć Zlecenia SMT"><span class="dot"></span><span id="smtTxt">Zlecenia SMT</span></button>
+    <button class="pill" id="smtPill" title="Połączenie z aplikacją Zlecenia SMT JUKI (skrzynka) – kliknij, aby otworzyć Zlecenia SMT JUKI"><span class="dot"></span><span id="smtTxt">Zlecenia SMT JUKI</span></button>
     <div class="seg theme-seg" id="themeSeg" title="Wygląd aplikacji">
       <button data-th="dark" title="Tryb ciemny"></button><button data-th="light" title="Tryb jasny"></button><button data-th="auto" title="Jak w systemie Windows">Auto</button>
     </div>
@@ -615,7 +654,7 @@ body:has(.overlay) .toast{max-width:340px}
    • arkusz dla każdej maszyny; numer zlecenia, ilość, szablon i formatkę wpisuje się na każdym arkuszu (RX, 2070, 2080) – dane są wspólne
    • DRUKUJ → wydruk + zlecenia wysłane do Zlecenia SMT (folder „skrzynka”, ten sam format co makro Excela)
    ===================================================================== */
-const APP_VERSION = "1.13.27";
+const APP_VERSION = "1.15.10";
 // 2 w 1: Zbrojenie JUKI działa jako zakładka w oknie Zlecenia SMT (ramka) – okno, drukowanie i motyw należą do Zlecenia SMT
 const EMBED = (() => { try { return window.parent !== window && /[?&]embed=1/.test(location.search) && !!window.parent.document; } catch (e) { return false; } })();
 const WV = (() => { try { return EMBED ? (window.parent.chrome && window.parent.chrome.webview) || null : (window.chrome && window.chrome.webview) || null; } catch (e) { return null; } })();
@@ -694,6 +733,41 @@ async function setDigits(n) {
 }
 let stockMap = new Map();
 const srv = { on: false, pc: "", user: "", dir: "", version: "" };
+/* v1.15.5 – okno wyboru pliku / folderu w stylu programu (wspólne, z głównego okna – nad całym programem) */
+const fsT = () => { try { const T = window.top; return T && T !== window && T.fsBrowse && T.fsOK && T.fsOK() ? T : null; } catch (e) { return null; } };
+async function fsReadF(r) { const x = await fetch("/api/fs/read?path=" + encodeURIComponent(r.path), { cache: "no-store" }); if (!x.ok) { let m = "błąd " + x.status; try { m = (await x.json()).error || m; } catch (e) {} throw new Error(m); } return new File([await x.arrayBuffer()], r.name); }
+const fsTop = fsT;
+// zapis (eksport) pliku: okno programu → wybór folderu → zapis przez program; zwraca pełną ścieżkę, null = anulowano, undefined = okno niedostępne
+async function fsSaveBlob(blob, name, key, enc) {
+  const T = fsTop(); if (!T) return undefined;
+  const ext = (String(name).match(/\.(\w+)$/) || [, "plik"])[1].toLowerCase();
+  const r = await T.fsBrowse({ mode: "folder", title: "Zapisz plik „" + name + "” – wybierz folder", okText: "Zapisz tutaj", key: key || "save:" + ext, startPlace: "dl" });
+  if (!r) return null;
+  const x = await fetch("/api/fs/write?dir=" + encodeURIComponent(r.dir) + "&name=" + encodeURIComponent(name) + (enc ? "&enc=" + enc : ""), { method: "POST", body: blob });
+  let j = {}; try { j = await x.json(); } catch (e) {}
+  if (!x.ok) throw new Error(j.error || ("błąd " + x.status));
+  return j.path;
+}
+// undefined = okno programu niedostępne (zwykłe okno Windows), null = anulowano
+async function fsPick(o) { const T = fsT(); if (!T) return undefined; const r = await T.fsBrowse(o); if (!r) return null; if (o.mode === "folder") return r; return { file: await fsReadF(r), dir: r.dir, path: r.path, name: r.name }; }
+function fsAcceptExt(acc) {
+  const out = []; String(acc || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean).forEach(a => {
+    if (a === "image/*") out.push("png", "jpg", "jpeg", "gif", "bmp", "webp"); else if (a[0] === ".") out.push(a.slice(1)); else if (a === "application/pdf") out.push("pdf"); else if (/zip/.test(a)) out.push("zip"); });
+  return out;
+}
+document.addEventListener("click", e => {
+  const inp = e.target;
+  if (!(inp instanceof HTMLInputElement) || inp.type !== "file" || inp.dataset.native) return;
+  const T = fsT(); if (!T) return;
+  e.preventDefault();
+  const ext = fsAcceptExt(inp.getAttribute("accept"));
+  T.fsBrowse({ mode: "file", ext: ext, title: inp.dataset.title || ("Wybierz plik" + (ext.length ? " (" + ext.map(x => "." + x).join(", ") + ")" : "")), key: "inp:" + location.pathname + ":" + (inp.id || inp.getAttribute("accept") || "x") }).then(async r => {
+    if (!r) { if (inp.oncancel) try { inp.oncancel(); } catch (er) {} return; }
+    try { const f = await fsReadF(r); const dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files; inp.dispatchEvent(new Event("change", { bubbles: true })); }
+    catch (er) { toast("Nie udało się wczytać pliku: " + er.message, "err"); }
+  });
+}, true);
+
 
 const Store = {
   async ping() {
@@ -1235,13 +1309,20 @@ function askStock(next) {
   const go = () => { if (!done) { done = true; if (next) next(); } };
   md.onclose = () => { if (!afterStock && !md._paste) go(); };
   $("[data-keep]", md.el).onclick = () => md.close();
-  $("[data-file]", md.el).onclick = () => { afterStock = go; md.close(); pickFile("stock"); if (!(srv.on && S.paths && S.paths.stock)) setTimeout(() => { window.addEventListener("focus", function f() { window.removeEventListener("focus", f); setTimeout(() => { if (afterStock === go && !$("#fileStock").files.length) { afterStock = null; go(); } }, 800); }); }, 100); };
+  $("[data-file]", md.el).onclick = () => { afterStock = go; md.close(); pickFile("stock"); if (!fsT() && !(srv.on && S.paths && S.paths.stock)) setTimeout(() => { window.addEventListener("focus", function f() { window.removeEventListener("focus", f); setTimeout(() => { if (afterStock === go && !$("#fileStock").files.length) { afterStock = null; go(); } }, 800); }); }, 100); };
   setTimeout(() => $("[data-file]", md.el).focus(), 50);
 }
 // wybór pliku: JOB i stany – okno Windows startujące w folderze z Ustawień (gdy ustawiony), reszta – zwykłe okno
 async function pickFile(kind) {
   const dir = (S.paths && S.paths[kind]) || "";
   const ttl = { job: "Wybierz plik JOB (CSV)", stock: "Wybierz plik stanów magazynowych (CSV)", bom: "Wybierz plik CSV z JUKI (CSV_Excel z PM)", notes: "Wybierz plik uwag PSMD (CSV)", links: "Wybierz plik powiązań (CSV)" }[kind] || "Wybierz plik CSV";
+  if (fsT()) {
+    try {
+      const r = await fsPick({ mode: "file", ext: ["csv", "txt"], title: ttl, start: dir, key: "zb:" + kind });
+      if (!r) { if (kind === "stock" && afterStock) { const f = afterStock; afterStock = null; f(); } return; }
+      return importFile(r.file, kind);
+    } catch (e) { toast("Nie udało się wczytać pliku: " + e.message, "err"); return; }
+  }
   if (srv.on) {
     try {
       const r = await fetch("/api/pickfile?dir=" + encodeURIComponent(dir) + "&title=" + encodeURIComponent(ttl), { cache: "no-store" });
@@ -1542,6 +1623,51 @@ function pwbOf(qty, formatka) {
   return Number.isInteger(v) ? String(v) : v.toFixed(3).replace(".", ",");
 }
 function ord(no) { if (!S.orders[no]) S.orders[no] = { nr: "", qty: "" }; return S.orders[no]; }
+// kilka zleceń na jeden program (przycisk „+” w komórce ZLECENIE): o.multi = [{nr, qty}, …] – na arkuszu „M45678 (60szt)” jedno pod drugim,
+// przy DRUKUJ każde idzie do Zlecenia SMT JUKI osobno ze swoją ilością; o.qty = suma (PWB, zużycie), o.nr = pierwsze zlecenie
+const multiOf = o => !!(o && Array.isArray(o.multi) && o.multi.length > 1);
+const multiHTML = o => '<div class="mlist">' + o.multi.map(x => '<div>' + esc(x.nr) + ' (' + esc(x.qty) + 'szt)</div>').join("") + '</div>';
+const plusBtn = no => '<button class="mplus" type="button" data-mplus="' + no + '" title="Kilka zleceń na ten program – wpisz numery i ilości">+</button>';
+function openMultiOrders(no) {
+  const p = S.job && S.job.programs.find(x => x.no === no); if (!p) return;
+  const o = ord(no);
+  const rows = multiOf(o) ? o.multi.map(x => ({ nr: mCut(x.nr), qty: String(x.qty) })) : [{ nr: mCut(o.nr), qty: o.qty || "" }];
+  if (rows.length < 2) rows.push({ nr: "", qty: "" });
+  const md = modal('<div class="mh"><h3>Kilka zleceń – ' + esc(progLabel(p)) + '</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb">' +
+    '<div class="help" style="margin-bottom:10px">Wpisz numery zleceń i ilości. Na arkuszu pojawią się jedno pod drugim, np. <b>M45678 (60szt)</b>, a przy <b>DRUKUJ</b> każde zlecenie trafi do Zlecenia SMT JUKI osobno ze swoją ilością.</div>' +
+    '<div id="moRows"></div><div class="mo-sum"><button class="btn sm" id="moAdd" type="button">+ Dodaj zlecenie</button><span style="flex:1"></span><span>Razem: <b id="moSum">0</b> szt.</span></div></div>' +
+    '<div class="mf"><button class="btn" data-x>Anuluj</button><button class="btn primary" data-ok>Zapisz</button></div>');
+  const box = $("#moRows", md.el);
+  const draw = () => {
+    box.innerHTML = rows.map((r, i) => '<div class="mo-row"><span class="mo-n">' + (i + 1) + '.</span><div class="pfx"><i>M</i><input data-mi="' + i + '" value="' + esc(r.nr) + '" inputmode="numeric" spellcheck="false" autocomplete="off" placeholder="' + "x".repeat(CFG.digits) + '"></div>' +
+      '<input class="mo-q" data-mq="' + i + '" value="' + esc(r.qty) + '" inputmode="numeric" autocomplete="off" placeholder="ilość"><button class="x" type="button" data-mdel="' + i + '" title="Usuń">' + ICON.close + '</button></div>').join("");
+    sum();
+  };
+  const sum = () => { $("#moSum", md.el).textContent = rows.reduce((a, r) => a + (Number(r.qty) || 0), 0); };
+  box.addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset.mi != null) { const c = mCut(t.value).slice(0, CFG.digits); if (c !== t.value) t.value = c; rows[t.dataset.mi].nr = c; t.classList.remove("bad"); }
+    if (t.dataset.mq != null) { const c = t.value.replace(/\D/g, ""); if (c !== t.value) t.value = c; rows[t.dataset.mq].qty = c; t.classList.remove("bad"); sum(); }
+  });
+  box.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return; e.preventDefault();
+    const t = e.target, all = $$("input", box), i = all.indexOf(t);
+    if (i === all.length - 1) { rows.push({ nr: "", qty: "" }); draw(); $$("input", box)[all.length].focus(); } else if (i >= 0) all[i + 1].focus();
+  });
+  box.addEventListener("click", e => { const b = e.target.closest("[data-mdel]"); if (!b) return; rows.splice(Number(b.dataset.mdel), 1); if (!rows.length) rows.push({ nr: "", qty: "" }); draw(); });
+  $("#moAdd", md.el).onclick = () => { rows.push({ nr: "", qty: "" }); draw(); const ins = $$("[data-mi]", box); ins[ins.length - 1].focus(); };
+  draw(); setTimeout(() => { const f = $("[data-mi]", box); if (f) f.focus(); }, 40);
+  $("[data-ok]", md.el).onclick = () => {
+    const use = rows.filter(r => r.nr || r.qty); let bad = false;
+    use.forEach(r => { const i = rows.indexOf(r); if (r.nr.length !== CFG.digits) { $('[data-mi="' + i + '"]', box).classList.add("bad"); bad = true; } if (!(Number(r.qty) > 0)) { $('[data-mq="' + i + '"]', box).classList.add("bad"); bad = true; } });
+    if (bad) { toast("Uzupełnij numer zlecenia (M + " + CFG.digits + " cyfr) i ilość w zaznaczonych polach", "warn"); return shake(md.el); }
+    const list = use.map(r => ({ nr: "M" + r.nr, qty: String(Number(r.qty)) }));
+    if (list.length > 1) { o.multi = list; o.nr = list[0].nr; o.qty = String(list.reduce((a, r) => a + Number(r.qty), 0)); }
+    else { delete o.multi; o.nr = list.length ? list[0].nr : ""; o.qty = list.length ? list[0].qty : ""; }
+    md.close(); saveLocal(); render(); setStatus();
+    if (list.length > 1) toast(progLabel(p) + ": " + list.length + " zlecenia – " + list.map(x => x.nr + " (" + x.qty + "szt)").join(", "), "ok", { duration: 5000 });
+  };
+}
 
 /* =====================================================================
    RENDER
@@ -1586,10 +1712,101 @@ async function goTab(tab) { const b = { dataset: { tab: tab } }; const was = S.t
 // podzakładki w Ustawieniach (jak w Zlecenia SMT)
 // jedna instrukcja dla całego programu (w Zlecenia SMT → Ustawienia → Instrukcja); dawna edytowalna instrukcja Zbrojenia = „Dodatkowe opisy”
 const setSubNav = () => '<div class="subnav">' + [["settings", "⚙ Ustawienia"]].concat(EMBED ? [["manual", "📖 Instrukcja"], ["doc", "📝 Dodatkowe opisy"]] : [["doc", "📖 Instrukcja"]]).map(([k, l]) => '<button class="' + (S.tab === k ? "on" : "") + '" data-stab="' + k + '">' + l + '</button>').join("") + '</div>';
+/* ---------- szukanie sita w grupie Sita (po PCB / OBWODZIE i stronie: PSMD…B = Bottom, PSMD…T = Top) ----------
+   pomija wiersze oznaczone kolorem (do chowania – żółty, schowane – czerwony, inne kolory) i bierze najnowsze pasujące sito */
+let SITA = null, sitaRev = null, sitaAt = 0;
+async function loadSita(force) {
+  if (!srv.on) return SITA;
+  if (!force && SITA && Date.now() - sitaAt < 4000) return SITA;
+  try {
+    const rv = await (await fetch("/api/revs", { cache: "no-store" })).json();
+    if (!force && SITA && rv.sita === sitaRev) { sitaAt = Date.now(); return SITA; }
+    const r = await fetch("/api/file?name=sita", { cache: "no-store" }); if (!r.ok) return SITA;
+    const t = (await r.text()).trim(); SITA = t && t !== "null" ? JSON.parse(t) : null; sitaRev = rv.sita; sitaAt = Date.now();
+  } catch (e) {}
+  return SITA;
+}
+function sitaMarked(r, st) {
+  const f = k => String(((st || [])[(r.s || [])[k]] || {}).fill || "").toUpperCase();
+  return [0, 1, 2, 3].some(k => { const v = f(k); return v && v !== "FFFFFF" && !(k === 0 && v === "E6E6E6"); });
+}
+// strona płytki z nazwy PSMD / OBWODU: B = Bottom, T = Top, "" = nie wiadomo
+function sitaSide(s) {
+  s = String(s || "").toUpperCase().replace(/\s+/g, "").replace(/V\d+$/, "");
+  if (/(BOT|BOTTOM)$/.test(s) || /_B$/.test(s) || /\dB$/.test(s)) return "B";
+  if (/TOP$/.test(s) || /_T$/.test(s) || /\dT$/.test(s)) return "T";
+  return "";
+}
+const sitaRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// warianty nazwy płytki: „P548v1_B” → P548.1, P548V1; „ET0146-4” → ET0146-4
+function sitaPcbs(pcb) {
+  let s = String(pcb || "").trim().toUpperCase().replace(/[–—]/g, "-").replace(/\s+/g, "");
+  const out = [], add = x => { if (x && x.length >= 2 && !out.includes(x)) out.push(x); };
+  const base = s.replace(/_(B|T|BOT|BOTTOM|TOP)$/, "");
+  [s, base].forEach(x => { add(x.replace(/^(.*\d)V(\d+)$/, "$1.$2")); add(x); });
+  return out;
+}
+function findSito(pcb, psmd) {
+  if (!SITA || !Array.isArray(SITA.rows) || !String(pcb || "").trim()) return null;
+  const side = sitaSide(psmd) || sitaSide(pcb), cands = sitaPcbs(pcb), st = SITA.styles || [];
+  const hits = [];
+  SITA.rows.forEach((r, i) => {
+    if (!r.a || !String(r.b || "").trim() || sitaMarked(r, st)) return;
+    const d = " " + String(r.b).toUpperCase().replace(/[–—]/g, "-").replace(/\s+/g, " ") + " ";
+    const ok = cands.some(c => new RegExp("(^|[^A-Z0-9])" + sitaRe(c) + "(?![A-Z0-9]|\\.\\d|-\\d)").test(d));
+    if (!ok) return;
+    const sB = /(^|[^A-Z])(BOT|BOTTOM)([^A-Z]|$)/.test(d), sT = /(^|[^A-Z])TOP([^A-Z]|$)/.test(d);
+    hits.push({ i: i, a: r.a, b: r.b, c: r.c || "", side: sB && !sT ? "B" : sT && !sB ? "T" : "" });
+  });
+  if (!hits.length) return null;
+  let pick;
+  if (side) pick = hits.filter(h => h.side === side); else pick = hits.filter(h => !h.side);
+  if (!pick.length && side) pick = hits.filter(h => !h.side);          // sito jednostronne (bez Top / Bottom w opisie)
+  if (!pick.length) return null;                                          // nie wiadomo, która strona – nie zgadujemy
+  const h = pick[pick.length - 1];                                        // najnowsze (najdalej na liście)
+  return { spj: String(h.a).trim(), opis: h.b, uwagi: h.c };
+}
+// pytanie po wpisaniu PCB / OBWODU: „Znaleziono sito SPJ… – opis – uwagi” → Dodaj sito / Pomiń
+const sitaAsked = new Set();
+function offerSito(h, psmd) {
+  return new Promise(res => {
+    const m = modal('<div class="mh"><h3>Znaleziono sito w grupie Sita</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb">' +
+      '<div class="help" style="margin-bottom:10px">Dla <b>' + esc(psmd) + '</b> pasuje sito z listy Sita (wiersz bez oznaczenia kolorem):</div>' +
+      '<div style="display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline;padding:14px 16px;border:1px solid var(--border2);border-radius:12px;background:var(--bg2)">' +
+      '<span class="help">Sito</span><b style="font-size:22px;letter-spacing:.3px">' + esc(h.spj) + '</b>' +
+      '<span class="help">Opis</span><b>' + esc(h.opis || "—") + '</b>' +
+      '<span class="help">Uwagi</span><span>' + esc(h.uwagi || "—") + '</span></div>' +
+      '<div class="help" style="margin-top:10px">Dodać to sito do programu?</div></div>' +
+      '<div class="mf"><span class="sp"></span><button class="btn" data-skip>Pomiń</button><button class="btn primary" data-ok>Dodaj sito</button></div>');
+    let done = false; m.onclose = () => { if (!done) res(false); };
+    m.el.querySelector("[data-ok]").onclick = () => { done = true; m.close(); res(true); };
+    m.el.querySelector("[data-skip]").onclick = () => { done = true; m.close(); res(false); };
+    setTimeout(() => m.el.querySelector("[data-ok]").focus(), 40);
+  });
+}
+
+// brakujący szablon (sito): gdy jest PCB, a w grupie Sita jest pasujące (nieoznaczone) sito – wpisuje się samo
+const sitaTried = new Set();
+async function jukiSitaAuto() {
+  if (TOOLS || !S.job || !srv.on) return;
+  const need = S.job.programs.map(p => ({ p: p, v: pv(p.psmd) })).filter(x => !x.v.szablon && x.v.pcb && !sitaTried.has(x.p.psmd + "|" + x.v.pcb));
+  if (!need.length) return;
+  await loadSita(); if (!SITA) return;
+  const done = [];
+  for (const x of need) {
+    sitaTried.add(x.p.psmd + "|" + x.v.pcb);
+    const h = findSito(x.v.pcb, x.p.psmd); if (!h) continue;
+    try { await upsertNote(x.p.psmd, { szablon: spjFull(h.spj) }); done.push(x.p.psmd + " → " + h.spj); } catch (e) {}
+  }
+  if (done.length) { toast("Szablon (sito) z grupy Sita wpisany automatycznie: " + done.join(", "), "ok", { duration: 8000 }); try { if (window.parent && window.parent !== window && window.parent.log) window.parent.log("sita", "[Zbrojenie JUKI] Uzupełniono szablon z grupy Sita: " + done.join(", ")); } catch (e) {} render(); }
+}
 // brak szablonu (sita), PCB albo formatki dla programu → przy wejściu na arkusz RX okno do uzupełnienia
 const MISS_F = [["szablon", "Szablon (sito)"], ["pcb", "PCB"], ["formatka", "Formatka"]];
 function missingInfo() { return S.job ? S.job.programs.map(p => ({ p: p, v: pv(p.psmd) })).map(x => Object.assign(x, { miss: MISS_F.filter(f => !x.v[f[0]]).map(f => f[0]) })).filter(x => x.miss.length) : []; }
-function checkMissing() {
+function checkMissing() { jukiSitaAuto().catch(() => {}).then(checkMissing0); }
+let sitaAutoT = null;
+function jukiSitaSoon() { clearTimeout(sitaAutoT); sitaAutoT = setTimeout(() => jukiSitaAuto().catch(() => {}), 700); }
+function checkMissing0() {
   if (TOOLS || !S.job || $(".overlay") || !/^m\d/.test(S.tab || "") || !canEditMachine(Number(S.tab.slice(1))) || (SH.cfg && SH.cfg.noFillOther && Number(S.tab.slice(1)) !== editableMachineNo()) || S.skipMiss === S.job.at) return;
   const ms = missingInfo(); if (ms.length) openFillDialog();
 }
@@ -1606,6 +1823,13 @@ function openFillDialog() {
         '</div><label class="fld"><span>Uwagi produkcyjne – każda w nowej linii</span><textarea data-ff="notes" rows="3" spellcheck="false">' + esc(((SH.pnotes && SH.pnotes.map && SH.pnotes.map[k]) || []).join("\n")) + '</textarea></label></div>'; }).join("") +
     '<label class="nt-sw" style="margin-top:4px"><input type="checkbox" id="fdSkip"> Nie pytaj więcej dla tego joba</label>' +
     '</div><div class="mf"><button class="btn" data-later>Później</button><button class="btn primary" data-save>Zapisz</button></div>', true);
+  // szablon z grupy Sita po wpisaniu PCB (gdy pole szablonu jest puste)
+  loadSita().then(() => $$("[data-fp]", md.el).forEach(box => {
+    const pi = $('[data-ff="pcb"]', box), si = $('[data-ff="szablon"]', box); if (!pi || !si) return;
+    // po wpisaniu PCB (wyjście z pola / Enter) – okienko z propozycją sita (Dodaj / Pomiń)
+    const look = async () => { const pc = pi.value.trim(); if (!pc || si.value.trim() || sitaAsked.has(box.dataset.fp + "|" + pc)) return; const h = findSito(pc, box.dataset.fp); if (!h) return; sitaAsked.add(box.dataset.fp + "|" + pc); sitaTried.add(box.dataset.fp + "|" + pc); if (await offerSito(h, box.dataset.fp)) { si.value = spjCut(h.spj); si.title = "Z grupy Sita: " + h.opis; si.closest(".lk-f").classList.remove("miss"); } };
+    pi.addEventListener("change", look);
+  }));
   setTimeout(() => { const i = $(".lk-f.miss input", md.el); if (i) i.focus(); }, 60);
   const skip = () => { if ($("#fdSkip", md.el).checked) { S.skipMiss = S.job.at; saveLocal(); } };
   $("[data-later]", md.el).onclick = () => { skip(); md.close(); };
@@ -1636,6 +1860,7 @@ window.zbMode = m => {
 };
 function render() {
   rebuildUsed();
+  if (!TOOLS && S.job) jukiSitaSoon();   // brakujące szablony uzupełniane z grupy Sita (bez pytania – PCB było już znane)
   if (TOOLS) { setStatus(); $("#tabs").innerHTML = '<button class="tab on" data-tab="bom" title="Przygotowanie BOM do JUKI z pliku CSV_Excel z PM">Nowe pliki BOM do JUKI' + (S.bom ? ' <span class="cnt">' + (S.bom.items || S.bom.raw).length + '</span>' : "") + '</button>'; renderBom(); const v0 = $("#main > .view"); if (v0 && lastViewTab === "tools") v0.classList.add("noanim"); lastViewTab = "tools"; return; }
   if (S.tab !== "start" && S.tab !== "links" && S.tab !== "notes" && S.tab !== "stock" && S.tab !== "settings" && S.tab !== "doc" && !(S.tab === "bom" && !EMBED) && !(S.job && machineByNo(Number(S.tab.slice(1))))) S.tab = "start";
   setStatus(); renderTabs();
@@ -1716,6 +1941,10 @@ function notesRowsForExport() {
 const csvCell = v => { v = String(v == null ? "" : v).replace(/\r?\n/g, " | "); return /[;"]/.test(v) || /^\s|\s$/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
 const csvBlob = rows => new Blob(["\uFEFF" + rows.map(r => r.map(csvCell).join(";")).join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
 async function saveCsv(blob, name) {
+  if (fsT()) {   // v1.15.5: wybór folderu w oknie programu
+    try { const p = await fsSaveBlob(blob, name, "zb:csvout"); if (!p) return false; toast("Zapisano plik " + p, "ok", { duration: 7000 }); return true; }
+    catch (e) { toast("Nie udało się zapisać pliku: " + e.message, "err", { duration: 9000 }); return false; }
+  }
   if (window.showSaveFilePicker) {
     try {
       const fh = await showSaveFilePicker({ suggestedName: name, types: [{ description: "Plik CSV (rozdzielany średnikiem)", accept: { "text/csv": [".csv"] } }] });
@@ -2012,7 +2241,7 @@ function renderSettings() {
   const n = CFG.digits;
   let h = '<section class="view">' + setSubNav() + '<div class="grid">';
   h += '<div class="card multi"><div class="card"><h3><span class="num">M</span>Numer zlecenia</h3><div class="sub">Pierwszy znak numeru to zawsze litera <b>M</b>, potem dokładnie tyle cyfr. Na arkuszach nie da się wpisać więcej. ' +
-    (CFG.fromSmt ? 'Ustawienie jest <b>wspólne z aplikacją Zlecenia SMT</b> – zmiana tutaj zmienia je też tam.' : 'Nie znaleziono ustawień Zlecenia SMT w tym folderze – ustawienie zapisze się tylko dla Zbrojenia JUKI.') + '</div>' +
+    (CFG.fromSmt ? 'Ustawienie jest <b>wspólne z aplikacją Zlecenia SMT JUKI</b> – zmiana tutaj zmienia je też tam.' : 'Nie znaleziono ustawień Zlecenia SMT JUKI w tym folderze – ustawienie zapisze się tylko dla Zbrojenia JUKI.') + '</div>' +
     '<div style="display:flex;align-items:center;gap:16px;margin:8px 0 14px"><b style="flex:1">Liczba cyfr po literze M</b><div class="seg"><button data-act="digMinus" style="min-width:44px;font-size:18px">−</button><button class="on" style="min-width:56px;font-size:17px;pointer-events:none">' + n + '</button><button data-act="digPlus" style="min-width:44px;font-size:18px">+</button></div></div>' +
     '<div class="nr-prev">' + ['<i class="m">M</i>'].concat("x".repeat(n).split("").map(d => '<i>' + d + '</i>')).join("") + '</div>' +
     '<div class="help" style="text-align:center;margin-top:8px">Przykład: <b>M' + "x".repeat(n) + '</b> · dozwolone 3–10 cyfr</div></div>';
@@ -2041,7 +2270,9 @@ function renderSettings() {
   ["job", "stock", "bom"].forEach(k => { const i = $("#path_" + k); i.onchange = () => savePath(k, i.value); });
   $$("[data-pathpick]").forEach(b => b.onclick = async () => {
     const k = b.dataset.pathpick;
-    try { const j = await fetch("/api/pickfolder?start=" + encodeURIComponent((S.paths || {})[k] || "") + "&title=" + encodeURIComponent(k === "job" ? "Wybierz folder z plikami JOB" : k === "bom" ? "Wybierz folder z plikami CSV z PM" : "Wybierz folder ze stanami magazynowymi"), { cache: "no-store" }).then(r => r.json());
+    const ttl = k === "job" ? "Wybierz folder z plikami JOB" : k === "bom" ? "Wybierz folder z plikami CSV z PM" : "Wybierz folder ze stanami magazynowymi";
+    if (fsT()) { const r = await fsPick({ mode: "folder", title: ttl, start: (S.paths || {})[k] || "", key: "zbdir:" + k }); if (r) { $("#path_" + k).value = r.path; savePath(k, r.path); } return; }
+    try { const j = await fetch("/api/pickfolder?start=" + encodeURIComponent((S.paths || {})[k] || "") + "&title=" + encodeURIComponent(ttl), { cache: "no-store" }).then(r => r.json());
       if (j.path) { $("#path_" + k).value = j.path; savePath(k, j.path); } } catch (e) { toast("Nie udało się otworzyć okna wyboru folderu", "err"); }
   });
   $$("[data-pathclr]").forEach(b => b.onclick = () => { const k = b.dataset.pathclr; $("#path_" + k).value = ""; savePath(k, ""); });
@@ -2392,7 +2623,7 @@ function bomMissingDialog(B, showShort) {
     (miss.length ? '<div class="bm-list">' + miss.map((it, i) => '<div class="bm-row' + (it.orig.length > BOM_MAX ? " long" : "") + '">' +
       '<div class="bm-g"><span class="bm-lab">Nazwa magazynowa</span><div class="bm-name" title="' + esc(it.orig) + '">' + esc(it.orig) + '</div><span class="bm-len' + (it.orig.length > BOM_MAX ? " over" : "") + '">' + it.orig.length + ' zn.</span></div>' +
       '<div class="bm-arr">→</div>' +
-      '<label class="bm-s"><span class="bm-lab">Nazwa skrócona <em class="bm-c" data-c="' + i + '">0 / ' + BOM_MAX + '</em></span><input class="bm-in" data-i="' + i + '" spellcheck="false" autocomplete="off" maxlength="60" placeholder="wpisz nazwę skróconą…"></label></div>').join("") + '</div>'
+      '<label class="bm-s"><span class="bm-lab">Nazwa skrócona <em class="bm-c" data-c="' + i + '">0 / ' + BOM_MAX + '</em></span><input class="bm-in" data-i="' + i + '" spellcheck="false" autocomplete="off" maxlength="60"></label></div>').join("") + '</div>'
       : '<div class="empty" style="padding:24px">Brak nazw bez powiązania.</div>') +
     (shortCnt && !showShort ? '<button class="bm-more" type="button" data-more>+ Pokaż też ' + shortCnt + ' ' + plural(shortCnt, "krótszą nazwę", "krótsze nazwy", "krótszych nazw") + ' (do ' + BOM_MAX + ' znaków) bez powiązania – nie wymagają go</button>' : "") +
     '</div><div class="mf bm-foot"><span class="bm-info" id="bmInfo"></span><button class="btn" data-x>Pomiń</button><button class="btn primary" data-save disabled>Zapisz powiązania i przenieś</button></div>', true);
@@ -2458,8 +2689,9 @@ function renderBom() {
     h += '<div class="bom-sum"><div><span>Ilość</span><b>' + (B.sumQ == null ? "—" : fmtGroup(B.sumQ)) + '</b></div><div><span>Ilość oznaczeń</span><b>' + (B.sumO == null ? "—" : fmtGroup(B.sumO)) + '</b></div></div>' +
       '<div class="help bom-file"><b>' + esc(B.file) + '</b><br>wczytano ' + esc(dtPL(B.at)) + ' · ' + (B.items || B.raw).length + ' ' + plural((B.items || B.raw).length, "element", "elementy", "elementów") +
       (B.removed && B.removed.length ? '<br>pominięto ' + B.removed.length + ': ' + B.removed.map(r => esc(r[1] || r.join(" "))).join(", ") : "") + '</div>';
-    if (B.items) { const bad = B.items.filter(it => it.sym.length > BOM_MAX).length; h += bad ? '<div class="msg err" style="margin-top:10px">' + bad + ' ' + plural(bad, "symbol ma", "symbole mają", "symboli ma") + ' więcej niż ' + BOM_MAX + ' znaków – popraw w tabeli (kliknij w symbol).</div>' : '<div class="msg ok" style="margin-top:10px">Wszystkie symbole mają najwyżej ' + BOM_MAX + ' znaków.</div>'; }
-    h += '<button class="btn sm danger" data-act="bomClear" style="margin-top:12px">Wyczyść</button>';
+    if (B.items) { const bad = B.items.filter(it => it.sym.length > BOM_MAX).length; h += bad ? '<div class="msg err" style="margin-top:10px">' + bad + ' ' + plural(bad, "symbol ma", "symbole mają", "symboli ma") + ' więcej niż ' + BOM_MAX + ' znaków – kliknij „Uzupełnij” w tabeli albo użyj przycisku „Ponad 20 znaków”.</div>' : '<div class="msg ok" style="margin-top:10px">Wszystkie symbole mają najwyżej ' + BOM_MAX + ' znaków.</div>'; }
+    h += '<label class="chk" style="margin-top:12px"><input type="checkbox" id="bomKeep"' + (S.bomKeep !== false ? " checked" : "") + '><span class="t"><b>Nie czyść po eksporcie</b><br><small>Po zapisaniu pliku CSV BOM i wszystkie ustawienia zostają – można poprawić i wyeksportować ponownie.</small></span></label>' +
+      '<button class="btn sm danger" data-act="bomClear" style="margin-top:12px">Wyczyść</button>';
   }
   h += '</div><div class="card bom-main">';
   if (!B) h += '<div class="empty" style="padding:40px 10px;text-align:center">Kliknij <b>Pobierz CSV_Excel</b> i wybierz plik CSV_Excel z PM.</div>';
@@ -2467,28 +2699,67 @@ function renderBom() {
     h += '<h3>PM-ELEMENTY PROJEKTU <span class="help">· ' + B.raw.length + '</span></h3><div class="scrollbox bom-tb"><table class="list"><thead><tr>' + B.head.map(c => '<th>' + esc(c) + '</th>').join("") + '</tr></thead><tbody>' +
       B.raw.map(r => '<tr>' + B.head.map((c, i) => '<td' + (i === 1 ? ' class="b"' : "") + '>' + esc(r[i] || "") + '</td>').join("") + '</tr>').join("") + '</tbody></table></div>';
   } else {
-    h += '<h3>BOM do JUKI <span class="help">· ' + B.items.length + (B.moved ? ' · z powiązań: ' + B.moved : "") + '</span><input class="search" id="bomQ" placeholder="Szukaj…" value="' + esc(bomQ) + '" style="margin-left:auto;width:240px"></h3>' +
-      '<div class="scrollbox bom-tb"><table class="list bom-list"><thead><tr><th>#</th><th>SymbolMat</th><th>Oznaczenia</th><th class="r">Długość</th><th>Lookup</th></tr></thead><tbody id="bomBody">' + bomRows(B) + '</tbody></table></div>';
+    h += '<h3>BOM do JUKI <span class="help">· ' + B.items.length + (B.moved ? ' · z powiązań: ' + B.moved : "") + '</span>' + bomFilterBtn(B) + '<input class="search" id="bomQ" placeholder="Szukaj…" value="' + esc(bomQ) + '" style="margin-left:12px;width:240px"></h3>' +
+      '<div class="scrollbox bom-tb"><table class="list bom-list"><thead><tr><th>#</th><th>SymbolMat</th><th>Oznaczenia</th><th class="r">Długość</th><th>Nazwa skrócona</th></tr></thead><tbody id="bomBody">' + bomRows(B) + '</tbody></table></div>';
   }
   h += '</div></div></section>';
   $("#main").innerHTML = h;
   const q = $("#bomQ"); if (q) q.oninput = () => { bomQ = q.value; $("#bomBody").innerHTML = bomRows(S.bom); };
+  const nl = $("#bomLongBtn"); if (nl) nl.onclick = () => { bomLong = !bomLong; renderBom(); };
+  const ka = $("#bomKeep"); if (ka) ka.onchange = () => { S.bomKeep = ka.checked; saveLocal(); toast(ka.checked ? "Po eksporcie BOM zostaje (nie jest czyszczony)" : "Po eksporcie BOM będzie wyczyszczony", "ok", { duration: 2500 }); };
+}
+// SymbolMat = nazwa z wczytanego pliku (bez zmian); nazwa skrócona (z powiązań albo wpisana) trafia do eksportu zamiast SymbolMat
+// filtr (przycisk u góry): tylko elementy z SymbolMat dłuższym niż 20 znaków; liczba = ile z nich trzeba jeszcze uzupełnić
+let bomLong = false;
+const bomIsLong = it => it.orig.length > BOM_MAX;
+const bomToFill = it => it.sym.length > BOM_MAX;
+function bomFilterBtn(B) {
+  const n = B.items.filter(bomToFill).length, all = B.items.filter(bomIsLong).length;
+  return '<button class="bom-fbtn' + (bomLong ? " on" : "") + (n ? "" : " zero") + '" id="bomLongBtn" type="button" title="' + (bomLong ? "Pokaż wszystkie elementy" : "Pokaż tylko elementy z SymbolMat ponad " + BOM_MAX + " znaków") + '">' +
+    (n ? "⚠ " : "✓ ") + 'Ponad ' + BOM_MAX + ' znaków' + (n ? ' – do uzupełnienia' : "") + ' <span class="cn">' + (n || all) + '</span>' + (bomLong ? ' · pokaż wszystkie' : "") + '</button>';
 }
 function bomRows(B) {
   const q = normKey(bomQ);
-  return B.items.map((it, i) => ({ it, i })).filter(x => !q || normKey(x.it.sym + " " + x.it.orig + " " + x.it.ozn + " " + x.it.lk).includes(q)).map(({ it, i }) => {
+  const rows = B.items.map((it, i) => ({ it, i })).filter(x => (!bomLong || bomIsLong(x.it)) && (!q || normKey(x.it.sym + " " + x.it.orig + " " + x.it.ozn + " " + x.it.lk).includes(q)));
+  if (!rows.length) return '<tr><td colspan="5" class="empty" style="padding:24px;text-align:center">' + (bomLong ? "Żaden SymbolMat nie ma ponad " + BOM_MAX + " znaków." : "Brak wyników.") + '</td></tr>';
+  return rows.map(({ it, i }) => {
     const long = it.sym.length > BOM_MAX, mv = it.sym !== it.orig;
-    return '<tr class="' + (long ? "bad" : mv ? "mv" : "") + '"><td class="help">' + (i + 1) + '</td><td><input class="bom-in" data-bi="' + i + '" value="' + esc(it.sym) + '" spellcheck="false" title="' + (mv ? "Było: " + esc(it.orig) : "Kliknij, aby poprawić") + '">' + (mv ? '<div class="bom-was">było: ' + esc(it.orig) + '</div>' : "") + '</td><td class="ozn">' + esc(it.ozn) + '</td><td class="r len">' + it.sym.length + '</td><td>' + (it.lk ? '<b>' + esc(it.lk) + '</b>' : '<span class="help">0</span>') + '</td></tr>';
+    const cell = mv ? '<button class="bom-sh" data-bfill="' + i + '" title="Kliknij, aby zmienić nazwę skróconą">' + esc(it.sym) + '</button>'
+      : bomIsLong(it) ? '<button class="qty-miss" data-bfill="' + i + '" title="SymbolMat ma ponad ' + BOM_MAX + ' znaków – kliknij i wpisz nazwę skróconą">Uzupełnij</button>'
+      : '<span class="help">—</span>';
+    return '<tr class="' + (long ? "bad" : mv ? "mv" : "") + '"><td class="help">' + (i + 1) + '</td><td><div class="bom-sym">' + esc(it.orig) + '</div></td><td class="ozn">' + esc(it.ozn) + '</td><td class="r len">' + it.sym.length + '</td><td class="lk">' + cell + '</td></tr>';
   }).join("");
 }
-$("#main").addEventListener("change", e => {
-  const i = e.target.closest && e.target.closest("[data-bi]"); if (!i || !S.bom || !S.bom.items) return;
-  const it = S.bom.items[Number(i.dataset.bi)]; if (!it) return;
-  it.sym = i.value.trim(); saveLocal(); renderBom();
-});
-$("#main").addEventListener("input", e => {
-  const i = e.target.closest && e.target.closest("[data-bi]"); if (!i) return;
-  const tr = i.closest("tr"), n = i.value.trim().length; $(".len", tr).textContent = n; tr.classList.toggle("bad", n > BOM_MAX);
+// okno „Uzupełnij nazwę skróconą” (jak Uzupełnij ilość w zleceniach) – opcjonalnie zapis jako powiązanie w Zbrojeniu JUKI
+function bomFillDialog(i) {
+  const B = S.bom, it = B && B.items && B.items[i]; if (!it) return;
+  const cur = it.sym !== it.orig ? it.sym : "";
+  const md = modal('<div class="mh"><h3>Uzupełnij nazwę skróconą</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb">' +
+    '<div class="bm-row long bf-row"><div class="bm-g"><span class="bm-lab">SymbolMat</span><div class="bm-name bf-name">' + esc(it.orig) + '</div><span class="bm-len over">' + it.orig.length + ' zn.</span></div>' +
+    '<div class="bm-arr">→</div>' +
+    '<label class="bm-s"><span class="bm-lab">Nazwa skrócona <em class="bm-c" id="bfC">0 / ' + BOM_MAX + '</em></span><input class="bm-in" id="bfIn" value="' + esc(cur) + '" maxlength="60" spellcheck="false" autocomplete="off"></label></div>' +
+    '<div class="help" style="margin-top:8px">Nazwa zapisze się od razu w Zbrojeniu JUKI → Powiązania – następnym razem ten element uzupełni się sam.</div></div>' +
+    '<div class="mf">' + (cur ? '<button class="btn danger" data-clr>Wyczyść</button><span class="sp"></span>' : "") + '<button class="btn" data-x>Anuluj</button><button class="btn primary" data-ok disabled>Zapisz</button></div>');
+  md.el.querySelector(".modal").classList.add("bm-modal");
+  const el = md.el, inp = $("#bfIn", el), c = $("#bfC", el), ok = $("[data-ok]", el), row = $(".bf-row", el);
+  const chk = () => { const v = inp.value.trim(); c.textContent = v.length + " / " + BOM_MAX; c.classList.toggle("over", v.length > BOM_MAX); row.classList.toggle("bad", v.length > BOM_MAX); row.classList.toggle("ok", !!v && v.length <= BOM_MAX); ok.disabled = !v || v.length > BOM_MAX; ok.textContent = v.length > BOM_MAX ? "Ponad " + BOM_MAX + " znaków" : "Zapisz"; };
+  inp.oninput = chk; chk(); setTimeout(() => { inp.focus(); inp.select(); }, 40);
+  inp.onkeydown = e => { if (e.key === "Enter" && !ok.disabled) { e.preventDefault(); ok.click(); } };
+  const apply = v => { const k = normKey(it.orig); B.items.forEach(x => { if (normKey(x.orig) === k) { x.sym = v || x.orig; x.lk = v || ""; } }); B.moved = B.items.filter(x => x.sym !== x.orig).length; saveLocal(true); renderBom(); };
+  ok.onclick = async () => {
+    const v = inp.value.trim(); if (!v || v.length > BOM_MAX) return;
+    if (linkKey(v) !== linkKey(it.orig)) {
+      try { await mutateShared(sh => { if (!sh.links) sh.links = { file: "", at: "", map: {} }; if (!sh.links.map) sh.links.map = {}; sh.links.map[linkKey(v)] = { s: v, g: it.orig, m: true, pc: srv.pc, at: new Date().toISOString(), src: "Nowe pliki BOM do JUKI" }; }); }
+      catch (e) { toast("Nie zapisano powiązania: " + e.message, "err"); return; }
+    }
+    md.close(); apply(v);
+    toast("Uzupełniono: " + v + " · zapisano powiązanie", "ok", { duration: 3500 });
+  };
+  const clr = $("[data-clr]", el); if (clr) clr.onclick = () => { md.close(); apply(""); };
+}
+$("#main").addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-bfill]"); if (!b || !S.bom || !S.bom.items) return;
+  bomFillDialog(Number(b.dataset.bfill));
 });
 async function bomAct(act) {
   if (act === "bomImport") {
@@ -2531,8 +2802,10 @@ async function bomAct(act) {
     if (B.items.some(it => !it.sym)) { toast("Jest pusty symbol – uzupełnij go w tabeli", "err"); return; }
     const where = await bomSave(toCp1250(bomCsv(B)), "PSMDxxxBT_BOM.csv");
     if (!where) return;
-    S.bom = null; bomQ = ""; saveLocal(true); render();
-    toast("Zapisano CSV i wyczyszczono arkusz" + (typeof where === "string" && where !== "PSMDxxxBT_BOM.csv" ? ": " + where : ""), "ok", { duration: 8000 });
+    const keep = S.bomKeep !== false;
+    if (!keep) { S.bom = null; bomQ = ""; }
+    saveLocal(true); render();
+    toast("Zapisano CSV" + (keep ? " – BOM zostaje (nic nie wyczyszczono)" : " i wyczyszczono arkusz") + (typeof where === "string" && where !== "PSMDxxxBT_BOM.csv" ? ": " + where : ""), "ok", { duration: 8000 });
   }
 }
 
@@ -2555,7 +2828,7 @@ function histCardHTML() {
 }
 function sentCardHTML() {
   const sent = (SH.sent || []).slice(-40).reverse();
-  return '<div class="card"><h3><span class="num">' + sent.length + '</span>Wysłane do Zlecenia SMT</h3><div class="sub">Zlecenia wysłane przyciskiem <b>DRUKUJ</b> albo <b>Tylko wyślij</b>.</div>' +
+  return '<div class="card"><h3><span class="num">' + sent.length + '</span>Wysłane do Zlecenia SMT JUKI</h3><div class="sub">Zlecenia wysłane przyciskiem <b>DRUKUJ</b> albo <b>Tylko wyślij</b>.</div>' +
     (sent.length ? '<div class="scrollbox"><table class="list"><thead><tr><th>Kiedy</th><th>PSMD</th><th>Zlecenie</th><th class="r">Ilość</th><th>Komputer</th></tr></thead><tbody>' +
     sent.map(x => '<tr><td>' + esc(dtPL(x.at)) + '</td><td>' + esc(x.psmd) + '</td><td><b>' + esc(x.nr) + '</b></td><td class="r">' + esc(x.qty) + '</td><td>' + esc(x.pc || "") + '</td></tr>').join("") + '</tbody></table></div>'
     : '<div class="empty">Jeszcze nic nie wysłano.</div>') + '</div>';
@@ -2807,12 +3080,13 @@ function sheetHTML(m, print, fo, side) {
       h += '<tr>' + (pi.szablon ? '<td class="lk"' + lockT + '>' + esc(pi.szablon) + '</td>' : '<td class="ed"><div class="zp"><i>SPJ</i><input data-p="szablon" data-psmd="' + esc(p.psmd) + '" value="" spellcheck="false"></div></td>') +
         (pi.pcb ? '<td class="pcb lk"' + lockT + '><span class="fitp">' + esc(pi.pcb) + '</span></td>' : '<td class="ed pcb"><input data-p="pcb" data-psmd="' + esc(p.psmd) + '" value="" spellcheck="false"></td>') +
         '<td class="prog" title="' + esc(p.full) + '">' + esc(progLabel(p)) + '</td>' +
-        '<td class="ed"><div class="zp"><i>M</i><input data-o="nr" data-no="' + p.no + '" value="' + esc(mCut(o.nr)) + '" inputmode="numeric" spellcheck="false" title="Numer zlecenia: M + ' + CFG.digits + ' cyfr"></div></td>' +
-        '<td class="ed"><input class="num" data-o="qty" data-no="' + p.no + '" value="' + esc(o.qty) + '" inputmode="numeric"></td>' +
+        (multiOf(o) ? '<td class="ed"><div class="zpw">' + multiHTML(o) + plusBtn(p.no) + '</div></td><td class="c qt lk" title="Suma ilości zleceń – zmiana przyciskiem +">' + esc(o.qty) + '</td>' :
+        '<td class="ed"><div class="zpw"><div class="zp"><i>M</i><input data-o="nr" data-no="' + p.no + '" value="' + esc(mCut(o.nr)) + '" inputmode="numeric" spellcheck="false" title="Numer zlecenia: M + ' + CFG.digits + ' cyfr"></div>' + plusBtn(p.no) + '</div></td>' +
+        '<td class="ed"><input class="num" data-o="qty" data-no="' + p.no + '" value="' + esc(o.qty) + '" inputmode="numeric"></td>') +
         (pi.formatka ? '<td class="c lk"' + lockT + '>' + esc(pi.formatka) + '</td>' : '<td class="ed"><input class="num" data-p="formatka" data-psmd="' + esc(p.psmd) + '" value="" spellcheck="false"></td>') +
         '<td class="c" id="pwb' + p.no + '">' + esc(pwb) + '</td></tr>';
     } else {
-      h += '<tr><td>' + esc(pi.szablon) + '</td><td class="pcb"><span class="fitp">' + esc(pi.pcb) + '</span></td><td class="prog">' + esc(progLabel(p)) + '</td><td class="ord">' + esc(o.nr) + '</td><td class="c qt">' + esc(o.qty) + '</td><td class="c">' + esc(pi.formatka) + '</td><td class="c">' + esc(pwb) + '</td></tr>';
+      h += '<tr><td>' + esc(pi.szablon) + '</td><td class="pcb"><span class="fitp">' + esc(pi.pcb) + '</span></td><td class="prog">' + esc(progLabel(p)) + '</td><td class="ord">' + (multiOf(o) ? multiHTML(o) : esc(o.nr)) + '</td><td class="c qt">' + esc(o.qty) + '</td><td class="c">' + esc(pi.formatka) + '</td><td class="c">' + esc(pwb) + '</td></tr>';
     }
   }
   h += '</table>';
@@ -2929,6 +3203,7 @@ const curMachine = () => S.tab && S.tab[0] === "m" ? machineByNo(Number(S.tab.sl
 /* ---------- zdarzenia arkusza ---------- */
 $("#main").addEventListener("click", async e => {
   const t = e.target;
+  const mp = t.closest("[data-mplus]"); if (mp) { e.preventDefault(); openMultiOrders(Number(mp.dataset.mplus)); return; }
   const sb = t.closest("[data-stab]"); if (sb) { if (sb.dataset.stab === "manual") { openManual("zb-start"); return; } if (sb.dataset.stab !== S.tab) goTab(sb.dataset.stab); return; }
   const so = t.closest("[data-sort]");
   if (so) { const c = so.dataset.sort; if (NS.col === c) NS.desc = !NS.desc; else { NS.col = c; NS.desc = c === "zmiana"; } const r = $("#notesRes"); if (r) r.innerHTML = notesResults(); return; }
@@ -2974,7 +3249,7 @@ $("#main").addEventListener("click", async e => {
     if (act === "digMinus" || act === "digPlus") {
       const nv = CFG.digits + (act === "digPlus" ? 1 : -1);
       if (nv < 3 || nv > 10) return;
-      try { await setDigits(nv); toast("Numer zlecenia: M + " + nv + " cyfr" + (CFG.fromSmt ? " (także w Zlecenia SMT)" : ""), "ok"); render(); } catch (er) { toast("Nie zapisano: " + er.message, "err"); }
+      try { await setDigits(nv); toast("Numer zlecenia: M + " + nv + " cyfr" + (CFG.fromSmt ? " (także w Zlecenia SMT JUKI)" : ""), "ok"); render(); } catch (er) { toast("Nie zapisano: " + er.message, "err"); }
       return;
     }
     if (act === "ntEdit") return startEditNote(a.dataset.k);
@@ -3056,6 +3331,8 @@ $("#main").addEventListener("change", async e => {
   if (t.dataset.p) {
     const psmd = t.dataset.psmd, k = t.dataset.p, v = k === "szablon" ? spjFull(t.value) : t.value.trim();
     try { await upsertNote(psmd, { [k]: v }); setStatus();
+      // wpisane PCB, a szablonu brak → okienko „Znaleziono sito…” (Dodaj / Pomiń)
+      if (k === "pcb" && v && !pv(psmd).szablon && !sitaAsked.has(psmd + "|" + v)) { sitaAsked.add(psmd + "|" + v); sitaTried.add(psmd + "|" + v); loadSita().then(async () => { const h = findSito(v, psmd); if (h && await offerSito(h, psmd)) { try { await upsertNote(psmd, { szablon: spjFull(h.spj) }); toast(psmd + ": szablon " + h.spj + " z grupy Sita", "ok"); render(); } catch (er) { toast("Nie zapisano: " + er.message, "err"); } } }); }
       // zapisane PCB od razu jako tekst w komórce (zmniejszony / zawinięty), także gdy kursor przeszedł do następnego pola
       if (k === "pcb" && v) { const td = t.closest("td"); if (td && document.activeElement !== t) { td.className = "pcb lk"; td.title = "Uzupełnione w uwagach PSMD – zmiana w zakładce Uwagi PSMD (Edytuj)"; td.innerHTML = '<span class="fitp">' + esc(v) + '</span>'; fitPcbCell(td.firstChild); } } if (v) { const m = curMachine(); if (m) setTimeout(() => { if (!(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.p)) refreshPaper(); }, 50); } } catch (er) { toast("Nie zapisano: " + er.message, "err"); }
   }
@@ -3131,7 +3408,14 @@ function openNotes() {
    ===================================================================== */
 function orderLines() {
   if (!S.job) return [];
-  return S.job.programs.map(p => { const o = ord(p.no); return { no: p.no, psmd: p.psmd, prog: progLabel(p), nr: (o.nr || "").trim(), qty: (o.qty || "").trim() }; }).filter(x => x.nr || x.qty);
+  // kilka zleceń na program (przycisk „+”) – każde osobno ze swoją ilością
+  const out = [];
+  S.job.programs.forEach(p => {
+    const o = ord(p.no), base = { no: p.no, psmd: p.psmd, prog: progLabel(p) };
+    if (multiOf(o)) o.multi.forEach(x => out.push(Object.assign({}, base, { nr: String(x.nr || "").trim(), qty: String(x.qty || "").trim() })));
+    else out.push(Object.assign(base, { nr: (o.nr || "").trim(), qty: (o.qty || "").trim() }));
+  });
+  return out.filter(x => x.nr || x.qty);
 }
 function sentBefore(x) { return (SH.sent || []).filter(s => normNr(s.nr) === normNr(x.nr) && String(s.psmd).toUpperCase() === String(x.psmd).toUpperCase()); }
 function validateLine(x) {
@@ -3162,22 +3446,22 @@ async function openPrintDialog(defNo, mode) {
   h += S.job.machines.map(m => { const fl = filterLabel(m); return '<label class="chk"><input type="checkbox" data-m="' + m.no + '"' + (isPdf ? (m.no === defNo ? " checked" : "") : " checked") + '><span class="t"><b>' + esc(mTitle(m)) + '</b> <small>· ' + rowsFor(m).length + ' z ' + m.rows.length + ' podajników' + (fl ? ' · filtr: ' + esc(fl) : "") + '</small></span>' + (machineShortN(m) ? '<span class="chip red">braki: ' + machineShortN(m) + '</span>' : "") + '</label>'; }).join("");
   h += '<div class="sec-t">' + (isPdf ? "Strony PDF" : "Drukarka") + ' <span class="help" id="pdCount" style="text-transform:none;letter-spacing:0;font-weight:600"></span></div>' + prnFields(isPdf);
   if (!isPdf) {
-    h += '<div class="sec-t">Wyślij do Zlecenia SMT</div>';
-    if (!lines.length) h += '<div class="msg warn">Na arkuszu <b>' + esc(mLabel(machineByNo(ed))) + '</b> nie wpisano numeru zlecenia ani ilości – arkusze zostaną tylko wydrukowane, nic nie trafi do Zlecenia SMT.</div>';
+    h += '<div class="sec-t">Wyślij do Zlecenia SMT JUKI</div>';
+    if (!lines.length) h += '<div class="msg warn">Na arkuszu <b>' + esc(mLabel(machineByNo(ed))) + '</b> nie wpisano numeru zlecenia ani ilości – arkusze zostaną tylko wydrukowane, nic nie trafi do Zlecenia SMT JUKI.</div>';
     else {
       h += '<table class="ord-tbl">' + lines.map((x, i) => {
         const err = validateLine(x), prev = sentBefore(x), hold = !err && onHold(x), same = !hold && prev.find(s => String(s.qty) === String(x.qty));
         const warn = err ? '<span class="red-t">✗ ' + esc(err) + ' – uzupełnij na arkuszu ' + esc(mLabel(machineByNo(ed))) + '</span>' :
-          hold ? '<span class="warn">⏸ W Zlecenia SMT to zlecenie jest <b>Wstrzymane</b> – zaznaczone do wysłania (Zlecenia SMT zapyta o kontynuację na tym komputerze)</span>' :
-          same ? '<span class="warn">⚠ Już wysłane ' + esc(dtPL(same.at)) + (same.pc ? " (" + esc(same.pc) + ")" : "") + ' – ponowne wysłanie doda kolejne zlecenie (Zlecenia SMT zapyta o kontynuację)</span>' :
-          prev.length ? '<span class="warn">⚠ To zlecenie wysłano już ' + esc(dtPL(prev[prev.length - 1].at)) + ' z ilością ' + esc(prev[prev.length - 1].qty) + ' – Zlecenia SMT zapyta o kontynuację</span>' : '<span class="green-t">nowe zlecenie</span>';
+          hold ? '<span class="warn">⏸ W Zlecenia SMT JUKI to zlecenie jest <b>Wstrzymane</b> – zaznaczone do wysłania (Zlecenia SMT JUKI zapyta o kontynuację na tym komputerze)</span>' :
+          same ? '<span class="warn">⚠ Już wysłane ' + esc(dtPL(same.at)) + (same.pc ? " (" + esc(same.pc) + ")" : "") + ' – ponowne wysłanie doda kolejne zlecenie (Zlecenia SMT JUKI zapyta o kontynuację)</span>' :
+          prev.length ? '<span class="warn">⚠ To zlecenie wysłano już ' + esc(dtPL(prev[prev.length - 1].at)) + ' z ilością ' + esc(prev[prev.length - 1].qty) + ' – Zlecenia SMT JUKI zapyta o kontynuację</span>' : '<span class="green-t">nowe zlecenie</span>';
         return '<tr><td><input type="checkbox" data-send="' + i + '"' + (!err && !same ? " checked" : "") + (err ? " disabled" : "") + '></td><td><small class="help">PSMD</small><br><input type="text" data-psmd="' + i + '" value="' + esc(x.psmd) + '" spellcheck="false"></td><td><small class="help">Zlecenie</small><br><b>' + esc(x.nr || "—") + '</b></td><td><small class="help">Ilość</small><br><b>' + esc(x.qty || "—") + '</b></td><td>' + warn + '<br><small class="help">' + esc(x.prog) + '</small></td></tr>';
       }).join("") + '</table>';
-      h += '<div class="help" style="margin-top:6px">Zlecenie trafi do Zlecenia SMT ze statusem <b>Wydrukowano listy</b>, datą i godziną wydruku. ' + (srv.on ? "Folder skrzynki: <b>" + esc(srv.dir) + "skrzynka</b>" : "<b class='red-t'>Tryb przeglądarki – zamiast wysyłki zostanie pobrany plik .txt do skrzynki.</b>") + '</div>';
+      h += '<div class="help" style="margin-top:6px">Zlecenie trafi do Zlecenia SMT JUKI ze statusem <b>Wydrukowano listy</b>, datą i godziną wydruku. ' + (srv.on ? "Folder skrzynki: <b>" + esc(srv.dir) + "skrzynka</b>" : "<b class='red-t'>Tryb przeglądarki – zamiast wysyłki zostanie pobrany plik .txt do skrzynki.</b>") + '</div>';
     }
   }
   h += '</div><div class="mf">' + (isPdf ? "" : '<button class="btn" data-pv>' + ICON.eye + 'Podgląd</button>') + '<span class="sp"></span><button class="btn" data-x>Anuluj</button>' +
-    (isPdf ? '<button class="btn primary" data-go>' + ICON.pdf + 'Zapisz PDF</button>' : (lines.length ? '<button class="btn" data-sendonly title="Wyślij zaznaczone zlecenia do Zlecenia SMT bez drukowania arkuszy">' + ICON.send + 'Tylko wyślij</button><button class="btn" data-only title="Drukuj bez wysyłania do Zlecenia SMT">' + ICON.print + 'Tylko drukuj</button>' : "") + '<button class="btn primary" data-go>' + ICON.print + (lines.length ? 'DRUKUJ i wyślij' : 'DRUKUJ') + '</button>') + '</div>';
+    (isPdf ? '<button class="btn primary" data-go>' + ICON.pdf + 'Zapisz PDF</button>' : (lines.length ? '<button class="btn" data-sendonly title="Wyślij zaznaczone zlecenia do Zlecenia SMT JUKI bez drukowania arkuszy">' + ICON.send + 'Tylko wyślij</button><button class="btn" data-only title="Drukuj bez wysyłania do Zlecenia SMT JUKI">' + ICON.print + 'Tylko drukuj</button>' : "") + '<button class="btn primary" data-go>' + ICON.print + (lines.length ? 'DRUKUJ i wyślij' : 'DRUKUJ') + '</button>') + '</div>';
   const md = modal(h);
   const chosen = () => $$("input[data-m]", md.el).filter(x => x.checked).map(x => Number(x.dataset.m));
   const cnt = () => { const c = chosen(), n = c.length ? sheetList(c).length : 0; $("#pdCount", md.el).textContent = "· do wydruku: " + n + " " + plural(n, "lista", "listy", "list") + " (" + n * (isPdf ? 1 : prn().copies) + " " + plural(n * (isPdf ? 1 : prn().copies), "kartka", "kartki", "kartek") + (prn().fit ? "" : " lub więcej") + ")"; };
@@ -3227,11 +3511,11 @@ async function sendOrders(list) {
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = ts.replace(/[-: ]/g, "").slice(0, 8) + "_" + ts.replace(/[-: ]/g, "").slice(8) + "_ZBR.txt"; a.click();
     }
     await mutateShared(sh => { list.forEach(x => sh.sent.push({ at: now.toISOString(), pc: srv.pc, user: srv.user, psmd: x.psmd, nr: x.nr, qty: x.qty, job: S.job ? S.job.file : "" })); if (sh.sent.length > 1000) sh.sent = sh.sent.slice(-1000); });
-    toast("Wysłano do Zlecenia SMT: " + list.map(x => x.nr + " (" + x.psmd + ", " + x.qty + " szt.)").join(", "), "ok", { duration: 8000 });
+    toast("Wysłano do Zlecenia SMT JUKI: " + list.map(x => x.nr + " (" + x.psmd + ", " + x.qty + " szt.)").join(", "), "ok", { duration: 8000 });
     pollSmt();
     return true;
   } catch (e) {
-    toast("Nie udało się wysłać zlecenia do Zlecenia SMT: " + e.message + " – nic nie wydrukowano", "err", { duration: 10000 });
+    toast("Nie udało się wysłać zlecenia do Zlecenia SMT JUKI: " + e.message + " – nic nie wydrukowano", "err", { duration: 10000 });
     return false;
   }
 }
@@ -3566,6 +3850,7 @@ async function savePdf(nos) {
     const r = await fetch("/api/pdf", { method: "POST", headers: { "Content-Type": "text/html; charset=utf-8" }, body: printDocHTML(nos) });
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || "HTTP " + r.status); }
     const blob = await r.blob();
+    if (fsT()) { t.remove(); const p = await fsSaveBlob(blob, pdfName(nos), "zb:pdf"); if (p) toast("Zapisano PDF: " + p, "ok", { duration: 12000, action: "Pokaż w folderze", onAction: () => fetch("/api/openfolder?what=path&file=" + encodeURIComponent(p)) }); return; }
     const s = await fetch("/api/savedl?name=" + encodeURIComponent(pdfName(nos)), { method: "POST", body: blob });
     const j = await s.json();
     if (!s.ok || !j.path) throw new Error(j.error || "zapis pliku");
@@ -3614,15 +3899,15 @@ function toast(msg, type, o) {
 async function pollSmt() {
   if (EMBED) return;   // 2 w 1: Zlecenia SMT jest w tym samym oknie – nie trzeba sprawdzać
   const pill = $("#smtPill"), txt = $("#smtTxt");
-  if (!srv.on) { pill.className = "pill warn"; txt.innerHTML = "Zlecenia SMT: <b>tryb przeglądarki</b>"; pill.title = "Uruchom ZleceniaSMT.exe, aby DRUKUJ wysyłało zlecenia do Zlecenia SMT"; return; }
+  if (!srv.on) { pill.className = "pill warn"; txt.innerHTML = "Zlecenia SMT JUKI: <b>tryb przeglądarki</b>"; pill.title = "Uruchom ZleceniaSMT.exe, aby DRUKUJ wysyłało zlecenia do Zlecenia SMT JUKI"; return; }
   try {
     const [pr, ib] = await Promise.all([fetch("/api/presence?app=zlecenia", { cache: "no-store" }).then(r => r.json()), fetch("/api/inbox/count", { cache: "no-store" }).then(r => r.json())]);
     const n = (pr.list || []).length, pend = ib.count || 0;
     pill.className = "pill " + (n ? "ok" : "warn");
-    txt.innerHTML = "Zlecenia SMT: <b>" + (n ? "otwarte" + (n > 1 ? " (" + n + " komp.)" : "") : "zamknięte") + "</b>" + (pend ? " · czeka: " + pend : "");
-    pill.title = (n ? "Zlecenia SMT jest otwarte na: " + pr.list.map(x => x.pc).join(", ") : "Zlecenia SMT nie jest teraz otwarte – wysłane zlecenia dodadzą się przy jej uruchomieniu") +
-      (pend ? "\nW skrzynce czeka " + pend + " " + plural(pend, "plik", "pliki", "plików") + " na dodanie" : "") + "\nKliknij, aby otworzyć Zlecenia SMT";
-  } catch (e) { pill.className = "pill err"; txt.textContent = "Zlecenia SMT: brak połączenia"; }
+    txt.innerHTML = "Zlecenia SMT JUKI: <b>" + (n ? "otwarte" + (n > 1 ? " (" + n + " komp.)" : "") : "zamknięte") + "</b>" + (pend ? " · czeka: " + pend : "");
+    pill.title = (n ? "Zlecenia SMT JUKI jest otwarte na: " + pr.list.map(x => x.pc).join(", ") : "Zlecenia SMT JUKI nie jest teraz otwarte – wysłane zlecenia dodadzą się przy jej uruchomieniu") +
+      (pend ? "\nW skrzynce czeka " + pend + " " + plural(pend, "plik", "pliki", "plików") + " na dodanie" : "") + "\nKliknij, aby otworzyć Zlecenia SMT JUKI";
+  } catch (e) { pill.className = "pill err"; txt.textContent = "Zlecenia SMT JUKI: brak połączenia"; }
 }
 
 
@@ -3690,9 +3975,9 @@ function singlePcGuard() {
   const blockers = others.filter(x => x.pc !== presence.me && (!mine || !mine.since || !x.since || String(x.since) <= String(mine.since)));
   if (!blockers.length) { if (ov) ov.remove(); return; }
   const names = blockers.map((x, i) => '<b>' + esc(x.pc) + '</b>' + (x.user ? " (" + esc(x.user) + ")" : "") + (x.since ? " – otwarte od " + esc(dtPL(x.since)) : "") +
-    (srv.on ? ' <button class="btn sm danger" data-kick="' + i + '" title="Zamyka Zbrojenie JUKI na tamtym komputerze (w trybie 2 w 1 przełącza go na Zlecenia SMT) – niezapisane zmiany arkusza tamtego komputera zostają w jego stanie">Wymuś zamknięcie na tamtym komputerze</button>' : "")).join("<br>");
+    (srv.on ? ' <button class="btn sm danger" data-kick="' + i + '" title="Zamyka Zbrojenie JUKI na tamtym komputerze (w trybie 2 w 1 przełącza go na Zlecenia SMT JUKI) – niezapisane zmiany arkusza tamtego komputera zostają w jego stanie">Wymuś zamknięcie na tamtym komputerze</button>' : "")).join("<br>");
   const html = '<div class="single-box"><div class="single-ic">' + ICON_PC + '</div><h3>Zbrojenie JUKI jest już otwarte na innym komputerze</h3><p>' + names + '</p>' + kickProgHTML() + '<p class="help">W Ustawieniach włączono pracę tylko na jednym komputerze naraz. ' + (EMBED ? "Na tamtym komputerze trzeba przejść do Zlecenia SMT albo zamknąć program – ta zakładka odblokuje się sama. Zlecenia SMT działa normalnie." : "Zamknij program na tamtym komputerze – to okno odblokuje się samo.") + '</p>' +
-    '<div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn" id="singleRe">Sprawdź ponownie</button>' + (EMBED ? '<button class="btn primary" id="singleBack">Wróć do Zlecenia SMT</button>' : srv.on ? '<button class="btn danger" id="singleQuit">Zamknij aplikację</button>' : "") + '</div></div>';
+    '<div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn" id="singleRe">Sprawdź ponownie</button>' + (EMBED ? '<button class="btn primary" id="singleBack">Wróć do Zlecenia SMT JUKI</button>' : srv.on ? '<button class="btn danger" id="singleQuit">Zamknij aplikację</button>' : "") + '</div></div>';
   if (ov) { ov.querySelector(".single-box").outerHTML = html; }
   else { document.body.insertAdjacentHTML("beforeend", '<div class="single-ov" id="singleOv">' + html + '</div>'); }
   const re = $("#singleRe"); if (re) re.onclick = () => refreshPresence();
@@ -3700,7 +3985,7 @@ function singlePcGuard() {
   kickTick();
   $$("#singleOv [data-kick]").forEach(b => b.onclick = async () => {
     const x = blockers[+b.dataset.kick]; if (!x) return;
-    if (!(await confirmBox("Wymusić zamknięcie?", "Zbrojenie JUKI na komputerze „" + x.pc + "”" + (x.user ? " (" + x.user + ")" : "") + " zostanie zamknięte (w trybie 2 w 1 przełączy się na Zlecenia SMT), a tam pokaże się komunikat, kto to zrobił. Ten komputer odblokuje się w ciągu kilkunastu sekund.", "Wymuś zamknięcie", true))) return;
+    if (!(await confirmBox("Wymusić zamknięcie?", "Zbrojenie JUKI na komputerze „" + x.pc + "”" + (x.user ? " (" + x.user + ")" : "") + " zostanie zamknięte (w trybie 2 w 1 przełączy się na Zlecenia SMT JUKI), a tam pokaże się komunikat, kto to zrobił. Ten komputer odblokuje się w ciągu kilkunastu sekund.", "Wymuś zamknięcie", true))) return;
     try {
       const kid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       await mutateShared(sh => { sh.kick = { pc: x.pc, pid: x.pid, at: new Date().toISOString(), by: srv.pc, user: srv.user || "", id: kid }; });
@@ -3747,13 +4032,13 @@ function openManual(sec) {
   try {
     const P = window.parent; P.appSwitch("zlecenia"); P.switchView("help");
     setTimeout(() => { const el = P.document.getElementById("help-" + sec); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 350);
-  } catch (e) { toast("Instrukcja jest w Zlecenia SMT → Ustawienia → Instrukcja", "info"); }
+  } catch (e) { toast("Instrukcja jest w Zlecenia SMT JUKI → Ustawienia → Instrukcja", "info"); }
 }
 function initEmbed() {
   const P = window.parent, pd = P.document;
   // przełącznik Zlecenia SMT | Zbrojenie JUKI w miejscu nazwy (ten sam co w Zlecenia SMT)
   try {
-    const st = document.createElement("style"); st.textContent = (P.APP_SW_CSS || "") + (P.HDR_CSS || "") + ".embed .brand>svg,.embed .brand>h1{display:none!important}"; document.head.appendChild(st);
+    const st = document.createElement("style"); st.textContent = (P.APP_SW_CSS || "") + (P.APP_SW2_CSS || "") + (P.HDR_CSS || "") + ".embed .brand>svg,.embed .brand>h1{display:none!important}"; document.head.appendChild(st);
     const br = $(".brand"); br.insertAdjacentHTML("afterbegin", P.appSwHTML("zbrojenie").replace(/id="(lgHs|zgS)"/g, 'id="$1e"').replace(/url\(#(lgHs|zgS)\)/g, "url(#$1e)"));
     br.querySelector(".app-sw").addEventListener("click", e => { const b = e.target.closest("[data-app]"); if (b && b.dataset.app !== (TOOLS ? "narzedzia" : "zbrojenie")) P.appSwitch(b.dataset.app); });
     if (TOOLS) { document.body.classList.add("tools"); $$(".app-sw .as-b").forEach(b => b.classList.toggle("on", b.dataset.app === "narzedzia")); }

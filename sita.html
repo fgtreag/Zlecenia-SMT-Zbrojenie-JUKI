@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+<script>/* motyw od razu jak w głównym oknie (bez mignięcia przy przełączaniu grup) */try{if(window.parent&&window.parent!==window){var _t=window.parent.document.documentElement.dataset.theme;if(_t)document.documentElement.dataset.theme=_t;}}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sita</title>
+<style id="bootCss">
+html,body{margin:0;height:100%;background:#0a1020;color:#e8eef8;font:15px "Segoe UI",system-ui,sans-serif}
+html[data-theme="light"],html[data-theme="light"] body{background:#eef2f8;color:#0f1b33}
+body.loading>*{visibility:hidden}
+.hidden{display:none!important}
+</style>
+<!-- wygląd jak w Zbrojeniu JUKI: style wczytywane ze strony zbrojenie.html, poniżej tylko elementy grupy Sita -->
+<style id="siCss">
+.brand svg.si-logo{width:36px;height:36px}
+.si-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.si-tools .sp{flex:1}
+.fseg{display:inline-flex;border:1px solid var(--border2);border-radius:10px;overflow:hidden;height:36px}
+.fseg button{border:0;background:transparent;color:var(--text);font-weight:700;font-size:13px;padding:0 12px;cursor:pointer;border-right:1px solid var(--border2);display:inline-flex;align-items:center;gap:6px}
+.fseg button:last-child{border-right:0}
+.fseg button:hover{background:rgba(127,127,127,.12)}
+.fseg button.on{background:var(--accent);color:#fff}
+.fseg i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.35)}
+.fseg .cnt{font-size:11.5px;opacity:.8}
+/* tabela jak arkusz Excela (białe tło, kolory komórek z pliku) */
+.si-sheet{background:#fff;color:#000;border-radius:10px;overflow:auto;max-height:calc(100vh - 250px);border:1px solid var(--border)}
+.si-sheet table{border-collapse:collapse;width:100%;font-family:Arial,"Segoe UI",sans-serif;table-layout:fixed}
+.si-sheet td{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}   /* tekst dłuższy niż kolumna zawija się do następnej linii */
+.si-sheet thead th{position:sticky;top:0;z-index:2;background:#e5e7eb;color:#374151;font:700 12px/1 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.4px;padding:9px 8px;border:1px solid #cbd5e1;text-align:left}
+.si-sheet td{border:1px solid #cbd5e1;padding:3px 8px;font-size:15px;vertical-align:middle;height:30px}
+.si-sheet td.a{font-weight:700;text-align:center;position:relative}
+.si-sheet td.a .cp{margin-left:6px;width:24px;height:24px;border-radius:6px;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;font-size:13px;line-height:1;cursor:pointer;vertical-align:middle;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.si-sheet td.a .cp:hover{background:#2563eb;color:#fff}
+.si-sheet td.a .cp.ok{background:#16a34a;border-color:#16a34a;color:#fff}
+
+.si-sheet td.c{font-size:14px}
+.si-sheet td.d{font-size:13px}
+.si-sheet td.act{white-space:nowrap;background:#f8fafc!important;text-align:right}
+.si-sheet td.act .btn{height:28px;font-size:12.5px;padding:0 10px;background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd}
+.si-sheet td.act .btn:hover{background:#2563eb;color:#fff}
+
+.si-sheet tr:hover td{box-shadow:inset 0 0 0 999px rgba(37,99,235,.06)}
+.si-sheet tr.hit td{box-shadow:inset 0 0 0 999px rgba(37,99,235,.16)}
+.si-sheet tr.sel td{outline:2px solid #2563eb;outline-offset:-2px}
+/* edycja komórek (jak w notatkach): pasek formatowania, pola z tłem komórki, wybór koloru */
+.ce-tb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px;border:1px solid var(--border2);border-radius:11px;background:var(--bg2);margin-bottom:12px;position:sticky;top:0;z-index:2}
+.ce-tb button{height:32px;min-width:34px;padding:0 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text);font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ce-tb button:hover{background:var(--card);border-color:var(--border2)}
+.ce-tb .sep{width:1px;height:22px;background:var(--border2);margin:0 4px}
+.ce-tb .cbar{display:block;width:16px;height:4px;border-radius:2px;margin-top:-2px}
+.ce-tb .hint{margin-left:auto;font-size:12px;color:var(--muted)}
+.ce-row{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:10px;align-items:start;margin-bottom:10px}
+.ce-row>b{padding-top:9px;font-size:13.5px}
+.ce-row>b small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+.ce{min-height:40px;max-height:180px;overflow:auto;border:1px solid #94a3b8;border-radius:9px;padding:8px 10px;background:#fff;color:#000;font:15px/1.35 Arial,"Segoe UI",sans-serif;outline:none;white-space:pre-wrap;word-break:break-word}
+.ce:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft,rgba(59,130,246,.25))}
+.ce.one{white-space:nowrap;overflow-x:auto}
+.ce:empty::before{content:attr(data-ph);color:#94a3b8}
+.cfill{display:flex;align-items:center;gap:8px;height:40px;border:1px solid var(--border2);border-radius:9px;background:var(--bg2);color:var(--text);padding:0 10px;cursor:pointer;font-size:13px;font-weight:600}
+.cfill:hover{border-color:var(--accent)}
+.cfill i{width:22px;height:22px;border-radius:6px;border:1px solid rgba(0,0,0,.35);flex:none}
+.cfill i.none{background:linear-gradient(135deg,#fff 44%,#ef4444 46%,#ef4444 54%,#fff 56%)}
+.cpop{position:fixed;z-index:4000;background:var(--card);border:1px solid var(--border2);border-radius:13px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:12px;width:268px;animation:cpIn .14s ease both}
+@keyframes cpIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.cpop h4{margin:0 0 10px;font-size:13.5px}
+.cpop .sws{display:grid;grid-template-columns:repeat(8,24px);gap:7px}
+.cpop .sw{width:24px;height:24px;border-radius:8px;border:2px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.cpop .sw:hover{transform:scale(1.12)}
+.cpop .sw.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--text)}
+.cpop .sw.none{background:linear-gradient(135deg,#fff 44%,#ef4444 46%,#ef4444 54%,#fff 56%)}
+.cpop .cp-more{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+.cpop .cp-more input[type=color]{width:34px;height:26px;border:1px solid var(--border2);border-radius:7px;background:none;padding:0;cursor:pointer}
+.cpop .cp-more input[type=text]{width:86px;height:28px;border:1px solid var(--border2);border-radius:7px;background:var(--bg2);color:var(--text);padding:0 8px;font:600 12.5px Consolas,monospace;text-transform:uppercase}
+.cpop .cp-more button{height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+/* okno wyboru folderu / pliku w stylu programu */
+.fsb{display:flex;flex-direction:column;height:min(760px,82vh)}
+.fsb-bar{display:flex;gap:6px;align-items:center;padding:0 0 10px}
+.fsb-bar .ib{width:38px;height:38px;border-radius:10px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-size:17px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.fsb-bar .ib:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.fsb-bar .ib:disabled{opacity:.4;cursor:default}
+.fsb-bar input{height:38px;border:1px solid var(--border2);border-radius:10px;background:var(--bg2);color:var(--text);padding:0 12px;font-size:14px;outline:none}
+.fsb-bar input:focus{border-color:var(--accent)}
+.fsb-bar .pth{flex:1;font-family:Consolas,"Segoe UI",monospace}
+.fsb-crumbs{display:flex;flex-wrap:wrap;gap:2px;align-items:center;margin:-2px 0 10px;font-size:13px}
+.fsb-crumbs a{padding:3px 8px;border-radius:7px;cursor:pointer;color:var(--text);font-weight:600}
+.fsb-crumbs a:hover{background:var(--accent-soft,rgba(59,130,246,.15));color:var(--accent)}
+.fsb-crumbs span{color:var(--muted)}
+.fsb-main{flex:1;min-height:0;display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px}
+.fsb-side{overflow:auto;border:1px solid var(--border);border-radius:12px;padding:8px;background:var(--bg2)}
+.fsb-side h5{margin:8px 8px 6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.fsb-side a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;cursor:pointer;font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsb-side a small{color:var(--muted);font-weight:500;margin-left:auto;font-size:11.5px}
+.fsb-side a:hover{background:var(--card)}
+.fsb-side a.on{background:var(--accent);color:#fff}
+.fsb-side a.on small{color:rgba(255,255,255,.8)}
+.fsb-list{overflow:auto;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.fsb-list table{width:100%;border-collapse:collapse;font-size:14px}
+.fsb-list th{position:sticky;top:0;background:var(--bg2);color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);z-index:1}
+.fsb-list td{padding:8px 12px;border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent);white-space:nowrap}
+.fsb-list td.n{width:100%;font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:0}
+.fsb-list td.m{color:var(--muted);font-size:12.5px}
+.fsb-list tr{cursor:pointer}
+.fsb-list tr:hover td{background:rgba(127,127,127,.08)}
+.fsb-list tr.on td{background:var(--accent-soft,rgba(59,130,246,.18))}
+.fsb-list .ic{display:inline-flex;width:22px;margin-right:8px;justify-content:center}
+.fsb-empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.fsb-foot{display:flex;align-items:center;gap:10px;padding-top:12px}
+.fsb-foot .sel{flex:1;min-width:0;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fsb-foot .sel b{color:var(--text)}
+.si-tag{display:inline-block;font:800 10.5px/1 "Segoe UI",sans-serif;padding:3px 6px;border-radius:5px;margin-left:6px;vertical-align:middle;text-transform:uppercase;letter-spacing:.3px}
+.si-tag.y{background:#fde047;color:#713f12;border:1px solid #ca8a04}
+.si-tag.r{background:#dc2626;color:#fff}
+/* menu pod prawym przyciskiem */
+.ctx{position:fixed;z-index:3000;min-width:250px;background:var(--card);border:1px solid var(--border2);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:6px}
+.ctx .ch{font:800 12px/1.2 "Segoe UI",sans-serif;color:var(--muted);padding:6px 10px 8px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.ctx button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--text);font-size:14px;font-weight:600;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left}
+.ctx button:hover{background:var(--accent-soft,rgba(59,130,246,.15))}
+.ctx button i{width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.35);flex:none}
+.ctx hr{border:0;border-top:1px solid var(--border);margin:4px 0}
+.si-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.si-grid .full{grid-column:1/-1}
+.si-st{display:flex;gap:8px;flex-wrap:wrap}
+.si-st label{display:flex;align-items:center;gap:8px;border:1px solid var(--border2);border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:700}
+.si-st label.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft,rgba(59,130,246,.2))}
+.si-st i{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.35)}
+.si-exp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bk-row2{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px}
+.bk-row2 .n{flex:1}
+.bk-row2 small{display:block;color:var(--muted)}
+</style>
+</head>
+<body class="loading">
+<header class="top">
+  <div class="brand">
+    <svg class="si-logo" aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#sg)"/><rect x="12" y="14" width="40" height="36" rx="4" fill="#fff"/><g fill="#6d28d9"><rect x="18" y="20" width="6" height="4" rx="1"/><rect x="29" y="20" width="6" height="4" rx="1"/><rect x="40" y="20" width="6" height="4" rx="1"/><rect x="18" y="30" width="6" height="4" rx="1"/><rect x="29" y="30" width="6" height="4" rx="1"/><rect x="40" y="30" width="6" height="4" rx="1"/><rect x="18" y="40" width="28" height="4" rx="1"/></g></svg>
+    <h1>Sita</h1>
+    <span class="ver-badge" id="verBadge">v—</span>
+  </div>
+  <div class="top-right">
+    <div class="pill" id="expPill" title="Eksport pliku Excela sita_(data).xlsx – kliknij, aby otworzyć Ustawienia" style="cursor:pointer"><span class="dot"></span><span id="expTxt">Eksport…</span></div>
+    <div class="seg theme-seg" id="themeSeg" title="Wygląd programu"><button data-th="dark">Ciemny</button><button data-th="light">Jasny</button></div>
+    <button class="quit-btn" id="quitBtn" title="Zamknij aplikację – całkowicie wyłącza program na tym komputerze"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 7.2a8 8 0 1 0 11.4 0"/></svg><span>Zamknij aplikację</span></button>
+  </div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+<div id="toasts"></div>
+<input type="file" id="fileXlsx" accept=".xlsx" class="hidden">
+<input type="file" id="fileBk" accept=".json" class="hidden">
+
+<script>
+"use strict";
+/* =====================================================================
+   SITA – ewidencja sit (szablonów SPJ) jak w arkuszu Excela „Sita”
+   • kolumna A – nazwa sita (SPJ…), B – opis (płytka / PCB, Top / Bottom), C – uwagi (D – dodatkowa, jeśli jest w pliku)
+   • kolory komórek jak w Excelu: żółty wiersz = do schowania, czerwony = schowane (menu pod prawym przyciskiem)
+   • import pliku .xlsx razem z kolorami, szerokościami kolumn i wysokościami wierszy
+   • po każdej zmianie automatyczny eksport JEDNEGO pliku sita_(data).xlsx do folderu z Ustawień (stary plik jest zastępowany)
+   • plik danych: sita-dane.json (wspólny dla wszystkich komputerów); kopie: kopie\SITA
+   • Zbrojenie JUKI i Zbrojenie Panasonic szukają tu sita po PCB / OBWODZIE i stronie (B = Bottom, T = Top)
+   ===================================================================== */
+const APP_VERSION = "1.15.10";
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pad = n => String(n).padStart(2, "0");
+const plural = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? b : c;
+const fmtI = n => n == null || isNaN(n) ? "" : Math.round(Number(n)).toLocaleString("pl-PL").replace(/ /g, " ");
+const dtPL = s => { if (!s) return ""; const d = new Date(s); return isNaN(d) ? String(s) : pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const ICON = { close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' };
+const params = new URLSearchParams(location.search);
+const EMBED = params.get("embed") === "1";
+
+/* ---------- okna i komunikaty (ten sam wygląd co Zbrojenie JUKI) ---------- */
+function modal(html, wide) {
+  const ov = document.createElement("div"); ov.className = "overlay";
+  ov.innerHTML = '<div class="modal' + (wide ? " wide" : "") + '">' + html + '</div>';
+  document.body.appendChild(ov);
+  const m = { el: ov, onclose: null, close() { ov.remove(); document.removeEventListener("keydown", key); if (m.onclose) m.onclose(); } };
+  const key = e => { if (e.key === "Escape" && document.body.lastElementChild === ov) m.close(); };
+  document.addEventListener("keydown", key);
+  ov.addEventListener("mousedown", e => { if (e.target === ov) m.close(); });
+  ov.addEventListener("click", e => { if (e.target.closest("[data-x]")) m.close(); });
+  return m;
+}
+function confirmBox(title, html, okTxt, danger) {
+  return new Promise(res => {
+    const m = modal('<div class="mh"><h3>' + esc(title) + '</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb"><div class="help" style="font-size:13.5px">' + html + '</div></div><div class="mf"><button class="btn" data-x>Anuluj</button><button class="btn ' + (danger ? "danger" : "primary") + '" data-ok>' + esc(okTxt || "OK") + '</button></div>');
+    let done = false;
+    m.onclose = () => { if (!done) res(false); };
+    $("[data-ok]", m.el).onclick = () => { done = true; m.close(); res(true); };
+    setTimeout(() => $("[data-ok]", m.el).focus(), 50);
+  });
+}
+function toast(msg, type, o) {
+  o = o || {};
+  const t = document.createElement("div"); t.className = "toast " + (type || "info");
+  t.innerHTML = '<span style="flex:1">' + esc(msg) + '</span>' + (o.action ? '<button>' + esc(o.action) + '</button>' : "");
+  if (o.action) t.querySelector("button").onclick = () => { o.onAction(); t.remove(); };
+  $("#toasts").appendChild(t);
+  setTimeout(() => t.remove(), o.duration || 4500);
+  return t;
+}
+
+function plog(cat, msg, lvl) {
+  try { if (EMBED && window.parent.log) { window.parent.log(cat, "[Sita] " + msg, lvl); return; } } catch (e) {}
+  if (srv.on) fetch("/api/log", { method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" }, body: JSON.stringify({ t: Date.now(), cat: cat, lvl: lvl || "info", msg: "[Sita] " + msg, u: srv.pc, pc: srv.pc }) }).catch(() => {});
+}
+
+/* ---------- dane (plik sita-dane.json przez program; bez programu – pamięć przeglądarki) ---------- */
+const srv = { on: false, pc: "", user: "" };
+/* v1.15.5 – okno wyboru pliku / folderu w stylu programu (wspólne, z głównego okna – nad całym programem) */
+const fsT = () => { try { const T = window.top; return T && T !== window && T.fsBrowse && T.fsOK && T.fsOK() ? T : null; } catch (e) { return null; } };
+async function fsReadF(r) { const x = await fetch("/api/fs/read?path=" + encodeURIComponent(r.path), { cache: "no-store" }); if (!x.ok) { let m = "błąd " + x.status; try { m = (await x.json()).error || m; } catch (e) {} throw new Error(m); } return new File([await x.arrayBuffer()], r.name); }
+const fsTop = fsT;
+// zapis (eksport) pliku: okno programu → wybór folderu → zapis przez program; zwraca pełną ścieżkę, null = anulowano, undefined = okno niedostępne
+async function fsSaveBlob(blob, name, key, enc) {
+  const T = fsTop(); if (!T) return undefined;
+  const ext = (String(name).match(/\.(\w+)$/) || [, "plik"])[1].toLowerCase();
+  const r = await T.fsBrowse({ mode: "folder", title: "Zapisz plik „" + name + "” – wybierz folder", okText: "Zapisz tutaj", key: key || "save:" + ext, startPlace: "dl" });
+  if (!r) return null;
+  const x = await fetch("/api/fs/write?dir=" + encodeURIComponent(r.dir) + "&name=" + encodeURIComponent(name) + (enc ? "&enc=" + enc : ""), { method: "POST", body: blob });
+  let j = {}; try { j = await x.json(); } catch (e) {}
+  if (!x.ok) throw new Error(j.error || ("błąd " + x.status));
+  return j.path;
+}
+// undefined = okno programu niedostępne (zwykłe okno Windows), null = anulowano
+async function fsPick(o) { const T = fsT(); if (!T) return undefined; const r = await T.fsBrowse(o); if (!r) return null; if (o.mode === "folder") return r; return { file: await fsReadF(r), dir: r.dir, path: r.path, name: r.name }; }
+function fsAcceptExt(acc) {
+  const out = []; String(acc || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean).forEach(a => {
+    if (a === "image/*") out.push("png", "jpg", "jpeg", "gif", "bmp", "webp"); else if (a[0] === ".") out.push(a.slice(1)); else if (a === "application/pdf") out.push("pdf"); else if (/zip/.test(a)) out.push("zip"); });
+  return out;
+}
+document.addEventListener("click", e => {
+  const inp = e.target;
+  if (!(inp instanceof HTMLInputElement) || inp.type !== "file" || inp.dataset.native) return;
+  const T = fsT(); if (!T) return;
+  e.preventDefault();
+  const ext = fsAcceptExt(inp.getAttribute("accept"));
+  T.fsBrowse({ mode: "file", ext: ext, title: inp.dataset.title || ("Wybierz plik" + (ext.length ? " (" + ext.map(x => "." + x).join(", ") + ")" : "")), key: "inp:" + location.pathname + ":" + (inp.id || inp.getAttribute("accept") || "x") }).then(async r => {
+    if (!r) { if (inp.oncancel) try { inp.oncancel(); } catch (er) {} return; }
+    try { const f = await fsReadF(r); const dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files; inp.dispatchEvent(new Event("change", { bubbles: true })); }
+    catch (er) { toast("Nie udało się wczytać pliku: " + er.message, "err"); }
+  });
+}, true);
+
+const FS = {
+  async get(name) {
+    if (srv.on) {
+      const r = await fetch("/api/file?name=" + name, { cache: "no-store" });
+      if (!r.ok) throw new Error("Błąd odczytu " + name + " (" + r.status + ")");
+      const rev = r.headers.get("X-Rev") || "0", t = (await r.text()).trim();
+      return { obj: t && t !== "null" ? JSON.parse(t) : null, rev: rev };
+    }
+    const t = localStorage.getItem("si-f-" + name);
+    return { obj: t ? JSON.parse(t) : null, rev: localStorage.getItem("si-r-" + name) || "0" };
+  },
+  async put(name, obj, rev) {
+    const body = JSON.stringify(obj);
+    if (srv.on) {
+      const h = { "Content-Type": "application/json; charset=utf-8" }; if (rev != null) h["X-Rev"] = rev;
+      const r = await fetch("/api/file?name=" + name, { method: "POST", headers: h, body: body });
+      if (r.status === 409) { const e = new Error("conflict"); e.conflict = true; throw e; }
+      if (!r.ok) throw new Error("Błąd zapisu (" + r.status + ")");
+      return (await r.json()).rev;
+    }
+    if (rev != null && (localStorage.getItem("si-r-" + name) || "0") !== rev) { const e = new Error("conflict"); e.conflict = true; throw e; }
+    const nr = Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+    localStorage.setItem("si-f-" + name, body); localStorage.setItem("si-r-" + name, nr);
+    return nr;
+  }
+};
+// D: { v, rows:[{id,a,b,c,d,s:[styleA,styleB,styleC,styleD],h}], styles:[…], cols:{A,B,C,D}, defH, startRow, file, at, pc, cfg:{exportDir}, exp:{…} }
+let D = null, dRev = "0";
+const normD = o => { o = o && typeof o === "object" ? o : {}; o.v = 1; o.rows = Array.isArray(o.rows) ? o.rows : []; o.styles = Array.isArray(o.styles) && o.styles.length ? o.styles : [{}]; o.cols = o.cols || { A: 15.75, B: 130.625, C: 105.5, D: 68 }; o.defH = o.defH || 28.35; o.startRow = o.startRow || 2; o.cfg = o.cfg || {}; o.exp = o.exp || {}; return o; };
+async function loadData() { const g = await FS.get("sita"); D = normD(g.obj); dRev = g.rev; }
+// zmiana danych: odczyt → zmiana → zapis (gdy inny komputer zapisał w międzyczasie – ponownie); export=true → automatyczny eksport pliku Excela
+async function mutate(fn, opts) {
+  opts = opts || {};
+  for (let i = 0; i < 8; i++) {
+    const g = await FS.get("sita"); const o = normD(g.obj);
+    if (fn(o) === false) return false;
+    if (!opts.noStamp) { o.at = new Date().toISOString(); o.pc = srv.pc; }
+    try { dRev = await FS.put("sita", o, g.rev); D = o; if (opts.export !== false) exportSoon(); return true; }
+    catch (e) { if (!e.conflict) throw e; await sleep(150 + i * 120); }
+  }
+  throw new Error("plik sit jest zajęty przez inny komputer – spróbuj ponownie");
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ---------- kolory komórek ---------- */
+const COLS = ["a", "b", "c", "d"], COLL = ["A", "B", "C", "D"];
+const MARK = { y: "FFFF00", r: "FF0000" }, A_DEF = "E6E6E6";
+const stOf = (r, k) => (D.styles[(r.s || [])[k]] || {});
+const fillOf = (r, k) => String(stOf(r, k).fill || "").toUpperCase();
+const isDefFill = (k, f) => !f || f === "FFFFFF" || (k === 0 && f === A_DEF);
+function hsl(hex) {
+  const n = parseInt(hex, 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0;
+  if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+  return { h: h, s: s, l: l };
+}
+// rodzaj koloru: y – żółty (do schowania), r – czerwony (schowane), o – inny kolor
+function kindOf(f) { if (!f) return ""; const c = hsl(f); if (c.s < .35) return c.l > .9 ? "" : "o"; if ((c.h >= 345 || c.h < 15) && c.l < .8) return "r"; if (c.h >= 48 && c.h < 66 && c.l >= .4) return "y"; return "o"; }
+// stan wiersza: y / r / o (inne zaznaczenie kolorem) / "" (bez oznaczenia)
+function rowMark(r) {
+  const ks = [0, 1, 2, 3].map(k => isDefFill(k, fillOf(r, k)) ? "" : kindOf(fillOf(r, k))).filter(Boolean);
+  if (ks.includes("r")) return "r"; if (ks.includes("y")) return "y"; return ks.length ? "o" : "";
+}
+// styl z innym tłem (wspólna lista stylów – jak w Excelu)
+function styleWith(o, idx, patch) {
+  const base = Object.assign({}, o.styles[idx] || {}, patch); Object.keys(base).forEach(k => { if (base[k] === "" || base[k] == null) delete base[k]; });
+  const key = JSON.stringify(base, Object.keys(base).sort());
+  let i = o.styles.findIndex(s => JSON.stringify(s, Object.keys(s).sort()) === key);
+  if (i < 0) { o.styles.push(base); i = o.styles.length - 1; }
+  return i;
+}
+function setMark(o, r, m) {
+  r.s = r.s || [0, 0, 0, 0];
+  [0, 1, 2].forEach(k => { r.s[k] = styleWith(o, r.s[k], { fill: m ? MARK[m] : (k === 0 ? A_DEF : "") }); });
+}
+const cellCss = (r, k) => { const s = stOf(r, k), css = []; const f = s.fill; if (f && f !== "FFFFFF") css.push("background:#" + f); if (s.fc && s.fc !== "000000") css.push("color:#" + s.fc); if (s.b) css.push("font-weight:700"); if (s.i) css.push("font-style:italic"); if (s.ha) css.push("text-align:" + (s.ha === "centerContinuous" ? "center" : s.ha)); return css.join(";"); };
+const MARK_TXT = { y: "Do schowania", r: "Schowane", o: "Inny kolor", "": "Bez oznaczenia" };
+
+/* ---------- XLSX: odczyt (zip + XML) ---------- */
+async function inflateRaw(u8) { const s = new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw")); return new Uint8Array(await new Response(s).arrayBuffer()); }
+async function unzip(buf) {
+  const u = new Uint8Array(buf), dv = new DataView(buf), out = {};
+  let e = u.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("to nie jest plik .xlsx");
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+  const td = new TextDecoder();
+  for (let i = 0; i < n; i++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = td.decode(u.subarray(p + 46, p + 46 + nl));
+    const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), data = u.subarray(ds, ds + csz);
+    out[name] = meth === 0 ? data : meth === 8 ? await inflateRaw(data) : null;
+    p += 46 + nl + xl + cl;
+  }
+  return out;
+}
+const xmlOf = (z, n) => { const b = z[n]; return b ? new DOMParser().parseFromString(new TextDecoder().decode(b), "application/xml") : null; };
+const ch = (el, tag) => el ? Array.from(el.children).filter(c => c.localName === tag) : [];
+const ch1 = (el, tag) => ch(el, tag)[0] || null;
+const all = (el, tag) => el ? Array.from(el.getElementsByTagNameNS("*", tag)) : [];
+const IDX = ["000000", "FFFFFF", "FF0000", "00FF00", "0000FF", "FFFF00", "FF00FF", "00FFFF", "000000", "FFFFFF", "FF0000", "00FF00", "0000FF", "FFFF00", "FF00FF", "00FFFF", "800000", "008000", "000080", "808000", "800080", "008080", "C0C0C0", "808080", "9999FF", "993366", "FFFFCC", "CCFFFF", "660066", "FF8080", "0066CC", "CCCCFF", "000080", "FF00FF", "FFFF00", "00FFFF", "800080", "800000", "008080", "0000FF", "00CCFF", "CCFFFF", "CCFFCC", "FFFF99", "99CCFF", "FF99CC", "CC99FF", "FFCC99", "3366FF", "33CCCC", "99CC00", "FFCC00", "FF9900", "FF6600", "666699", "969696", "003366", "339966", "003300", "333300", "993300", "993366", "333399", "333333"];
+function tintHex(hex, t) {
+  if (!t) return hex; const c = hsl(hex); let l = c.l; l = t < 0 ? l * (1 + t) : l * (1 - t) + t;
+  const q = l < .5 ? l * (1 + c.s) : l + c.s - l * c.s, pp = 2 * l - q, h = c.h / 360;
+  const f = x => { x = (x + 1) % 1; const v = x < 1 / 6 ? pp + (q - pp) * 6 * x : x < .5 ? q : x < 2 / 3 ? pp + (q - pp) * (2 / 3 - x) * 6 : pp; return pad2(Math.round(v * 255)); };
+  return c.s === 0 ? [l, l, l].map(v => pad2(Math.round(v * 255))).join("") : f(h + 1 / 3) + f(h) + f(h - 1 / 3);
+}
+const pad2 = n => n.toString(16).padStart(2, "0").toUpperCase();
+function colorOf(el, theme) {
+  if (!el) return "";
+  if (el.getAttribute("rgb")) return el.getAttribute("rgb").slice(-6).toUpperCase();
+  const tn = parseFloat(el.getAttribute("tint") || "0");
+  if (el.getAttribute("theme") != null) { const t = theme[+el.getAttribute("theme")]; return t ? tintHex(t, tn) : ""; }
+  if (el.getAttribute("indexed") != null) { const i = +el.getAttribute("indexed"); return i === 64 || i === 65 ? "" : (IDX[i] || ""); }
+  return "";
+}
+function cellIdx(ref) { const m = /^([A-Z]+)(\d+)$/.exec(ref); let c = 0; for (const ch of m[1]) c = c * 26 + ch.charCodeAt(0) - 64; return { c: c - 1, r: +m[2] }; }
+async function readXlsx(buf) {
+  const z = await unzip(buf);
+  const wb = xmlOf(z, "xl/workbook.xml"); if (!wb) throw new Error("brak xl/workbook.xml – to nie jest plik Excela");
+  const rels = xmlOf(z, "xl/_rels/workbook.xml.rels"), sh0 = all(wb, "sheet")[0];
+  const rid = sh0.getAttribute("r:id") || sh0.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+  let target = (all(rels, "Relationship").find(r => r.getAttribute("Id") === rid) || {}).getAttribute ? all(rels, "Relationship").find(r => r.getAttribute("Id") === rid).getAttribute("Target") : "worksheets/sheet1.xml";
+  target = target.replace(/^\/?xl\//, "").replace(/^\//, "");
+  const sheet = xmlOf(z, "xl/" + target); if (!sheet) throw new Error("nie znaleziono pierwszego arkusza");
+  // kolory motywu (Excel: 0 = lt1, 1 = dk1, 2 = lt2, 3 = dk2, 4… = accent)
+  const th = xmlOf(z, "xl/theme/theme1.xml"), cs = th ? all(th, "clrScheme")[0] : null, scheme = cs ? Array.from(cs.children).map(c => { const x = c.firstElementChild; return x ? (x.getAttribute("val") && x.localName === "srgbClr" ? x.getAttribute("val") : x.getAttribute("lastClr") || "") : ""; }) : [];
+  const theme = scheme.length >= 4 ? [scheme[1], scheme[0], scheme[3], scheme[2]].concat(scheme.slice(4)) : [];
+  // teksty: zwykłe albo z formatowaniem fragmentów (<r><rPr>…</rPr><t>…</t></r>)
+  const siOf = si => {
+    const rs = ch(si, "r");
+    if (!rs.length) return { t: all(si, "t").map(t => t.textContent).join(""), runs: null };
+    const runs = rs.map(r => { const pr = ch1(r, "rPr"), o = { t: all(r, "t").map(t => t.textContent).join("") };
+      if (pr) { const on = tg => { const e = ch1(pr, tg); return !!e && !/^(0|false|none)$/i.test(e.getAttribute("val") || ""); }; if (on("b")) o.b = 1; if (on("i")) o.i = 1; if (on("u")) o.u = 1; if (on("strike")) o.s = 1; const c = colorOf(ch1(pr, "color"), theme); if (c && c !== "000000") o.c = c; }
+      return o; }).filter(x => x.t);
+    return { t: runs.map(x => x.t).join(""), runs: runs.some(x => x.b || x.i || x.u || x.s || x.c) ? runs : null };
+  };
+  const ss = xmlOf(z, "xl/sharedStrings.xml"), strs = ss ? ch(ss.documentElement, "si").map(siOf) : [];
+  const st = xmlOf(z, "xl/styles.xml");
+  const fonts = st ? ch(ch1(st.documentElement, "fonts"), "font").map(f => ({ sz: parseFloat((ch1(f, "sz") || { getAttribute: () => "" }).getAttribute("val")) || 11, b: !!ch1(f, "b") && (ch1(f, "b").getAttribute("val") || "1") !== "0", i: !!ch1(f, "i") && (ch1(f, "i").getAttribute("val") || "1") !== "0", fc: colorOf(ch1(f, "color"), theme), fn: (ch1(f, "name") || { getAttribute: () => "" }).getAttribute("val") || "Arial" })) : [];
+  const fills = st ? ch(ch1(st.documentElement, "fills"), "fill").map(f => { const p = ch1(f, "patternFill"); return p && p.getAttribute("patternType") === "solid" ? colorOf(ch1(p, "fgColor"), theme) : ""; }) : [];
+  const borders = st ? ch(ch1(st.documentElement, "borders"), "border").map(b => ["left", "right", "top", "bottom"].map(s => (ch1(b, s) || { getAttribute: () => "" }).getAttribute("style") || "").join(",")) : [];
+  const xfs = st ? ch(ch1(st.documentElement, "cellXfs"), "xf").map(x => { const al = ch1(x, "alignment"), f = fonts[+x.getAttribute("fontId") || 0] || {}; return { fill: fills[+x.getAttribute("fillId") || 0] || "", fc: f.fc || "", sz: f.sz || 11, b: f.b || false, i: f.i || false, fn: f.fn || "Arial", bd: borders[+x.getAttribute("borderId") || 0] || "", ha: al ? al.getAttribute("horizontal") || "" : "", va: al ? al.getAttribute("vertical") || "" : "", wr: al ? al.getAttribute("wrapText") === "1" || al.getAttribute("wrapText") === "true" : false }; }) : [{}];
+  const cols = {}; all(sheet, "col").forEach(c => { const mn = +c.getAttribute("min"), mx = +c.getAttribute("max"), w = parseFloat(c.getAttribute("width")); for (let i = mn; i <= Math.min(mx, 4); i++) cols[COLL[i - 1]] = w; });
+  const sfp = all(sheet, "sheetFormatPr")[0], defH = sfp ? parseFloat(sfp.getAttribute("defaultRowHeight")) || 15 : 15;
+  const grid = {};
+  all(sheet, "row").forEach(rw => {
+    const r = +rw.getAttribute("r"), o = grid[r] = { h: rw.getAttribute("ht") ? parseFloat(rw.getAttribute("ht")) : null, v: ["", "", "", ""], x: [0, 0, 0, 0] };
+    ch(rw, "c").forEach(c => {
+      const p = cellIdx(c.getAttribute("r")); if (p.c > 3) return;
+      const t = c.getAttribute("t"), v = ch1(c, "v"), is = ch1(c, "is");
+      const so = t === "s" ? strs[+(v ? v.textContent : 0)] || { t: "", runs: null } : t === "inlineStr" ? siOf(is) : null;
+      let val = so ? so.t : v ? v.textContent : "";
+      if (so && so.runs) (o.rt || (o.rt = {}))[COLS[p.c]] = so.runs;
+      if (t === "b") val = val === "1" ? "PRAWDA" : "FAŁSZ";
+      o.v[p.c] = String(val == null ? "" : val); o.x[p.c] = +(c.getAttribute("s") || 0);
+    });
+  });
+  // style → wspólna lista (tylko używane)
+  const styles = [], sKey = new Map();
+  const sIdx = xi => { const s = Object.assign({}, xfs[xi] || {}); Object.keys(s).forEach(k => { if (s[k] === "" || s[k] === false || s[k] == null) delete s[k]; }); const k = JSON.stringify(s, Object.keys(s).sort()); if (!sKey.has(k)) { sKey.set(k, styles.length); styles.push(s); } return sKey.get(k); };
+  const nums = Object.keys(grid).map(Number).sort((a, b) => a - b);
+  const dataRows = nums.filter(r => grid[r].v.some(x => String(x).trim()));
+  const startRow = dataRows.length ? dataRows[0] : 2, last = dataRows.length ? dataRows[dataRows.length - 1] : 1;
+  const rows = [];
+  for (let r = startRow; r <= last; r++) {
+    const g = grid[r] || { h: null, v: ["", "", "", ""], x: [0, 0, 0, 0] };
+    const row = { id: uid() + r, a: g.v[0].trim(), b: g.v[1], c: g.v[2], d: g.v[3], s: g.x.map(sIdx), h: g.h };
+    if (g.rt) row.rt = g.rt;
+    rows.push(row);
+  }
+  const topS = startRow > 1 && grid[1] ? grid[1].x.map(sIdx) : null;   // pusty pierwszy wiersz – jego wygląd (np. szare tło w kolumnie A)
+  return { rows: rows, styles: styles, cols: Object.assign({ A: 15.75, B: 130.625, C: 105.5, D: 68 }, cols), defH: defH, startRow: startRow, topH: (grid[1] || {}).h || null, topS: topS };
+}
+
+/* ---------- XLSX: zapis (te same szerokości kolumn, wysokości wierszy i kolory komórek) ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+async function deflateRaw(u8) { const s = new Blob([u8]).stream().pipeThrough(new CompressionStream("deflate-raw")); return new Uint8Array(await new Response(s).arrayBuffer()); }
+async function zip(files) {
+  const te = new TextEncoder(), parts = [], cent = []; let off = 0;
+  const d = new Date(), dosT = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dosD = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const [name, str] of files) {
+    const raw = typeof str === "string" ? te.encode(str) : str, nm = te.encode(name), crc = crc32(raw);
+    let data = raw, meth = 0; try { const z = await deflateRaw(raw); if (z.length < raw.length) { data = z; meth = 8; } } catch (e) {}
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, meth, true); lh.setUint16(10, dosT, true); lh.setUint16(12, dosD, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, raw.length, true); lh.setUint16(26, nm.length, true); lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), nm, data);
+    const cd = new DataView(new ArrayBuffer(46));
+    cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(8, 0x0800, true); cd.setUint16(10, meth, true); cd.setUint16(12, dosT, true); cd.setUint16(14, dosD, true);
+    cd.setUint32(16, crc, true); cd.setUint32(20, data.length, true); cd.setUint32(24, raw.length, true); cd.setUint16(28, nm.length, true); cd.setUint32(42, off, true);
+    cent.push(new Uint8Array(cd.buffer), nm);
+    off += 30 + nm.length + data.length;
+  }
+  const csz = cent.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csz, true); e.setUint32(16, off, true);
+  return new Blob(parts.concat(cent, [new Uint8Array(e.buffer)]), { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+const xe = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "");
+async function buildXlsx(o) {
+  // style → fonty, wypełnienia, ramki, cellXfs
+  const fonts = [], fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'], borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>'], xfs = [];
+  const fK = new Map(), flK = new Map(), bK = new Map();
+  const idx = (map, arr, key, xml) => { if (!map.has(key)) { map.set(key, arr.length); arr.push(xml); } return map.get(key); };
+  const xfOf = s => {
+    s = s || {};
+    const fx = '<font>' + (s.b ? "<b/>" : "") + (s.i ? "<i/>" : "") + '<sz val="' + (s.sz || 11) + '"/><color rgb="FF' + (s.fc || "000000") + '"/><name val="' + xe(s.fn || "Arial") + '"/><family val="2"/><charset val="238"/></font>';
+    const fi = idx(fK, fonts, fx, fx);
+    const fl = s.fill ? idx(flK, fills, s.fill, '<fill><patternFill patternType="solid"><fgColor rgb="FF' + s.fill + '"/><bgColor indexed="64"/></patternFill></fill>') : 0;
+    const bd = s.bd ? s.bd.split(",") : [], bx = '<border>' + ["left", "right", "top", "bottom"].map((n, i) => bd[i] ? '<' + n + ' style="' + bd[i] + '"><color indexed="64"/></' + n + '>' : '<' + n + '/>').join("") + '<diagonal/></border>';
+    const bi = s.bd ? idx(bK, borders, bx, bx) : 0;
+    const al = s.ha || s.va || s.wr ? '<alignment' + (s.ha ? ' horizontal="' + s.ha + '"' : "") + (s.va ? ' vertical="' + s.va + '"' : "") + (s.wr ? ' wrapText="1"' : "") + '/>' : "";
+    return '<xf numFmtId="0" fontId="' + fi + '" fillId="' + fl + '" borderId="' + bi + '" xfId="0" applyFont="1"' + (fl ? ' applyFill="1"' : "") + (bi ? ' applyBorder="1"' : "") + (al ? ' applyAlignment="1">' + al + '</xf>' : "/>");
+  };
+  xfs.push('<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>');
+  fonts.push('<font><sz val="11"/><color rgb="FF000000"/><name val="Arial"/><family val="2"/><charset val="238"/></font>'); fK.set("__d", 0);
+  const sMap = o.styles.map(s => { xfs.push(xfOf(s)); return xfs.length - 1; });
+  const useD = o.rows.some(r => String(r.d || "").trim());
+  const cols = '<cols>' + COLL.slice(0, useD ? 4 : 4).map((L, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (o.cols[L] || 12) + '" customWidth="1"/>').join("") + '</cols>';
+  let sd = '<sheetData>';
+  for (let r = 1; r < o.startRow; r++) sd += '<row r="' + r + '"' + (r === 1 && o.topH ? ' ht="' + o.topH + '" customHeight="1"' : "") + '>' + (r === 1 && o.topS ? o.topS.map((x, ci) => x ? '<c r="' + COLL[ci] + '1" s="' + (sMap[x] || 0) + '"/>' : "").join("") : "") + '</row>';
+  o.rows.forEach((row, i) => {
+    const rn = o.startRow + i, h = row.h || o.defH;
+    sd += '<row r="' + rn + '" ht="' + h + '" customHeight="1">';
+    COLS.forEach((k, ci) => {
+      const v = row[k], s = sMap[(row.s || [])[ci] || 0] || 0, ref = COLL[ci] + rn;
+      if (v == null || v === "") { if ((row.s || [])[ci]) sd += '<c r="' + ref + '" s="' + s + '"/>'; return; }
+      const rt = row.rt && row.rt[k];
+      if (rt && rt.length) {
+        // tekst z formatowaniem fragmentów – każdy fragment z czcionką komórki + własne pogrubienie / kolor…
+        const cs = o.styles[(row.s || [])[ci] || 0] || {};
+        sd += '<c r="' + ref + '" s="' + s + '" t="inlineStr"><is>' + rt.map(x => '<r><rPr><rFont val="' + xe(cs.fn || "Arial") + '"/>' + (x.b || cs.b ? "<b/>" : "") + (x.i || cs.i ? "<i/>" : "") + (x.s ? "<strike/>" : "") + (x.u ? '<u/>' : "") + '<sz val="' + (cs.sz || 11) + '"/><color rgb="FF' + (x.c || cs.fc || "000000") + '"/></rPr><t xml:space="preserve">' + xe(x.t) + '</t></r>').join("") + '</is></c>';
+        return;
+      }
+      sd += '<c r="' + ref + '" s="' + s + '" t="inlineStr"><is><t xml:space="preserve">' + xe(v) + '</t></is></c>';
+    });
+    sd += '</row>';
+  });
+  sd += '</sheetData>';
+  const last = o.startRow + o.rows.length - 1;
+  const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:D' + Math.max(1, last) + '"/><sheetViews><sheetView workbookViewId="0" zoomScale="70" zoomScaleNormal="70"/></sheetViews><sheetFormatPr defaultRowHeight="' + o.defH + '"/>' + cols + sd + '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>';
+  const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="' + fonts.length + '">' + fonts.join("") + '</fonts><fills count="' + fills.length + '">' + fills.join("") + '</fills><borders count="' + borders.length + '">' + borders.join("") + '</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="' + xfs.length + '">' + xfs.join("") + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const now = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+  return zip([
+    ["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>'],
+    ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>'],
+    ["docProps/core.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>Sita</dc:title><dc:creator>ZleceniaSMT</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">' + now + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + now + '</dcterms:modified></cp:coreProperties>'],
+    ["docProps/app.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>ZleceniaSMT</Application></Properties>'],
+    ["xl/workbook.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="Sita" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ["xl/_rels/workbook.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ["xl/styles.xml", styles],
+    ["xl/worksheets/sheet1.xml", sheet]
+  ]);
+}
+
+/* ---------- eksport: zawsze jeden plik sita_(data).xlsx w folderze z Ustawień, po każdej zmianie ---------- */
+const expName = () => { const d = new Date(); return "sita_" + pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear() + ".xlsx"; };
+let expT = null, expBusy = false, expAgain = false, expLocal = { st: "", msg: "" }, expPending = false;
+// skrót zawartości – eksport tylko, gdy lista sit naprawdę się zmieniła (bez zmian plik nie jest nadpisywany)
+function dataHash(o) { const t = JSON.stringify([o.rows, o.styles, o.cols, o.defH, o.startRow, o.topH, o.topS]); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + "-" + t.length; }
+function exportSoon() { clearTimeout(expT); expPending = true; expT = setTimeout(() => doExport(false), 1200); setExpPill("wait"); }
+async function doExport(manual) {
+  if (!D) return;
+  if (expBusy) { expAgain = true; return; }
+  const dir = String((D.cfg || {}).exportDir || "").trim();
+  if (!dir) { expPending = false; setExpPill("nodir"); if (manual) toast("Ustaw folder eksportu w Ustawieniach (zakładka ⚙ Ustawienia)", "warn", { duration: 7000 }); return; }
+  if (!srv.on) { setExpPill("err", "eksport działa w programie ZleceniaSMT.exe"); return; }
+  const hash = dataHash(D), e0 = D.exp || {};
+  if (!manual && e0.hash === hash && String(e0.dir || "").toLowerCase() === dir.toLowerCase() && e0.name === expName()) { expPending = false; setExpPill("ok"); return; }   // bez zmian – nie nadpisujemy
+  expBusy = true; setExpPill("run");
+  try {
+    const blob = await buildXlsx(D), name = expName();
+    const r = await fetch("/api/sita/export?dir=" + encodeURIComponent(dir) + "&name=" + encodeURIComponent(name), { method: "POST", body: blob });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) { const er = new Error(j.error || ("błąd " + r.status)); er.busy = r.status === 423; throw er; }
+    expLocal = { st: "ok", msg: j.path || name }; expPending = false;
+    await mutate(o => { o.exp = { at: new Date().toISOString(), pc: srv.pc, path: j.path || "", name: name, dir: dir, hash: hash, n: o.rows.length }; }, { export: false, noStamp: true });
+    setExpPill("ok");
+    toast("Zapisano plik Excela " + name + " (" + fmtI(D.rows.filter(x => x.a).length) + " sit) w folderze " + dir, "ok", { duration: 6000 });
+  } catch (e) {
+    expLocal = { st: "pend", msg: e.message }; expPending = true;
+    // nie da się zapisać (np. plik otwarty w Excelu) – bez komunikatów; ponowna próba w tle co 15 s, aż się uda
+    setExpPill("pend", e.message);
+    if (manual) toast("Teraz nie da się zapisać pliku (" + e.message + "). Program zapisze go sam w tle, gdy plik będzie wolny.", "warn", { duration: 8000 });
+    clearTimeout(expT); expT = setTimeout(() => doExport(false), 15000);
+  } finally {
+    expBusy = false; if (expAgain) { expAgain = false; exportSoon(); }
+    if (S.tab === "set") renderSettings();
+  }
+}
+function setExpPill(st, msg) {
+  const p = $("#expPill"), t = $("#expTxt"); if (!p) return;
+  const e = (D && D.exp) || {};
+  p.className = "pill " + (st === "ok" ? "ok" : st === "err" || st === "nodir" ? "err" : "warn");
+  if (st === "pend") p.className = "pill warn";
+  t.innerHTML = st === "run" ? "Eksport…" : st === "wait" ? "Zmiana – eksport za chwilę…" : st === "pend" ? "Eksport czeka – zapiszę, gdy plik będzie wolny" : st === "nodir" ? "Ustaw folder eksportu" : st === "err" ? "Eksport: błąd" : e.at ? "Eksport: <b>" + esc(e.name || "") + "</b> · " + esc(dtPL(e.at).slice(11)) : "Eksport: jeszcze nie było";
+  p.title = st === "pend" ? "Nie udało się zapisać pliku (" + (msg || "") + ") – program próbuje co 15 s w tle" : st === "err" ? "Ostatni eksport nie powiódł się: " + (msg || "") : e.path ? "Ostatni eksport: " + e.path + " (" + dtPL(e.at) + (e.pc ? ", " + e.pc : "") + ") – kliknij, aby otworzyć Ustawienia" : "Kliknij, aby otworzyć Ustawienia";
+}
+
+/* ---------- tekst z formatowaniem w komórce (jak w Excelu: fragmenty pogrubione, kursywa, podkreślenie, przekreślenie, kolor) ---------- */
+// r.rt = { a?: runs, b?: runs, c?: runs, d?: runs }, run = { t, b?, i?, u?, s?, c? }; zwykły tekst zawsze w r.a / r.b / r.c / r.d
+const runsHTML = runs => runs.map(x => { const st = []; if (x.b) st.push("font-weight:700"); if (x.i) st.push("font-style:italic"); const td = [x.u ? "underline" : "", x.s ? "line-through" : ""].filter(Boolean).join(" "); if (td) st.push("text-decoration:" + td); if (x.c) st.push("color:#" + x.c);
+  const t = esc(x.t).replace(/\n/g, "<br>"); return st.length ? '<span style="' + st.join(";") + '">' + t + '</span>' : t; }).join("");
+const cellHTML = (r, k) => { const rt = r.rt && r.rt[k]; return rt && rt.length ? runsHTML(rt) : esc(r[k] || "").replace(/\n/g, "<br>"); };
+function hexOf(c) {
+  c = String(c || "").trim(); if (!c) return "";
+  let m = /^#?([0-9a-f]{6})$/i.exec(c); if (m) return m[1].toUpperCase();
+  m = /^#?([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(c); if (m) return (m[1] + m[1] + m[2] + m[2] + m[3] + m[3]).toUpperCase();
+  m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(c); if (m) return [m[1], m[2], m[3]].map(v => pad2(+v)).join("");
+  return "";
+}
+// pole edycji → tekst + fragmenty z formatowaniem (null, gdy cały tekst bez formatowania)
+function htmlToRuns(el) {
+  const runs = [];
+  const push = (t, st) => { if (!t) return; const l = runs[runs.length - 1], k = JSON.stringify(st); if (l && l.k === k) l.t += t; else runs.push(Object.assign({ t: t, k: k }, st)); };
+  const ends = () => { const l = runs[runs.length - 1]; return !l || /\n$/.test(l.t); };
+  const walk = (n, st) => {
+    if (n.nodeType === 3) { push(n.nodeValue.replace(/\u00a0/g, " "), st); return; }
+    if (n.nodeType !== 1) return;
+    const t = n.tagName; if (t === "BR") { push("\n", {}); return; }
+    const s2 = Object.assign({}, st), cs = n.style;
+    if (t === "B" || t === "STRONG") s2.b = 1; if (t === "I" || t === "EM") s2.i = 1; if (t === "U") s2.u = 1; if (t === "S" || t === "STRIKE" || t === "DEL") s2.s = 1;
+    if (t === "FONT" && n.getAttribute("color")) s2.c = hexOf(n.getAttribute("color"));
+    if (cs) { if (/bold|[6-9]00/.test(cs.fontWeight)) s2.b = 1; else if (/normal|[1-4]00/.test(cs.fontWeight)) delete s2.b; if (cs.fontStyle === "italic") s2.i = 1; const td = (cs.textDecorationLine || cs.textDecoration || ""); if (/underline/.test(td)) s2.u = 1; if (/line-through/.test(td)) s2.s = 1; if (cs.color) s2.c = hexOf(cs.color); }
+    if (s2.c === "000000") delete s2.c;
+    const blk = /^(DIV|P|LI)$/.test(t); if (blk && !ends()) push("\n", {});
+    n.childNodes.forEach(c => walk(c, s2));
+  };
+  el.childNodes.forEach(c => walk(c, {}));
+  while (runs.length && /\n$/.test(runs[runs.length - 1].t)) { const l = runs[runs.length - 1]; l.t = l.t.replace(/\n+$/, ""); if (!l.t) runs.pop(); }
+  runs.forEach(x => delete x.k);
+  const text = runs.map(x => x.t).join("");
+  return { text: text, runs: runs.some(x => x.b || x.i || x.u || x.s || x.c) ? runs : null };
+}
+// wybór koloru w stylu programu (jak w notatkach): gotowe kolory + własny
+const PAL_FILL = ["", "FFFFFF", "E6E6E6", "BFBFBF", "FFFF00", "FFF2CC", "FFC000", "F4B084", "FF0000", "FF3333", "C00000", "FFC7CE", "92D050", "00B050", "C6EFCE", "A9D08E", "00B0F0", "0070C0", "BDD7EE", "9BC2E6", "7030A0", "D86DCD", "F2CEEF", "FF99FF"];
+const PAL_FONT = ["000000", "FFFFFF", "7F7F7F", "C00000", "FF0000", "FFC000", "FFFF00", "00B050", "00B0F0", "0070C0", "002060", "7030A0", "D86DCD", "833C0B", "375623", "1F4E79"];
+function closePal() { $$(".cpop").forEach(x => x.remove()); }
+document.addEventListener("mousedown", e => { if (!e.target.closest(".cpop") && !e.target.closest("[data-pal]")) closePal(); }, true);
+function colorPop(anchor, title, cols, cur, onPick, noneLabel) {
+  closePal();
+  const el = document.createElement("div"); el.className = "cpop";
+  el.innerHTML = '<h4>' + esc(title) + '</h4><div class="sws">' + cols.map(c => '<span class="sw' + (c ? "" : " none") + (String(cur || "") === c ? " on" : "") + '" data-c="' + c + '" style="' + (c ? "background:#" + c : "") + '" title="' + (c ? "#" + c : (noneLabel || "Bez koloru")) + '"></span>').join("") + '</div>' +
+    '<div class="cp-more">Własny:<input type="color" value="#' + (cur || "FFFF00") + '"><input type="text" maxlength="7" value="' + (cur ? "#" + cur : "") + '" placeholder="#RRGGBB"><button>OK</button></div>';
+  document.body.appendChild(el);
+  const r = anchor.getBoundingClientRect(); el.style.left = Math.max(8, Math.min(r.left, innerWidth - el.offsetWidth - 8)) + "px"; el.style.top = (r.bottom + 6 + el.offsetHeight > innerHeight ? Math.max(8, r.top - el.offsetHeight - 6) : r.bottom + 6) + "px";
+  el.addEventListener("mousedown", e => { if (!e.target.matches("input")) e.preventDefault(); });
+  const ci = $("input[type=color]", el), ti = $("input[type=text]", el);
+  ci.oninput = () => { ti.value = ci.value.toUpperCase(); };
+  const ok = v => { const h = hexOf(v); if (!h) { toast("Wpisz kolor w postaci #RRGGBB", "warn"); return; } closePal(); onPick(h); };
+  $("button", el).onclick = () => ok(ti.value || ci.value);
+  ti.onkeydown = e => { if (e.key === "Enter") ok(ti.value); };
+  el.onclick = e => { const sw = e.target.closest(".sw"); if (!sw) return; closePal(); onPick(sw.dataset.c); };
+}
+
+/* ---------- okno wyboru folderu / pliku w stylu programu ---------- */
+const fsMem = { recent: [] };
+function fsBrowse(o) {
+  // o: { mode: "folder" | "file", ext: ["xlsx"], title, start, okText }
+  { const T = fsT(); if (T) return T.fsBrowse(Object.assign({ key: "sita:" + (o.mode || "") + ":" + (o.ext || []).join(",") }, o)); }   // wspólne okno programu (nad całym oknem)
+  return new Promise(resolve => {
+    let cur = null, sel = null, filter = "", hist = [], done = false;
+    const md = modal('<div class="mh"><h3>' + esc(o.title) + '</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb"><div class="fsb">' +
+      '<div class="fsb-bar"><button class="ib" data-nav="back" title="Wstecz">←</button><button class="ib" data-nav="up" title="Folder wyżej">↑</button><input class="pth" id="fsPath" spellcheck="false" placeholder="Wpisz ścieżkę (np. C:\\Sita albo \\\\serwer\\udział) i naciśnij Enter"><button class="ib" data-nav="go" title="Przejdź">➜</button><button class="ib" data-nav="ref" title="Odśwież">⟳</button>' + (o.mode === "folder" ? '<button class="btn" data-nav="mk">＋ Nowy folder</button>' : "") + '<input id="fsQ" placeholder="Szukaj w folderze…" style="width:200px"></div>' +
+      '<div class="fsb-crumbs" id="fsCrumbs"></div><div class="fsb-main"><div class="fsb-side" id="fsSide"></div><div class="fsb-list" id="fsList"></div></div>' +
+      '<div class="fsb-foot"><div class="sel" id="fsSel"></div><button class="btn" data-x>Anuluj</button><button class="btn primary" id="fsOk">' + esc(o.okText || (o.mode === "folder" ? "Wybierz ten folder" : "Otwórz")) + '</button></div></div></div>', true);
+    const box = $(".modal", md.el); box.style.width = "min(1220px, 95vw)"; box.style.maxWidth = "none";
+    md.onclose = () => { if (!done) resolve(null); };
+    let places = [], drives = [];
+    const fin = v => { done = true; if (v && v.dir) { fsMem.recent = [v.dir].concat(fsMem.recent.filter(x => x !== v.dir)).slice(0, 6); } md.close(); resolve(v); };
+    const icon = n => /\.xlsx$/i.test(n) ? '<span class="ic" style="color:#16a34a">▦</span>' : /\.json$/i.test(n) ? '<span class="ic" style="color:#f59e0b">{ }</span>' : '<span class="ic">📄</span>';
+    const PI = { desk: "🖥", doc: "📄", dl: "⬇", app: "⚙", bk: "🗄" };
+    const fmtSz = b => b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(1) + " MB";
+    function side() {
+      const on = p => cur && cur.path && cur.path.replace(/\\+$/, "").toLowerCase() === String(p).replace(/\\+$/, "").toLowerCase() ? " on" : "";
+      $("#fsSide", md.el).innerHTML = '<h5>Szybki dostęp</h5>' + places.map(p => '<a data-go="' + esc(p.path) + '" class="' + on(p.path) + '" title="' + esc(p.path) + '"><span>' + (PI[p.ico] || "📁") + '</span>' + esc(p.name) + '</a>').join("") +
+        (fsMem.recent.length ? '<h5>Ostatnio używane</h5>' + fsMem.recent.map(p => '<a data-go="' + esc(p) + '" class="' + on(p) + '" title="' + esc(p) + '"><span>🕘</span>' + esc(p.split(/[\\/]/).filter(Boolean).pop() || p) + '</a>').join("") : "") +
+        '<h5>Dyski</h5>' + drives.map(d => '<a data-go="' + esc(d.path) + '" class="' + on(d.path) + '"' + (d.ready ? "" : ' style="opacity:.5"') + '><span>' + (d.type === "Network" ? "🌐" : d.type === "Removable" ? "💾" : "🖴") + '</span>' + esc(d.name) + (d.label ? ' <small>' + esc(d.label) + '</small>' : "") + '</a>').join("");
+    }
+    function list() {
+      const L = $("#fsList", md.el), q = filter.toLowerCase();
+      if (!cur || !cur.path) { L.innerHTML = '<div class="fsb-empty">Wybierz miejsce po lewej albo wpisz ścieżkę u góry.</div>'; return; }
+      if (cur.error) { L.innerHTML = '<div class="fsb-empty" style="color:var(--red)">' + esc(cur.error) + '</div>'; return; }
+      const ds = (cur.dirs || []).filter(d => !q || d.name.toLowerCase().includes(q)), fs = (cur.files || []).filter(f => !q || f.name.toLowerCase().includes(q));
+      L.innerHTML = '<table><thead><tr><th>Nazwa</th><th>Data modyfikacji</th><th>' + (o.mode === "file" ? "Rozmiar" : "") + '</th></tr></thead><tbody>' +
+        ds.map(d => '<tr data-dir="' + esc(d.name) + '"><td class="n"><span class="ic">📁</span>' + esc(d.name) + '</td><td class="m">' + esc(dtPL(d.time)) + '</td><td class="m"></td></tr>').join("") +
+        fs.map(f => '<tr data-file="' + esc(f.name) + '" class="' + (sel === f.name ? "on" : "") + '"><td class="n">' + icon(f.name) + esc(f.name) + '</td><td class="m">' + esc(dtPL(f.time)) + '</td><td class="m">' + fmtSz(f.size) + '</td></tr>').join("") +
+        '</tbody></table>' + (!ds.length && !fs.length ? '<div class="fsb-empty">' + (q ? "Nic nie pasuje do „" + esc(filter) + "”" : o.mode === "file" ? "Brak podfolderów i plików " + o.ext.map(x => "." + x).join(", ") + " w tym folderze" : "Brak podfolderów") + '</div>' : "");
+    }
+    function crumbs() {
+      const c = $("#fsCrumbs", md.el); if (!cur || !cur.path) { c.innerHTML = ""; return; }
+      const p = cur.path, unc = /^\\\\/.test(p), parts = p.split(/[\\/]+/).filter(Boolean); let acc = unc ? "\\\\" : "";
+      c.innerHTML = parts.map((x, i) => { acc += (i === 0 ? x : (acc.endsWith("\\") ? "" : "\\") + x); if (i === 0 && !unc && /:$/.test(x)) acc += "\\"; return '<a data-go="' + esc(acc) + '">' + esc(x) + '</a>'; }).join("<span>›</span>");
+    }
+    function foot() {
+      const s2 = $("#fsSel", md.el), okb = $("#fsOk", md.el);
+      if (o.mode === "folder") { s2.innerHTML = cur && cur.path && !cur.error ? 'Folder: <b>' + esc(cur.path) + '</b>' : "Wybierz folder"; okb.disabled = !(cur && cur.path && !cur.error); }
+      else { s2.innerHTML = sel ? 'Plik: <b>' + esc(sel) + '</b>' : "Zaznacz plik " + o.ext.map(x => "." + x).join(" / "); okb.disabled = !sel; }
+    }
+    async function go(path, noHist) {
+      try {
+        const j = await (await fetch("/api/fs/list?path=" + encodeURIComponent(path || "") + "&ext=" + encodeURIComponent((o.ext || []).join(",")), { cache: "no-store" })).json();
+        places = j.places || places; drives = j.drives || drives;
+        if (!noHist && cur && cur.path && cur.path !== j.path) hist.push(cur.path);
+        cur = j.path ? j : null; sel = null; filter = ""; $("#fsQ", md.el).value = "";
+        $("#fsPath", md.el).value = cur ? cur.path : "";
+        side(); list(); crumbs(); foot();
+        $('[data-nav="back"]', md.el).disabled = !hist.length; $('[data-nav="up"]', md.el).disabled = !(cur && cur.parent);
+      } catch (e) { toast("Nie udało się odczytać folderu: " + e.message, "err"); }
+    }
+    md.el.addEventListener("click", async e => {
+      const g = e.target.closest("[data-go]"); if (g) return go(g.dataset.go);
+      const n = e.target.closest("[data-nav]");
+      if (n) {
+        const a = n.dataset.nav;
+        if (a === "back" && hist.length) return go(hist.pop(), true);
+        if (a === "up" && cur && cur.parent) return go(cur.parent);
+        if (a === "go") return go($("#fsPath", md.el).value.trim());
+        if (a === "ref") return go(cur ? cur.path : "", true);
+        if (a === "mk" && cur && cur.path) {
+          const nm = await askText("Nowy folder", "Nazwa folderu w " + cur.path, "Nowy folder"); if (!nm) return;
+          try { const r = await (await fetch("/api/fs/mkdir?path=" + encodeURIComponent(cur.path) + "&name=" + encodeURIComponent(nm), { method: "POST" })).json(); if (r.error) throw new Error(r.error); go(r.path); } catch (er) { toast("Nie utworzono folderu: " + er.message, "err"); }
+          return;
+        }
+      }
+      const tr = e.target.closest("#fsList tr[data-dir],#fsList tr[data-file]"); if (!tr) return;
+      if (tr.dataset.file) { sel = tr.dataset.file; $$("#fsList tr.on", md.el).forEach(x => x.classList.remove("on")); tr.classList.add("on"); foot(); }
+    });
+    md.el.addEventListener("dblclick", e => {
+      const tr = e.target.closest("#fsList tr"); if (!tr) return;
+      if (tr.dataset.dir) go(cur.path.replace(/[\\/]+$/, "") + (/^[A-Za-z]:$/.test(cur.path) ? "\\" : cur.path.includes("/") && !cur.path.includes("\\") ? "/" : "\\") + tr.dataset.dir);
+      else if (tr.dataset.file) { sel = tr.dataset.file; $("#fsOk", md.el).click(); }
+    });
+    $("#fsPath", md.el).onkeydown = e => { if (e.key === "Enter") go(e.target.value.trim()); };
+    $("#fsQ", md.el).oninput = e => { filter = e.target.value; list(); };
+    $("#fsOk", md.el).onclick = () => {
+      if (o.mode === "folder") { if (cur && cur.path && !cur.error) fin({ dir: cur.path, path: cur.path }); return; }
+      if (sel) fin({ dir: cur.path, name: sel, path: cur.path.replace(/[\\/]+$/, "") + (cur.path.includes("/") && !cur.path.includes("\\") ? "/" : "\\") + sel });
+    };
+    go(o.start || "");
+  });
+}
+// nazwa nowego folderu (okno w stylu programu)
+function askText(title, label, val) {
+  return new Promise(res => {
+    const m = modal('<div class="mh"><h3>' + esc(title) + '</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb"><label class="fld"><span>' + esc(label) + '</span><input id="atV" value="' + esc(val || "") + '" spellcheck="false" autocomplete="off"></label></div><div class="mf"><button class="btn" data-x>Anuluj</button><button class="btn primary" data-ok>OK</button></div>');
+    let done = false; m.onclose = () => { if (!done) res(null); };
+    const i = $("#atV", m.el); setTimeout(() => { i.focus(); i.select(); }, 30);
+    const ok = () => { done = true; const v = i.value.trim(); m.close(); res(v || null); };
+    $("[data-ok]", m.el).onclick = ok; i.onkeydown = e => { if (e.key === "Enter") ok(); };
+  });
+}
+async function readPath(path) { const r = await fetch("/api/fs/read?path=" + encodeURIComponent(path), { cache: "no-store" }); if (!r.ok) { let m = "błąd " + r.status; try { m = (await r.json()).error || m; } catch (e) {} throw new Error(m); } return r.arrayBuffer(); }
+
+/* ---------- stan widoku (tylko ten komputer, w pamięci) ---------- */
+const S = { tab: "list", q: "", f: "all", sel: "" };
+
+/* ---------- zakładki ---------- */
+function tabsHTML() {
+  const t = (id, label, cnt, cls) => '<button class="tab' + (cls ? " " + cls : "") + (S.tab === id ? " on" : "") + '" data-tab="' + id + '"' + (cls ? ' style="margin-left:auto"' : "") + '>' + label + (cnt != null ? ' <span class="cnt">' + cnt + '</span>' : "") + '</button>';
+  return t("list", "Sita", D ? D.rows.filter(r => r.a).length : null) + t("set", "⚙ Ustawienia", null, "tab-set");
+}
+function render() {
+  $("#tabs").innerHTML = tabsHTML(); setExpPill(expBusy ? "run" : expLocal.st === "pend" ? "pend" : expLocal.st === "err" ? "err" : !(D.cfg || {}).exportDir ? "nodir" : "ok", expLocal.msg);
+  if (S.tab === "set") return renderSettings();
+  renderList();
+}
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (!b) return; S.tab = b.dataset.tab; render(); $("#main").scrollTop = 0; });
+$("#expPill").onclick = () => { S.tab = "set"; render(); };
+
+/* ---------- lista sit ---------- */
+const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l");
+function filtered() {
+  const q = norm(S.q).trim();
+  return D.rows.filter(r => {
+    if (!r.a && !r.b && !r.c && !r.d) return false;
+    const m = rowMark(r);
+    if (S.f === "none" && m) return false; if (S.f === "y" && m !== "y") return false; if (S.f === "r" && m !== "r") return false; if (S.f === "o" && m !== "o") return false;
+    return !q || norm([r.a, r.b, r.c, r.d].join(" ")).includes(q);
+  });
+}
+// v1.15.10: po zapisie / dodaniu / usunięciu / odświeżeniu lista zostaje w tym samym miejscu (bez skoku na początek)
+function renderList() {
+  const mn = $("#main"), sh0 = $("#siSheet"), keep = { m: mn ? mn.scrollTop : 0, s: sh0 ? sh0.scrollTop : 0, l: sh0 ? sh0.scrollLeft : 0 };
+  renderList0();
+  if (mn) mn.scrollTop = keep.m;
+  const sh1 = $("#siSheet"); if (sh1) { sh1.scrollTop = keep.s; sh1.scrollLeft = keep.l; }
+}
+function renderList0() {
+  const cnt = { all: 0, none: 0, y: 0, r: 0, o: 0 }; D.rows.forEach(r => { if (!r.a && !r.b && !r.c && !r.d) return; cnt.all++; cnt[rowMark(r) || "none"]++; });
+  const useD = D.rows.some(r => String(r.d || "").trim());
+  const fb = (k, lab, col) => '<button data-f="' + k + '" class="' + (S.f === k ? "on" : "") + '">' + (col ? '<i style="background:' + col + '"></i>' : "") + lab + ' <span class="cnt">' + cnt[k] + '</span></button>';
+  let h = '<section class="view">';
+  h += '<div class="si-tools"><input class="search" id="siQ" placeholder="Szukaj: nazwa (SPJ…), opis (płytka), uwagi…" value="' + esc(S.q) + '" style="width:360px">' +
+    '<span class="fseg">' + fb("all", "Wszystkie") + fb("none", "Bez oznaczenia") + fb("y", "Do schowania", "#FFFF00") + fb("r", "Schowane", "#FF0000") + (cnt.o ? fb("o", "Inne kolory", "#D86DCD") : "") + '</span>' +
+    '<span class="sp"></span><button class="btn primary" id="siAdd">+ Dodaj sito</button><button class="btn" id="siExp">⇩ Eksportuj plik</button></div>';
+  h += '<div class="help" style="margin:-4px 0 10px">Prawy przycisk myszy na wierszu: <b>do schowania</b> (cały wiersz na żółto), <b>schowane</b> (na czerwono), bez oznaczenia, edytuj, usuń. Każda zmiana zapisuje się dla wszystkich komputerów i od razu eksportuje plik Excela.</div>';
+  // szerokości kolumn jak w Excelu (proporcjonalnie), tekst zawija się w kolumnie
+  const cw = ["A", "B", "C"].concat(useD ? ["D"] : []).map(L => Math.max(L === "A" ? 22 : 6, Number((D.cols || {})[L]) || 12)), cs = cw.reduce((a, b) => a + b, 0);
+  h += '<div class="si-sheet" id="siSheet"><table><colgroup>' + cw.map(w => '<col style="width:' + (w / cs * 93).toFixed(2) + '%">').join("") + '<col style="width:7%;min-width:110px"></colgroup><thead><tr><th>Nazwa (A)</th><th>Opis (B)</th><th>Uwagi (C)</th>' + (useD ? '<th>D</th>' : "") + '<th></th></tr></thead><tbody id="siBody"></tbody></table></div>';
+  h += '</section>';
+  $("#main").innerHTML = h;
+  rowsHTML(useD);
+  const q = $("#siQ"); q.oninput = () => { S.q = q.value; clearTimeout(q._t); q._t = setTimeout(() => rowsHTML(useD), 140); };
+  $$("[data-f]").forEach(b => b.onclick = () => { S.f = b.dataset.f; renderList(); });
+  $("#siAdd").onclick = () => editRow(null);
+  $("#siExp").onclick = () => doExport(true);
+  const body = $("#siBody");
+  body.onclick = e => { const c = e.target.closest("[data-cp]"); if (c) { copyText(c.dataset.cp).then(ok => { if (ok) { c.classList.add("ok"); c.textContent = "✓"; setTimeout(() => { c.classList.remove("ok"); c.textContent = "⧉"; }, 1200); toast("Skopiowano " + c.dataset.cp, "ok", { duration: 1600 }); } else toast("Nie udało się skopiować", "err"); }); return; } const b = e.target.closest("[data-ed]"); if (b) editRow(b.dataset.ed); };
+  body.ondblclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr && !e.target.closest("button")) editRow(tr.dataset.id); };
+  // kopiuj także z menu pod prawym przyciskiem
+  body.oncontextmenu = e => { const tr = e.target.closest("tr[data-id]"); if (!tr) return; e.preventDefault(); ctxMenu(e.clientX, e.clientY, tr.dataset.id); };
+}
+function rowsHTML(useD) {
+  const list = filtered(), body = $("#siBody"); if (!body) return;
+  const MAX = 3000;
+  body.innerHTML = list.slice(0, MAX).map(r => { const m = rowMark(r);
+    return '<tr data-id="' + esc(r.id) + '"' + (S.sel === r.id ? ' class="sel"' : "") + '><td class="a" style="' + cellCss(r, 0) + '">' + cellHTML(r, "a") + (r.a ? '<button class="cp" data-cp="' + esc(r.a) + '" title="Kopiuj nazwę ' + esc(r.a) + '">⧉</button>' : "") + '</td><td class="b" style="' + cellCss(r, 1) + '">' + cellHTML(r, "b") + '</td><td class="c" style="' + cellCss(r, 2) + '">' + cellHTML(r, "c") + '</td>' + (useD ? '<td class="d" style="' + cellCss(r, 3) + '">' + cellHTML(r, "d") + '</td>' : "") + '<td class="act"><button class="btn sm" data-ed="' + esc(r.id) + '">✎ Edytuj</button></td></tr>'; }).join("") ||
+    '<tr><td colspan="5" style="padding:30px;text-align:center;color:#64748b">' + (D.rows.length ? "Brak sit dla tego filtra" : "Brak sit – kliknij „Import Excela (.xlsx)” i wskaż plik z sitami") + '</td></tr>';
+}
+// kopiowanie do schowka (nazwa sita)
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  try { const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;left:-9999px"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch (e) { return false; }
+}
+function closeCtx() { $$(".ctx").forEach(x => x.remove()); }
+document.addEventListener("mousedown", e => { if (!e.target.closest(".ctx")) closeCtx(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeCtx(); });
+window.addEventListener("blur", closeCtx);
+function ctxMenu(x, y, id) {
+  closeCtx(); const r = D.rows.find(z => z.id === id); if (!r) return;
+  S.sel = id; $$("#siBody tr.sel").forEach(t => t.classList.remove("sel")); const tr = $('#siBody tr[data-id="' + CSS.escape(id) + '"]'); if (tr) tr.classList.add("sel");
+  const m = rowMark(r), el = document.createElement("div"); el.className = "ctx";
+  el.innerHTML = '<div class="ch">' + esc(r.a || "Sito") + (r.b ? " · " + esc(r.b) : "") + '</div>' +
+    '<button data-m="y"><i style="background:#FFFF00"></i>Do schowania (żółty wiersz)' + (m === "y" ? " ✓" : "") + '</button>' +
+    '<button data-m="r"><i style="background:#FF0000"></i>Schowane (czerwony wiersz)' + (m === "r" ? " ✓" : "") + '</button>' +
+    '<button data-m=""><i style="background:#fff"></i>Bez oznaczenia' + (!m ? " ✓" : "") + '</button><hr>' +
+    '<button data-a="copy">⧉ Kopiuj nazwę ' + esc(r.a || "") + '</button><button data-a="edit">✎ Edytuj…</button><button data-a="add">＋ Wstaw nowe sito poniżej</button><button data-a="del" style="color:var(--red)">🗑 Usuń wiersz</button>';
+  document.body.appendChild(el);
+  const w = el.offsetWidth, hh = el.offsetHeight; el.style.left = Math.min(x, innerWidth - w - 8) + "px"; el.style.top = Math.min(y, innerHeight - hh - 8) + "px";
+  el.onclick = async e => {
+    const b = e.target.closest("button"); if (!b) return; closeCtx();
+    if (b.dataset.m != null) return markRow(id, b.dataset.m);
+    if (b.dataset.a === "copy") { const ok = await copyText(r.a || ""); toast(ok ? "Skopiowano " + r.a : "Nie udało się skopiować", ok ? "ok" : "err", { duration: 1600 }); return; }
+    if (b.dataset.a === "edit") return editRow(id);
+    if (b.dataset.a === "add") return editRow(null, id);
+    if (b.dataset.a === "del") return delRow(id);
+  };
+}
+async function markRow(id, m) {
+  try {
+    let name = ""; await mutate(o => { const r = o.rows.find(z => z.id === id); if (!r) return false; name = r.a; setMark(o, r, m); });
+    toast((name || "Sito") + ": " + MARK_TXT[m], "ok", { duration: 2200 }); plog("sita", "Oznaczono " + name + ": " + MARK_TXT[m]); renderList();
+  } catch (e) { toast("Nie zapisano: " + e.message, "err"); }
+}
+async function delRow(id) {
+  const r = D.rows.find(z => z.id === id); if (!r) return;
+  if (!await confirmBox("Usunąć sito?", "Wiersz <b>" + esc(r.a) + "</b>" + (r.b ? " – " + esc(r.b) : "") + " zostanie usunięty z listy sit (dla wszystkich komputerów) i z eksportowanego pliku Excela.", "Usuń", true)) return;
+  try { await mutate(o => { const i = o.rows.findIndex(z => z.id === id); if (i < 0) return false; o.rows.splice(i, 1); }); toast("Usunięto " + r.a, "ok"); plog("sita", "Usunięto sito " + r.a + " (" + r.b + ")"); renderList(); }
+  catch (e) { toast("Nie usunięto: " + e.message, "err"); }
+}
+// następny numer SPJ (największy + 1)
+function nextSpj() { let mx = 0; D.rows.forEach(r => { const m = /^SPJ\s*(\d+)/i.exec(r.a || ""); if (m) mx = Math.max(mx, +m[1]); }); return "SPJ" + (mx + 1); }
+function editRow(id, afterId) {
+  const r = id ? D.rows.find(z => z.id === id) : null, isNew = !r;
+  // nowe sito: pierwszy wolny wiersz z samą nazwą SPJ (jak w Excelu) albo następny numer
+  const free = isNew && !afterId ? D.rows.find(z => z.a && !String(z.b || "").trim() && !String(z.c || "").trim() && !rowMark(z)) : null;
+  const src = r || free, m = r ? rowMark(r) : "";
+  const tpl = D.rows.slice().reverse().find(z => z.a && z.b && !rowMark(z));
+  const fills = [0, 1, 2, 3].map(k => src ? fillOf(src, k) : tpl ? (k === 0 ? A_DEF : "") : "");
+  const val = k => src ? cellHTML(src, k) : k === "a" ? esc(nextSpj()) : "";
+  const CELLS = [["a", "Nazwa", "kolumna A", "np. SPJ1556", true], ["b", "Opis", "kolumna B – płytka / PCB", "np. ET0146-4 (4x1) Bottom", false], ["c", "Uwagi", "kolumna C", "uwagi do sita", false], ["d", "Dodatkowa", "kolumna D", "", false]];
+  const md = modal('<div class="mh"><h3>' + (isNew ? "Nowe sito" : "Edytuj sito " + esc(r.a)) + '</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb">' +
+    '<div class="ce-tb" id="ceTb"><button data-cmd="bold" title="Pogrubienie (Ctrl+B)"><b>B</b></button><button data-cmd="italic" title="Kursywa (Ctrl+I)"><i>I</i></button><button data-cmd="underline" title="Podkreślenie (Ctrl+U)"><u>U</u></button><button data-cmd="strikeThrough" title="Przekreślenie"><s>S</s></button><span class="sep"></span>' +
+    '<button data-pal="font" title="Kolor zaznaczonego tekstu"><span style="display:inline-flex;flex-direction:column;align-items:center;font-weight:800">A<i class="cbar" id="ceFc" style="background:#C00000"></i></span> Kolor tekstu</button><button data-cmd="removeFormat" title="Usuń formatowanie zaznaczonego tekstu">⌫ Bez formatowania</button><span class="hint">Zaznacz tekst w polu i wybierz formatowanie</span></div>' +
+    CELLS.map((c, k) => '<div class="ce-row"><b>' + c[1] + '<small>' + c[2] + '</small></b><div class="ce' + (c[4] ? " one" : "") + '" contenteditable="true" spellcheck="false" data-ce="' + c[0] + '" data-ph="' + esc(c[3]) + '" style="' + (fills[k] && fills[k] !== "FFFFFF" ? "background:#" + fills[k] : "") + '">' + val(c[0]) + '</div>' +
+      '<button class="cfill" data-pal="fill" data-k="' + k + '" title="Kolor komórki ' + "ABCD"[k] + '"><i class="' + (fills[k] ? "" : "none") + '" style="' + (fills[k] ? "background:#" + fills[k] : "") + '"></i>Kolor komórki</button></div>').join("") +
+    '<div class="ce-row"><b>Oznaczenie<small>cały wiersz (A–C)</small></b><div class="si-st">' + [["", "Bez oznaczenia", "#fff"], ["y", "Do schowania", "#FFFF00"], ["r", "Schowane", "#FF0000"]].map(x => '<label data-mk="' + x[0] + '" class="' + (x[0] === (m === "o" ? "" : m) && m !== "o" ? "on" : "") + '"><i style="background:' + x[2] + '"></i>' + x[1] + '</label>').join("") + '</div><span></span></div>' +
+    '</div><div class="mf">' + (isNew ? "" : '<button class="btn danger" data-del>Usuń</button><span class="sp"></span>') + '<button class="btn" data-x>Anuluj</button><button class="btn primary" data-ok>Zapisz</button></div>', true);
+  const box = $(".modal", md.el); box.style.width = "min(1060px, 95vw)"; box.style.maxWidth = "none";
+  const F = fills.slice();   // kolory komórek w tym oknie
+  let mk = null;             // wybrane oznaczenie (null = bez zmiany)
+  const eds = $$("[data-ce]", md.el);
+  try { document.execCommand("styleWithCSS", false, false); } catch (e) {}
+  let range = null, lastEd = eds[1];
+  const saveSel = () => { const sl = getSelection(); if (sl.rangeCount && eds.some(e => e.contains(sl.anchorNode))) { range = sl.getRangeAt(0).cloneRange(); lastEd = eds.find(e => e.contains(sl.anchorNode)) || lastEd; } };
+  const restSel = () => { if (!range) { lastEd.focus(); return; } const sl = getSelection(); sl.removeAllRanges(); sl.addRange(range); };
+  document.addEventListener("selectionchange", saveSel);
+  md.onclose = () => { document.removeEventListener("selectionchange", saveSel); closePal(); };
+  eds.forEach(e => {
+    e.addEventListener("keydown", ev => { if (ev.key === "Enter" && (e.classList.contains("one") || ev.ctrlKey)) { ev.preventDefault(); $("[data-ok]", md.el).click(); } });
+    e.addEventListener("paste", ev => { ev.preventDefault(); const t = (ev.clipboardData || window.clipboardData).getData("text/plain"); document.execCommand("insertText", false, e.classList.contains("one") ? t.replace(/\s*\n\s*/g, " ") : t); });
+  });
+  const setFillUI = k => { const b = $('[data-pal="fill"][data-k="' + k + '"] i', md.el); b.className = F[k] ? "" : "none"; b.style.background = F[k] ? "#" + F[k] : ""; eds[k].style.background = F[k] && F[k] !== "FFFFFF" ? "#" + F[k] : ""; };
+  $("#ceTb", md.el).addEventListener("mousedown", e => { if (e.target.closest("button")) e.preventDefault(); });
+  md.el.addEventListener("click", e => {
+    const c = e.target.closest("[data-cmd]");
+    if (c) { restSel(); document.execCommand(c.dataset.cmd, false, null); saveSel(); return; }
+    const p = e.target.closest("[data-pal]");
+    if (p && p.dataset.pal === "font") { saveSel(); colorPop(p, "Kolor tekstu", PAL_FONT, "", h => { restSel(); document.execCommand("foreColor", false, "#" + h); $("#ceFc", md.el).style.background = "#" + h; saveSel(); }); return; }
+    if (p && p.dataset.pal === "fill") { const k = +p.dataset.k; colorPop(p, "Kolor komórki " + "ABCD"[k], PAL_FILL, F[k], h => { F[k] = h; setFillUI(k); }, "Bez koloru"); return; }
+    const l = e.target.closest("[data-mk]");
+    if (l) { mk = l.dataset.mk; $$("[data-mk]", md.el).forEach(x => x.classList.toggle("on", x === l)); [0, 1, 2].forEach(k => { F[k] = mk ? MARK[mk] : (k === 0 ? A_DEF : ""); setFillUI(k); }); }
+  });
+  setTimeout(() => { const f = eds[isNew ? 1 : 1]; f.focus(); const sl = getSelection(); sl.selectAllChildren(f); sl.collapseToEnd(); }, 40);
+  const del = $("[data-del]", md.el); if (del) del.onclick = () => { md.close(); delRow(id); };
+  $("[data-ok]", md.el).onclick = async () => {
+    const out = {}; eds.forEach(e => { out[e.dataset.ce] = htmlToRuns(e); });
+    const a = out.a.text.trim();
+    if (!a) { toast("Wpisz nazwę sita (np. SPJ1556)", "warn"); eds[0].focus(); return; }
+    const dup = D.rows.find(z => z.a && z.a.toUpperCase() === a.toUpperCase() && z.id !== (r ? r.id : free ? free.id : ""));
+    if (dup && !await confirmBox("Taka nazwa już jest", "Sito <b>" + esc(a) + "</b> jest już na liście (" + esc(dup.b || "bez opisu") + "). Zapisać mimo to?", "Zapisz")) return;
+    try {
+      await mutate(o => {
+        let row = r ? o.rows.find(z => z.id === r.id) : free ? o.rows.find(z => z.id === free.id) : null;
+        if (!row) {
+          // nowy wiersz – wygląd (czcionka, ramki, wysokość) jak w zwykłym wierszu
+          const t2 = o.rows.slice().reverse().find(z => z.a && z.b && !rowMark(z)) || o.rows[o.rows.length - 1];
+          row = { id: uid(), a: "", b: "", c: "", d: "", s: t2 ? t2.s.slice() : [0, 0, 0, 0], h: t2 ? t2.h : null };
+          const ai = afterId ? o.rows.findIndex(z => z.id === afterId) : -1;
+          if (ai >= 0) o.rows.splice(ai + 1, 0, row); else o.rows.push(row);
+        }
+        ["a", "b", "c", "d"].forEach(k => { row[k] = k === "a" ? a : out[k].text; if (out[k].runs) { row.rt = row.rt || {}; row.rt[k] = out[k].runs; } else if (row.rt) delete row.rt[k]; });
+        if (row.rt && !Object.keys(row.rt).length) delete row.rt;
+        row.s = row.s || [0, 0, 0, 0];
+        [0, 1, 2, 3].forEach(k => { row.s[k] = styleWith(o, row.s[k] || 0, { fill: F[k] || "" }); });
+        row.at = new Date().toISOString(); row.pc = srv.pc;
+      });
+      md.close(); toast("Zapisano " + a, "ok"); plog("sita", (isNew ? "Dodano" : "Zmieniono") + " sito " + a + (out.b.text ? " (" + out.b.text + ")" : "")); renderList();
+    } catch (e) { toast("Nie zapisano: " + e.message, "err"); }
+  };
+}
+
+/* ---------- import pliku Excela ---------- */
+async function importXlsxBuf(name, buf) {
+  try {
+    const x = await readXlsx(buf);
+    const named = x.rows.filter(r => r.a), mk = r => { const s0 = D.styles; D.styles = x.styles; const m = rowMark(r); D.styles = s0; return m; };
+    const c = { y: 0, r: 0, o: 0 }; named.forEach(r => { const m = mk(r); if (m) c[m]++; });
+    if (!named.length) { toast("W pliku nie ma sit (kolumna A pusta)", "err"); return; }
+    if (!await confirmBox("Wczytać plik sit?", "Plik <b>" + esc(name) + "</b>: " + fmtI(named.length) + " wierszy z nazwą, w tym oznaczonych: <b>" + c.y + "</b> do schowania (żółte), <b>" + c.r + "</b> schowane (czerwone)" + (c.o ? ", " + c.o + " innym kolorem" : "") + ".<br>Kolory komórek, formatowanie tekstu, szerokości kolumn i wysokości wierszy zostaną zachowane.<br><br>Obecna lista sit (" + fmtI(D.rows.filter(r => r.a).length) + ") zostanie <b>zastąpiona</b> – kopia zostaje w folderze kopie\\SITA.", "Wczytaj")) return;
+    if (srv.on) await fetch("/api/sita/backup?type=przed-importem", { method: "POST" }).catch(() => {});
+    await mutate(o => { Object.assign(o, { rows: x.rows, styles: x.styles, cols: x.cols, defH: x.defH, startRow: x.startRow, topH: x.topH, topS: x.topS, file: name, imp: { at: new Date().toISOString(), pc: srv.pc, file: name } }); });
+    toast("Wczytano " + fmtI(named.length) + " sit z pliku " + name, "ok", { duration: 6000 }); plog("sita", "Import pliku " + name + " (" + named.length + " sit)");
+    S.tab = "list"; render();
+  } catch (er) { toast("Nie udało się wczytać pliku: " + er.message, "err", { duration: 9000 }); }
+}
+$("#fileXlsx").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (f) importXlsxBuf(f.name, await f.arrayBuffer()); };
+// import pliku Excela / kopii – okno wyboru pliku w stylu programu (bez programu – zwykłe okno)
+async function pickImport(kind) {
+  if (!srv.on) { const i = $(kind === "xlsx" ? "#fileXlsx" : "#fileBk"); i.value = ""; i.click(); return; }
+  const cfgK = kind === "xlsx" ? "impDir" : "bkDir";
+  const r = await fsBrowse({ mode: "file", ext: [kind], title: kind === "xlsx" ? "Import pliku Excela z sitami (.xlsx)" : "Import kopii listy sit (.json)", start: (D.cfg || {})[cfgK] || "", okText: kind === "xlsx" ? "Wczytaj plik" : "Wczytaj kopię" });
+  if (!r) return;
+  try {
+    const buf = await readPath(r.path);
+    if ((D.cfg || {})[cfgK] !== r.dir) mutate(o => { o.cfg = Object.assign({}, o.cfg, { [cfgK]: r.dir }); }, { export: false, noStamp: true }).catch(() => {});
+    if (kind === "xlsx") await importXlsxBuf(r.name, buf); else await restoreObj(JSON.parse(new TextDecoder().decode(buf)), r.name);
+  } catch (e) { toast("Nie udało się wczytać pliku: " + e.message, "err", { duration: 9000 }); }
+}
+
+/* ---------- ustawienia: folder eksportu, import, kopie ---------- */
+async function renderSettings() {
+  const e = D.exp || {}, dir = (D.cfg || {}).exportDir || "";
+  let h = '<section class="view"><div class="grid">';
+  h += '<div class="card"><h3><span class="num">⇩</span>Eksport pliku Excela</h3><div class="sub">Po <b>każdej zmianie</b> w Sitach program zapisuje plik <b>sita_(data).xlsx</b> w tym folderze – zawsze <b>jeden plik</b>: poprzedni sita_….xlsx jest zastępowany. Kolory komórek, szerokości kolumn i wysokości wierszy jak w pliku Excela. Ustawienie wspólne dla wszystkich komputerów.</div>' +
+    '<label class="fld"><span>Folder eksportu</span><div style="display:flex;gap:6px"><input id="expDir" value="' + esc(dir) + '" placeholder="np. \\\\serwer\\SMT\\Sita" spellcheck="false" style="flex:1">' + (srv.on ? '<button class="btn primary" id="expPick">📁 Wybierz folder…</button>' : "") + '<button class="btn" id="expSave">Zapisz</button></div></label>' +
+    '<div class="help" style="margin-top:6px">Nazwa pliku: <b>' + esc(expName()) + '</b> (data eksportu). W folderze zawsze zostaje tylko jeden plik sita_….xlsx.</div>' +
+    '<div class="si-exp" style="margin-top:10px"><button class="btn primary" id="expNow">⇩ Eksportuj teraz</button>' + (e.path && srv.on ? '<button class="btn" id="expOpen">📂 Pokaż plik</button>' : "") + '<span class="help">' + (expLocal.st === "pend" ? '<b style="color:var(--orange,#f59e0b)">Eksport czeka (' + esc(expLocal.msg) + ') – program zapisze plik w tle, gdy będzie wolny.</b><br>' : "") + (e.at ? "Ostatni eksport: <b>" + esc(e.name || "") + "</b> · " + esc(dtPL(e.at)) + (e.pc ? " · " + esc(e.pc) : "") + (e.path ? "<br>" + esc(e.path) : "") : "Jeszcze nie było eksportu") + '</span></div></div>';
+  h += '<div class="card"><h3><span class="num">⇧</span>Import pliku Excela</h3><div class="sub">Plik .xlsx z arkuszem sit: kolumna A – nazwa, B – opis, C – uwagi (D – dodatkowa). Program odczytuje też <b>kolory komórek</b> (żółty = do schowania, czerwony = schowane), szerokości kolumn i wysokości wierszy. Import zastępuje całą listę (wcześniej robi kopię).</div>' +
+    '<button class="btn primary" id="impX">⇧ Import Excela (.xlsx)</button>' + (D.imp ? '<div class="help" style="margin-top:8px">Ostatni import: <b>' + esc(D.imp.file) + '</b> · ' + esc(dtPL(D.imp.at)) + (D.imp.pc ? " · " + esc(D.imp.pc) : "") + '</div>' : "") + '</div>';
+  h += '<div class="card" style="grid-column:1/-1"><h3><span class="num">⟲</span>Kopie zapasowe sit (folder kopie\\SITA)</h3><div class="sub">Kopia listy sit powstaje przy każdej automatycznej i ręcznej kopii zapasowej programu oraz przed importem pliku – zostaje 30 najnowszych. <b>Przywróć</b> zastępuje obecną listę sit (przedtem robi kopię obecnej).</div>' +
+    '<div class="si-exp" style="margin-bottom:10px"><button class="btn" id="bkNow">⟳ Utwórz kopię teraz</button><button class="btn" id="bkFileBtn">⇧ Importuj kopię z pliku (.json)…</button>' + (srv.on ? '<button class="btn" id="bkOpen">📂 Otwórz folder kopii</button>' : "") + '</div><div id="bkList"><div class="help">Wczytywanie…</div></div></div>';
+  h += '</div></section>';
+  $("#main").innerHTML = h;
+  const saveDir = async v => { try { await mutate(o => { o.cfg = Object.assign({}, o.cfg, { exportDir: String(v || "").trim() }); }, { export: false }); toast(v ? "Folder eksportu zapisany" : "Folder eksportu wyczyszczony", "ok", { duration: 1800 }); if (v) doExport(true); renderSettings(); } catch (er) { toast("Nie zapisano: " + er.message, "err"); } };
+  $("#expSave").onclick = () => saveDir($("#expDir").value);
+  $("#expDir").onkeydown = ev => { if (ev.key === "Enter") saveDir($("#expDir").value); };
+  const pk = $("#expPick"); if (pk) pk.onclick = async () => { const r = await fsBrowse({ mode: "folder", title: "Folder eksportu pliku sit (sita_data.xlsx)", start: $("#expDir").value.trim() || dir, okText: "Eksportuj do tego folderu" }); if (r) { $("#expDir").value = r.path; saveDir(r.path); } };
+  $("#expNow").onclick = () => doExport(true);
+  const eo = $("#expOpen"); if (eo) eo.onclick = () => fetch("/api/openfolder?what=path&file=" + encodeURIComponent(e.path)).catch(() => {});
+  $("#impX").onclick = () => pickImport("xlsx");
+  $("#bkNow").onclick = async () => { try { const r = await fetch("/api/sita/backup", { method: "POST" }); if (!r.ok) throw new Error("błąd " + r.status); toast("Utworzono kopię listy sit", "ok"); loadBk(); } catch (er) { toast("Nie utworzono kopii: " + er.message, "err"); } };
+  $("#bkFileBtn").onclick = () => pickImport("json");
+  const bo = $("#bkOpen"); if (bo) bo.onclick = () => fetch("/api/openfolder?what=sita").catch(() => {});
+  loadBk();
+}
+async function loadBk() {
+  const box = $("#bkList"); if (!box) return;
+  if (!srv.on) { box.innerHTML = '<div class="help">Kopie zapasowe działają w programie ZleceniaSMT.exe</div>'; return; }
+  try {
+    const j = await (await fetch("/api/sita/backups", { cache: "no-store" })).json();
+    const when = n => { const m = n.match(/_(\d{4})-(\d\d)-(\d\d)_(\d\d)-(\d\d)-(\d\d)_?([\w-]*)\.json$/); return m ? m[3] + "." + m[2] + "." + m[1] + " " + m[4] + ":" + m[5] + (m[7] ? " · " + ({ auto: "automatyczna", reczna: "ręczna", "przed-importem": "przed importem", "przed-przywroceniem": "przed przywróceniem" }[m[7]] || m[7]) : "") : n; };
+    box.innerHTML = j.files.length ? j.files.map(f => '<div class="bk-row2"><span class="n"><b>' + esc(when(f.name)) + '</b><small>' + esc(f.name) + ' · ' + (f.size / 1024).toFixed(1) + ' KB</small></span><button class="btn sm" data-rs="' + esc(f.name) + '">Przywróć</button></div>').join("") : '<div class="help">Brak kopii – kliknij „Utwórz kopię teraz”.</div>';
+    $$("[data-rs]", box).forEach(b => b.onclick = async () => {
+      try { const r = await fetch("/api/sita/backupfile?name=" + encodeURIComponent(b.dataset.rs), { cache: "no-store" }); if (!r.ok) throw new Error("błąd " + r.status); await restoreObj(JSON.parse(await r.text()), b.dataset.rs); } catch (er) { toast("Nie przywrócono: " + er.message, "err"); }
+    });
+  } catch (e) { box.innerHTML = '<div class="help" style="color:var(--red)">Nie udało się odczytać kopii: ' + esc(e.message) + '</div>'; }
+}
+async function restoreObj(obj, what) {
+  const o = normD(obj); if (!o.rows.length) { toast("Kopia nie zawiera sit", "err"); return; }
+  if (!await confirmBox("Przywrócić listę sit?", "Obecna lista (" + fmtI(D.rows.filter(r => r.a).length) + " sit) zostanie zastąpiona kopią <b>" + esc(what) + "</b> (" + fmtI(o.rows.filter(r => r.a).length) + " sit). Przed przywróceniem powstanie kopia obecnej listy.", "Przywróć", true)) return;
+  if (srv.on) await fetch("/api/sita/backup?type=przed-przywroceniem", { method: "POST" }).catch(() => {});
+  await mutate(cur => { Object.assign(cur, { rows: o.rows, styles: o.styles, cols: o.cols, defH: o.defH, startRow: o.startRow, topH: o.topH, topS: o.topS || null }); });
+  toast("Przywrócono listę sit z " + what, "ok", { duration: 6000 }); plog("kopie", "Przywrócono listę sit z kopii " + what); S.tab = "list"; render();
+}
+$("#fileBk").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { await restoreObj(JSON.parse(await f.text()), f.name); } catch (er) { toast("To nie jest plik kopii sit: " + er.message, "err"); } };
+
+/* ---------- osadzenie w głównym oknie (przełącznik grup, motyw, zamykanie) ---------- */
+function initEmbed() {
+  const P = window.parent, pd = P.document;
+  try {
+    const st = document.createElement("style"); st.textContent = (P.APP_SW_CSS || "") + (P.APP_SW2_CSS || "") + (P.HDR_CSS || "") + ".embed .brand>svg,.embed .brand>h1{display:none!important}"; document.head.appendChild(st);
+    const br = $(".brand"); br.insertAdjacentHTML("afterbegin", P.appSwHTML("sita").replace(/id="(lgHs|lgHp|zgS|zgP)"/g, 'id="$1i"').replace(/url\(#(lgHs|lgHp|zgS|zgP)\)/g, "url(#$1i)"));
+    br.querySelector(".app-sw").addEventListener("click", e => { const b = e.target.closest("[data-app]"); if (b && b.dataset.app !== "sita") P.appSwitch(b.dataset.app); });
+  } catch (e) {}
+  const sync = () => { const t = pd.documentElement.dataset.theme === "light" ? "light" : "dark"; document.documentElement.dataset.theme = t; $$("#themeSeg [data-th]").forEach(b => b.classList.toggle("on", b.dataset.th === t)); };
+  sync(); new MutationObserver(sync).observe(pd.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  $("#themeSeg").onclick = e => { const b = e.target.closest("[data-th]"); if (!b) return; if (pd.documentElement.dataset.theme !== b.dataset.th) { const tb = pd.getElementById("themeBtn"); if (tb) tb.click(); } };
+  $("#quitBtn").onclick = () => { const q = pd.getElementById("quitBtn"); if (q) q.click(); };
+}
+async function loadCss() {
+  try {
+    const t = await (await fetch("/zbrojenie.html", { cache: "no-store" })).text();
+    const re = /<style( id="(\w+)")?>([\s\S]*?)<\/style>/g; let m; const parts = [];
+    while ((m = re.exec(t))) { if (m[2] === "pageCss") continue; parts.push(m[3]); }
+    const st = document.createElement("style"); st.id = "zbCss"; st.textContent = parts.join("\n");
+    document.head.insertBefore(st, $("#siCss"));
+  } catch (e) {}
+}
+window.siShown = () => { if (D) render(); };
+(async function boot() {
+  $("#verBadge").textContent = "v" + APP_VERSION;
+  await loadCss();
+  try { const r = await fetch("/api/ping", { cache: "no-store" }); if (r.ok) { const j = await r.json(); if (j && j.ok) { srv.on = true; srv.pc = j.machine || ""; srv.user = j.winUser || ""; } } } catch (e) {}
+  if (EMBED) { document.documentElement.classList.add("embed"); initEmbed(); }
+  else { $$("#themeSeg [data-th]").forEach(b => b.classList.toggle("on", b.dataset.th === "dark")); $("#themeSeg").onclick = e => { const b = e.target.closest("[data-th]"); if (b) { document.documentElement.dataset.theme = b.dataset.th; $$("#themeSeg [data-th]").forEach(x => x.classList.toggle("on", x === b)); } }; }
+  try { await loadData(); } catch (e) { D = normD(null); toast("Nie udało się wczytać listy sit: " + e.message, "err"); }
+  render();
+  document.body.classList.remove("loading");
+  // zmiany od ostatniego eksportu (np. program był zamknięty przed zapisem) – eksport w tle; bez zmian – nic nie nadpisuje
+  if (srv.on && D && (D.cfg || {}).exportDir && D.rows.length && (D.exp || {}).hash !== dataHash(D)) setTimeout(() => doExport(false), 3000);
+  // zmiany z innych komputerów – odświeżenie co 5 s
+  if (srv.on) setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      const rv = await (await fetch("/api/revs", { cache: "no-store" })).json();
+      if (rv.sita && rv.sita !== dRev && !expBusy) { await loadData(); if (!$(".overlay") && !$(".ctx") && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) { if (S.tab === "list") { const sc = $("#siSheet") && $("#siSheet").scrollTop; render(); if ($("#siSheet")) $("#siSheet").scrollTop = sc; } else render(); } }
+    } catch (e) {}
+  }, 5000);
+})();
+</script>
+</body>
+</html>

@@ -32,6 +32,12 @@ if not exist "pdf.mjs" echo  UWAGA: brak pliku pdf.mjs - podglad PDF w notatkach
 rem Zbrojenie JUKI jest zakladka w Zlecenia SMT (2 w 1) - strona zbrojenie.html wbudowana w ZleceniaSMT.exe
 if exist "zbrojenie.html" set "OPT=%OPT% /resource:zbrojenie.html,zbrojenie.html"
 if not exist "zbrojenie.html" echo  UWAGA: brak pliku zbrojenie.html - zakladka Zbrojenie JUKI nie bedzie dzialac.
+rem Zbrojenie Panasonic i Narzedzia Panasonic - strona panasonic.html wbudowana w ZleceniaSMT.exe
+if exist "panasonic.html" set "OPT=%OPT% /resource:panasonic.html,panasonic.html"
+if not exist "panasonic.html" echo  UWAGA: brak pliku panasonic.html - zakladka Zbrojenie Panasonic nie bedzie dzialac.
+rem Grupa Sita - strona sita.html wbudowana w ZleceniaSMT.exe
+if exist "sita.html" set "OPT=%OPT% /resource:sita.html,sita.html"
+if not exist "sita.html" echo  UWAGA: brak pliku sita.html - grupa Sita nie bedzie dzialac.
 set "WVOPT=/platform:anycpu"
 if exist "Microsoft.Web.WebView2.Core.dll" if exist "Microsoft.Web.WebView2.WinForms.dll" if exist "WebView2Loader.dll" set "WVOPT=/platform:x64 /define:WEBVIEW2 /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll"
 

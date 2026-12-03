@@ -40,12 +40,12 @@ using Microsoft.Web.WebView2.Core;
 #endif
 [assembly: AssemblyProduct("Zlecenia SMT")]
 [assembly: AssemblyDescription("Ewidencja zleceń SMT")]
-[assembly: AssemblyVersion("1.13.27.0")]
-[assembly: AssemblyFileVersion("1.13.27.0")]
+[assembly: AssemblyVersion("1.15.10.0")]
+[assembly: AssemblyFileVersion("1.15.10.0")]
 
 static class Program
 {
-    const string VERSION = "1.13.27";
+    const string VERSION = "1.15.10";
     const string BK_PREFIX = "ZleceniaSMT_kopia_";
     const int BK_KEEP = 10;
 #if ADMIN
@@ -74,11 +74,11 @@ static class Program
     const string HTMLRES = "index.html";
 #endif
 
-    static string baseDir, logFile, lockFile, bkLockFile, inboxDir, edgeProfile;
+    static string baseDir, logFile, lockFile, bkLockFile, inboxDir, inboxDirPa, edgeProfile;
     static DateTime lastBkErrDay = DateTime.MinValue;
     static readonly Dictionary<string, string> files = new Dictionary<string, string>();
     static HttpListener listener;
-    static byte[] html, htmlZb;
+    static byte[] html, htmlZb, htmlPa, htmlSi;
     static Process win;
     static volatile int activations = 0;         // ile razy ktoś próbował uruchomić program drugi raz
     static string winMode = "edge";
@@ -227,6 +227,13 @@ static class Program
     // Windows 10/11 nie pozwala przypiąć do paska zadań programu z dysku sieciowego – dlatego przy uruchomieniu z NAS
     // program kopiuje się jako mały lokalny starter do %LOCALAPPDATA%\...\Start (plik start.txt = ścieżka na NAS);
     // przypięta ikona i skrót w menu Start uruchamiają starter, a ten od razu uruchamia program z NAS i się zamyka
+    // ustawienia każdego komputera (motyw, sortowanie, okno…) – w folderze programu: ustawienia-komputerow\<KOMPUTER>*.*
+    internal static string PcFile(string suffix)
+    {
+        string n = Environment.MachineName;
+        foreach (char ch in Path.GetInvalidFileNameChars()) n = n.Replace(ch, '_');
+        return Path.Combine(baseDir ?? AppDomain.CurrentDomain.BaseDirectory, "ustawienia-komputerow", n + suffix);
+    }
     static string LauncherDir() { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), LOCALDIR, "Start"); }
     static string LauncherExe() { return Path.Combine(LauncherDir(), Path.GetFileName(Application.ExecutablePath)); }
     static string LauncherTarget()
@@ -419,12 +426,23 @@ static class Program
                 string stDir = Path.Combine(baseDir, "zbrojenie-stan");
                 try { Directory.CreateDirectory(stDir); } catch { }
                 files["zbrojenie-stan"] = Path.Combine(stDir, pcName + ".json");
+                files["panasonic-stan"] = Path.Combine(stDir, pcName + "-panasonic.json");   // Zbrojenie Panasonic: wczytany CSV i wpisane zlecenia tego komputera
             }
+            // linia PANASONIC: własne zlecenia (Zlecenia SMT Panasonic) i dane Zbrojenia Panasonic – osobne pliki, te same konta i ustawienia
+            files["pana-dane"] = Path.Combine(baseDir, "zlecenia-panasonic-dane.json");
+            files["pana-zuzycie"] = Path.Combine(baseDir, "zlecenia-panasonic-zuzycie.json");
+            files["pana-zbrojenie"] = Path.Combine(baseDir, "zlecenia-panasonic-pomocnicze.json");
+            files["pana-notatki"] = Path.Combine(baseDir, "zlecenia-panasonic-notatki.json");   // Notatki w Zlecenia SMT Panasonic
+            files["panasonic"] = Path.Combine(baseDir, "panasonic-dane.json");          // Uwagi_Product, historia wysłanych zleceń
+            files["panasonic-stany"] = Path.Combine(baseDir, "panasonic-stany.json");   // stany magazynowe dla Panasonic (osobny import)
+            files["pana-instrukcja"] = Path.Combine(baseDir, "panasonic-instrukcja.json");
+            files["sita"] = Path.Combine(baseDir, "sita-dane.json");   // grupa Sita: lista sit z kolorami (osobne kopie w kopie\SITA)   // Instrukcja Panasonic (edytor: tekst, tabele, zdjęcia)
             logFile = Path.Combine(baseDir, "zlecenia-logi.jsonl");
             lockFile = Path.Combine(baseDir, "zlecenia.lock");
             bkLockFile = Path.Combine(baseDir, "zlecenia-kopia.lock");
             inboxDir = Path.Combine(baseDir, "skrzynka");
             try { Directory.CreateDirectory(inboxDir); } catch { }
+            inboxDirPa = Path.Combine(baseDir, "skrzynka-panasonic");
             edgeProfile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), LOCALDIR, PROFILE);
             Directory.CreateDirectory(edgeProfile);
             // okno aplikacji nie proponuje zapisywania haseł
@@ -446,6 +464,21 @@ static class Program
             {
                 using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("zbrojenie.html"))
                     if (s != null) using (MemoryStream ms = new MemoryStream()) { s.CopyTo(ms); htmlZb = ms.ToArray(); }
+            }
+            catch { }
+            // Zbrojenie Panasonic (i Narzędzia Panasonic) – strona panasonic.html wbudowana w ten sam program
+            try
+            {
+                using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("panasonic.html"))
+                    if (s != null) using (MemoryStream ms = new MemoryStream()) { s.CopyTo(ms); htmlPa = ms.ToArray(); }
+            }
+            catch { }
+
+            // Sita – strona sita.html wbudowana w ten sam program
+            try
+            {
+                using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("sita.html"))
+                    if (s != null) using (MemoryStream ms = new MemoryStream()) { s.CopyTo(ms); htmlSi = ms.ToArray(); }
             }
             catch { }
 
@@ -588,7 +621,7 @@ static class Program
     // ---------- obecność: na ilu komputerach program jest otwarty ----------
     static readonly DateTime presenceSince = DateTime.Now;
     static string PresenceDir() { return PresenceDirFor(MODE == "setup" ? "zbrojenie" : "zlecenia"); }
-    static string PresenceDirFor(string app) { return Path.Combine(baseDir, app == "zbrojenie" ? "obecnosc-zbrojenie" : "obecnosc"); }
+    static string PresenceDirFor(string app) { return Path.Combine(baseDir, app == "zbrojenie" ? "obecnosc-zbrojenie" : app == "panasonic" ? "obecnosc-panasonic" : "obecnosc"); }
     static string PresenceFile()
     {
         string nm = Environment.MachineName + "_" + Process.GetCurrentProcess().Id + ".json";
@@ -609,13 +642,41 @@ static class Program
             {
                 try { foreach (string f in Directory.GetFiles(PresenceDir(), "*.json")) if ((DateTime.UtcNow - File.GetLastWriteTimeUtc(f)).TotalMinutes > 10) { try { File.Delete(f); } catch { } } } catch { }
                 try { string zd = PresenceDirFor("zbrojenie"); if (zd != PresenceDir() && Directory.Exists(zd)) foreach (string f in Directory.GetFiles(zd, "*.json")) if ((DateTime.UtcNow - File.GetLastWriteTimeUtc(f)).TotalMinutes > 10) { try { File.Delete(f); } catch { } } } catch { }
+                try { string pd = PresenceDirFor("panasonic"); if (Directory.Exists(pd)) foreach (string f in Directory.GetFiles(pd, "*.json")) if ((DateTime.UtcNow - File.GetLastWriteTimeUtc(f)).TotalMinutes > 10) { try { File.Delete(f); } catch { } } } catch { }
             }
             // zakładka Zbrojenie JUKI przestała się odzywać (zamknięta strona) – zdejmij ten komputer z listy Zbrojenia
             if (zbBeat != DateTime.MinValue && (DateTime.Now - zbBeat).TotalSeconds > 60) ZbPresenceRemove();
+            if (paBeat != DateTime.MinValue && (DateTime.Now - paBeat).TotalSeconds > 60) PaPresenceRemove();
             Thread.Sleep(10000);
         }
     }
-    static void PresenceRemove() { try { File.Delete(PresenceFile()); } catch { } ZbPresenceRemove(); }
+    static void PresenceRemove() { try { File.Delete(PresenceFile()); } catch { } ZbPresenceRemove(); PaPresenceRemove(); }
+    // zakładka Zbrojenie Panasonic otwarta w tym programie – osobna lista komputerów (folder „obecnosc-panasonic”) do trybu „tylko na 1 komputerze”
+    static DateTime paBeat = DateTime.MinValue, paSince = DateTime.MinValue;
+    static string PaPresenceFile()
+    {
+        string nm = Environment.MachineName + "_" + Process.GetCurrentProcess().Id + ".json";
+        foreach (char ch in Path.GetInvalidFileNameChars()) nm = nm.Replace(ch, '_');
+        return Path.Combine(PresenceDirFor("panasonic"), nm);
+    }
+    static void PaPresenceBeat()
+    {
+        lock (zbLock)
+        {
+            if (paBeat == DateTime.MinValue || (DateTime.Now - paBeat).TotalSeconds > 60) paSince = DateTime.Now;
+            paBeat = DateTime.Now;
+            try
+            {
+                string fp = PaPresenceFile();
+                Directory.CreateDirectory(Path.GetDirectoryName(fp));
+                File.WriteAllText(fp, "{\"pc\":" + Js(Environment.MachineName) + ",\"user\":" + Js(Environment.UserName) + ",\"pid\":" + Process.GetCurrentProcess().Id +
+                    ",\"since\":" + Js(paSince.ToString("yyyy-MM-ddTHH:mm:ss")) + ",\"version\":" + Js(VERSION) + "}", Utf8);
+                File.SetLastWriteTimeUtc(fp, DateTime.UtcNow);
+            }
+            catch { }
+        }
+    }
+    static void PaPresenceRemove() { lock (zbLock) { paBeat = DateTime.MinValue; try { File.Delete(PaPresenceFile()); } catch { } } }
     // zakładka Zbrojenie JUKI otwarta w tym programie – osobna lista komputerów (folder „obecnosc-zbrojenie”), odświeżana przez stronę co 10 s
     static DateTime zbBeat = DateTime.MinValue, zbSince = DateTime.MinValue;
     static readonly object zbLock = new object();
@@ -921,6 +982,16 @@ static class Program
                 if (htmlZb == null) { Send(res, 404, "text/html; charset=utf-8", Utf8.GetBytes("<!DOCTYPE html><meta charset=utf-8><body style=\"font:16px Segoe UI;padding:40px;background:#0a1020;color:#e8eef8\">Brak strony Zbrojenie JUKI w programie – uruchom ZBUDUJ_EXE.bat (plik zbrojenie.html musi być w tym samym folderze).</body>")); return; }
                 Send(res, 200, "text/html; charset=utf-8", htmlZb); return;
             }
+            if (path == "/sita.html")
+            {
+                if (htmlSi == null) { Send(res, 404, "text/html; charset=utf-8", Utf8.GetBytes("<!DOCTYPE html><meta charset=utf-8><body style=\"font:16px Segoe UI;padding:40px;background:#0a1020;color:#e8eef8\">Brak strony Sita w programie – uruchom ZBUDUJ_EXE.bat (plik sita.html musi być w tym samym folderze).</body>")); return; }
+                Send(res, 200, "text/html; charset=utf-8", htmlSi); return;
+            }
+            if (path == "/panasonic.html")
+            {
+                if (htmlPa == null) { Send(res, 404, "text/html; charset=utf-8", Utf8.GetBytes("<!DOCTYPE html><meta charset=utf-8><body style=\"font:16px Segoe UI;padding:40px;background:#0a1020;color:#e8eef8\">Brak strony Zbrojenie Panasonic w programie – uruchom ZBUDUJ_EXE.bat (plik panasonic.html musi być w tym samym folderze).</body>")); return; }
+                Send(res, 200, "text/html; charset=utf-8", htmlPa); return;
+            }
             if (path == "/lib/pdf.mjs" || path == "/lib/pdf.worker.mjs")
             {
                 byte[] lb = LibRes(path.Substring(5));
@@ -929,10 +1000,16 @@ static class Program
                 Send(res, 200, "text/javascript; charset=utf-8", lb); return;
             }
 
-            // ustawienia tego komputera i użytkownika Windows (motyw jasny/ciemny, sortowanie…) – plik lokalny, nie na dysku wspólnym
+            // ustawienia tego komputera (motyw jasny/ciemny, sortowanie…) – plik w folderze programu: ustawienia-komputerow\<KOMPUTER>.json
+            // (?k=pana – Zlecenia SMT Panasonic: <KOMPUTER>-panasonic.json); jednorazowo przenosi stary plik z %LOCALAPPDATA%
             if (path == "/api/pcprefs")
             {
-                string pf = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), LOCALDIR, "ustawienia-komputera.json");
+                bool kPa = (Q(req, "k") ?? "") == "pana";
+                string pf = PcFile(kPa ? "-panasonic.json" : ".json");
+                if (!kPa && !File.Exists(pf))
+                {
+                    try { string old = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), LOCALDIR, "ustawienia-komputera.json"); if (File.Exists(old)) { Directory.CreateDirectory(Path.GetDirectoryName(pf)); File.Copy(old, pf); File.Delete(old); } } catch { }
+                }
                 if (method == "POST")
                 {
                     string txt; using (StreamReader sr = new StreamReader(req.InputStream, Encoding.UTF8)) txt = sr.ReadToEnd();
@@ -956,11 +1033,11 @@ static class Program
             }
             if (path == "/api/file")
             {
-                string name = req.QueryString["name"] ?? "";
+                string name = Q(req, "name") ?? "";
                 if (!files.ContainsKey(name)) { SendJson(res, 400, "{\"error\":\"nieznany plik\"}"); return; }
                 string fp = files[name];
                 // stan Zbrojenia JUKI tego komputera – zapisuje go tylko ten komputer, więc bez wspólnej blokady (nie czeka na zapisy Zleceń)
-                bool ownFile = name == "zbrojenie-stan";
+                bool ownFile = name == "zbrojenie-stan" || name == "panasonic-stan";
                 if (method == "GET")
                 {
                     string txt = null, rev = null;
@@ -1058,20 +1135,24 @@ static class Program
             if (path == "/api/theme")
             {
                 int bg = 0x0a1020, fg = 0xe8eef8;
-                try { bg = Convert.ToInt32(req.QueryString["bg"] ?? "0a1020", 16); fg = Convert.ToInt32(req.QueryString["fg"] ?? "e8eef8", 16); } catch { }
-                bool dark = req.QueryString["dark"] == "1";
+                try { bg = Convert.ToInt32(Q(req, "bg") ?? "0a1020", 16); fg = Convert.ToInt32(Q(req, "fg") ?? "e8eef8", 16); } catch { }
+                bool dark = Q(req, "dark") == "1";
                 SetTitleBar(bg, fg, dark);
                 // okno mogło się jeszcze nie pojawić – ponów po chwili
                 ThreadPool.QueueUserWorkItem(delegate { Thread.Sleep(1500); SetTitleBar(bg, fg, dark); });
                 SendJson(res, 200, "{\"ok\":true}");
                 return;
             }
+            // skrzynka linii PANASONIC (?line=pana) – osobny folder skrzynka-panasonic
+            bool lineP = Q(req, "line") == "pana";
+            string inDir = lineP ? inboxDirPa : inboxDir;
             if (path == "/api/inbox" && method == "GET")
             {
+
                 StringBuilder sb = new StringBuilder("[");
-                if (Directory.Exists(inboxDir))
+                if (Directory.Exists(inDir))
                 {
-                    string[] fl = Directory.GetFiles(inboxDir, "*.txt");
+                    string[] fl = Directory.GetFiles(inDir, "*.txt");
                     Array.Sort(fl, StringComparer.Ordinal);
                     int n = 0;
                     foreach (string f in fl)
@@ -1090,30 +1171,32 @@ static class Program
             }
             if (path == "/api/inbox/done" && method == "POST")
             {
+
                 foreach (string raw in ReadBody(req).Split('\n'))
                 {
                     string nm = raw.Trim();
                     if (nm.Length == 0 || nm.IndexOfAny(new char[] { '\\', '/', ':' }) >= 0 || nm.Contains("..")) continue;
-                    try { File.Delete(Path.Combine(inboxDir, nm)); } catch { }
+                    try { File.Delete(Path.Combine(inDir, nm)); } catch { }
                 }
                 SendJson(res, 200, "{\"ok\":true}");
                 return;
             }
             if (path == "/api/inbox/send" && method == "POST")
             {
+                string zrodlo = lineP ? "Zbrojenie Panasonic" : "Zbrojenie JUKI";
                 // Zbrojenie JUKI → Zlecenia SMT: ten sam format co makro Excela (ZLECENIE=PSMD<TAB>data, numer, ilość szt)
                 string body = ReadBody(req).Replace("\r\n", "\n").Replace("\n", "\r\n").Trim();
                 if (body.Length == 0 || (body.IndexOf("ZLECENIE=", StringComparison.OrdinalIgnoreCase) < 0 && body.IndexOf("PRZYGOTOWANY=", StringComparison.OrdinalIgnoreCase) < 0)) { SendJson(res, 400, "{\"error\":\"Brak zleceń do wysłania\"}"); return; }
-                Directory.CreateDirectory(inboxDir);
+                Directory.CreateDirectory(inDir);
                 string pcn = Environment.MachineName;
                 foreach (char ch in Path.GetInvalidFileNameChars()) pcn = pcn.Replace(ch, '_');
                 string nm = DateTime.Now.ToString("yyyyMMdd_HHmmss") + "_" + pcn + "_ZBR_" + new Random().Next(0, 999999).ToString("000000");
-                string tmp = Path.Combine(inboxDir, nm + ".tmp"), fin = Path.Combine(inboxDir, nm + ".txt");
-                string content = "UZYTKOWNIK=" + Environment.UserName + "\r\nKOMPUTER=" + Environment.MachineName + "\r\nZRODLO=Zbrojenie JUKI\r\n" + body + "\r\n";
+                string tmp = Path.Combine(inDir, nm + ".tmp"), fin = Path.Combine(inDir, nm + ".txt");
+                string content = "UZYTKOWNIK=" + Environment.UserName + "\r\nKOMPUTER=" + Environment.MachineName + "\r\nZRODLO=" + zrodlo + "\r\n" + body + "\r\n";
                 File.WriteAllText(tmp, content, new UTF8Encoding(true));
                 if (File.Exists(fin)) File.Delete(fin);
                 File.Move(tmp, fin);
-                WriteLog("import", "ok", "✓ Zbrojenie JUKI: wysłano zlecenia do skrzynki (" + Environment.MachineName + ") – plik " + nm + ".txt");
+                WriteLog("import", "ok", "✓ " + zrodlo + ": wysłano zlecenia do skrzynki (" + Environment.MachineName + ") – plik " + nm + ".txt");
                 SendJson(res, 200, "{\"ok\":true,\"file\":" + Js(fin) + "}");
                 return;
             }
@@ -1140,7 +1223,7 @@ static class Program
             if (path == "/api/printdriver")
             {
                 // sterownik drukarki z Windows: nazwa sterownika, wersja, port + obszar wydruku A4 (poziomo i pionowo) – program zapisuje to jako „wgrany sterownik”
-                string pn = (req.QueryString["name"] ?? "").Trim();
+                string pn = (Q(req, "name") ?? "").Trim();
                 try
                 {
                     System.Drawing.Printing.PrinterSettings pset = new System.Drawing.Printing.PrinterSettings();
@@ -1186,7 +1269,7 @@ static class Program
             if (path == "/api/driverpage")
             {
                 // strona producenta z najnowszym sterownikiem (Brother: wyszukiwarka pobierania na support.brother.com), inna drukarka: wyszukiwanie w internecie
-                string model = (req.QueryString["model"] ?? "").Trim();
+                string model = (Q(req, "model") ?? "").Trim();
                 model = Regex.Replace(model, @"[^\w\- .]", "");
                 string url;
                 if (Regex.IsMatch(model, @"^(MFC|DCP|HL|ADS|PJ|QL|PT)-", RegexOptions.IgnoreCase) || model.ToLowerInvariant().Contains("brother"))
@@ -1244,7 +1327,7 @@ static class Program
             if (path == "/api/printarea")
             {
                 // obszar, który drukarka potrafi zadrukować na A4 (marginesy sprzętowe w mm, kartka pionowo) – Zbrojenie JUKI dopasowuje do niego listę
-                string pn = (req.QueryString["name"] ?? "").Trim();
+                string pn = (Q(req, "name") ?? "").Trim();
                 try
                 {
                     System.Drawing.Printing.PrinterSettings pset = new System.Drawing.Printing.PrinterSettings();
@@ -1252,7 +1335,7 @@ static class Program
                     if (!pset.IsValid) { SendJson(res, 200, "{\"ok\":false}"); return; }
                     System.Drawing.Printing.PageSettings pg = pset.DefaultPageSettings;
                     try { foreach (System.Drawing.Printing.PaperSize sz in pset.PaperSizes) if (sz.Kind == System.Drawing.Printing.PaperKind.A4) { pg.PaperSize = sz; break; } } catch { }
-                    bool land = req.QueryString["landscape"] == "1";
+                    bool land = Q(req, "landscape") == "1";
                     try { pg.Landscape = land; } catch { }
                     RectangleF pa = pg.PrintableArea;   // z uwzględnieniem orientacji (jak w ustawieniach drukarki w Windows)
                     double W = pg.PaperSize.Width * 0.254, H = pg.PaperSize.Height * 0.254;
@@ -1270,14 +1353,14 @@ static class Program
             if (path == "/api/inbox/count")
             {
                 int cnt = 0;
-                try { if (Directory.Exists(inboxDir)) cnt = Directory.GetFiles(inboxDir, "*.txt").Length; } catch { }
-                SendJson(res, 200, "{\"count\":" + cnt + ",\"dir\":" + Js(inboxDir) + "}");
+                try { if (Directory.Exists(inDir)) cnt = Directory.GetFiles(inDir, "*.txt").Length; } catch { }
+                SendJson(res, 200, "{\"count\":" + cnt + ",\"dir\":" + Js(inDir) + "}");
                 return;
             }
             if (path == "/api/launch" && method == "POST")
             {
                 // uruchamia drugi program z tego samego folderu (Zlecenia SMT ⇄ Zbrojenie JUKI)
-                string app = req.QueryString["app"] ?? "";
+                string app = Q(req, "app") ?? "";
                 string exe = app == "zlecenia" ? "ZleceniaSMT.exe" : app == "zbrojenie" ? "ZbrojenieSMT.exe" : "";
                 string fp = exe.Length > 0 ? Path.Combine(baseDir, exe) : "";
                 if (fp.Length == 0 || !File.Exists(fp)) { SendJson(res, 404, "{\"error\":" + Js("Nie znaleziono pliku " + (exe.Length > 0 ? exe : "programu") + " w folderze " + baseDir) + "}"); return; }
@@ -1288,8 +1371,8 @@ static class Program
             }
             if (path == "/api/backup/list")
             {
-                string dir = BackupDir();
-                StringBuilder sb = new StringBuilder("{\"dir\":" + Js(dir) + ",\"keep\":" + BK_KEEP + ",\"inbox\":" + Js(inboxDir) + ",\"items\":[");
+                string dir = BackupDir(lineP), ordName = lineP ? "zlecenia-panasonic-dane.json" : "zlecenia-dane.json";
+                StringBuilder sb = new StringBuilder("{\"dir\":" + Js(dir) + ",\"keep\":" + BK_KEEP + ",\"inbox\":" + Js(inDir) + ",\"items\":[");
                 if (Directory.Exists(dir))
                 {
                     string[] fl = Directory.GetFiles(dir, BK_PREFIX + "*.zip");
@@ -1303,7 +1386,7 @@ static class Program
                         {
                             using (ZipArchive za = new ZipArchive(File.OpenRead(fl[i]), ZipArchiveMode.Read))
                                 foreach (ZipArchiveEntry e in za.Entries)
-                                    if (e.Name.ToLowerInvariant() == "zlecenia-dane.json")
+                                    if (e.Name.ToLowerInvariant() == ordName)
                                         using (StreamReader r = new StreamReader(e.Open(), Encoding.UTF8)) ord = CountOrders(r.ReadToEnd());
                         }
                         catch { }
@@ -1313,36 +1396,232 @@ static class Program
                 SendJson(res, 200, sb.Append("]}").ToString());
                 return;
             }
+            // kopie kategorii (osobne pliki .json): lista i zawartość jednego pliku – przywracanie robi strona (tylko ta część danych)
+            if (path == "/api/backup/cats")
+            {
+                string root = Path.Combine(BackupDir(), lineP ? "PANASONIC" : "JUKI");
+                string[] cats = lineP ? new string[] { "Zlecenia", "Uwagi_Product", "Statystyki" } : new string[] { "Zlecenia", "Powiazania", "Uwagi", "Statystyki" };
+                StringBuilder sb = new StringBuilder("{\"root\":" + Js(root) + ",\"cats\":[");
+                for (int c = 0; c < cats.Length; c++)
+                {
+                    if (c > 0) sb.Append(',');
+                    sb.Append("{\"cat\":").Append(Js(cats[c])).Append(",\"files\":[");
+                    string d = Path.Combine(root, cats[c]);
+                    if (Directory.Exists(d))
+                    {
+                        string[] fl = Directory.GetFiles(d, "*.json"); Array.Sort(fl, StringComparer.Ordinal); Array.Reverse(fl);
+                        for (int i = 0; i < fl.Length; i++)
+                        {
+                            FileInfo fi = new FileInfo(fl[i]);
+                            if (i > 0) sb.Append(',');
+                            sb.Append("{\"name\":").Append(Js(fi.Name)).Append(",\"size\":").Append(fi.Length).Append(",\"time\":").Append(Js(fi.LastWriteTime.ToString("yyyy-MM-ddTHH:mm:ss"))).Append('}');
+                        }
+                    }
+                    sb.Append("]}");
+                }
+                SendJson(res, 200, sb.Append("]}").ToString());
+                return;
+            }
+            if (path == "/api/backup/catfile")
+            {
+                string cat = Q(req, "cat") ?? "", nm = Q(req, "name") ?? "";
+                if (cat.Length == 0 || nm.Length == 0 || cat.IndexOfAny(new char[] { '\\', '/', '.', ':' }) >= 0 || nm.IndexOfAny(new char[] { '\\', '/', ':' }) >= 0 || nm.Contains("..") || !nm.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+                { SendJson(res, 400, "{\"error\":\"zła nazwa pliku\"}"); return; }
+                string fp = Path.Combine(BackupDir(), lineP ? "PANASONIC" : "JUKI", cat, nm);
+                if (!File.Exists(fp)) { SendJson(res, 404, "{\"error\":\"nie ma takiej kopii\"}"); return; }
+                Send(res, 200, "application/json; charset=utf-8", Encoding.UTF8.GetBytes(File.ReadAllText(fp, Encoding.UTF8)));
+                return;
+            }
+            // ---- Sita: eksport pliku Excela (zawsze jeden plik sita_(data).xlsx w folderze z ustawień) i kopie kopie\SITA ----
+            if (path == "/api/sita/export" && method == "POST")
+            {
+                string dir = (Q(req, "dir") ?? "").Trim(), nm = (Q(req, "name") ?? "").Trim();
+                if (!Regex.IsMatch(nm, @"^sita_[\w.\-]+\.xlsx$", RegexOptions.IgnoreCase)) { SendJson(res, 400, "{\"error\":\"zła nazwa pliku\"}"); return; }
+                if (dir.Length == 0 || !Directory.Exists(dir)) { SendJson(res, 400, "{\"error\":" + Js("folder eksportu nie istnieje albo jest niedostępny: " + dir) + "}"); return; }
+                byte[] data;
+                using (MemoryStream ms = new MemoryStream()) { req.InputStream.CopyTo(ms); data = ms.ToArray(); }
+                if (data.Length < 100) { SendJson(res, 400, "{\"error\":\"pusty plik\"}"); return; }
+                string fp = Path.Combine(dir, nm), tmp = Path.Combine(dir, "~sita_zapis.tmp");
+                try
+                {
+                    File.WriteAllBytes(tmp, data);
+                    if (File.Exists(fp)) File.Delete(fp);
+                    File.Move(tmp, fp);
+                }
+                catch (Exception ex) { try { if (File.Exists(tmp)) File.Delete(tmp); } catch { } SendJson(res, 423, "{\"error\":" + Js("plik jest używany (otwarty w Excelu?) – " + ex.Message) + "}"); return; }
+                // zawsze jeden plik: starsze sita_….xlsx w tym folderze usuwane
+                int del = 0;
+                try { foreach (string f in Directory.GetFiles(dir, "sita_*.xlsx")) if (!string.Equals(Path.GetFileName(f), nm, StringComparison.OrdinalIgnoreCase)) { try { File.Delete(f); del++; } catch { } } } catch { }
+                SendJson(res, 200, "{\"ok\":true,\"path\":" + Js(fp) + ",\"removed\":" + del + "}");
+                return;
+            }
+            // ---- przeglądanie folderów i plików w oknie w stylu programu (Sita: import, eksport) ----
+            if (path == "/api/fs/list")
+            {
+                string p = (Q(req, "path") ?? "").Trim();
+                string[] exts = (Q(req, "ext") ?? "").ToLowerInvariant().Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                StringBuilder sb = new StringBuilder("{");
+                // miejsca: Pulpit, Dokumenty, Pobrane, folder programu, kopie, dyski
+                sb.Append("\"places\":[");
+                List<string[]> pl = new List<string[]>();
+                try { pl.Add(new string[] { "Pulpit", Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "desk" }); } catch { }
+                try { pl.Add(new string[] { "Dokumenty", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "doc" }); } catch { }
+                try { pl.Add(new string[] { "Pobrane", DownloadsDir(), "dl" }); } catch { }
+                pl.Add(new string[] { "Folder programu", baseDir.TrimEnd('\\'), "app" });
+                try { pl.Add(new string[] { "Kopie zapasowe", BackupDir(), "bk" }); } catch { }
+                bool first = true;
+                foreach (string[] x in pl) { if (string.IsNullOrEmpty(x[1])) continue; if (!first) sb.Append(','); first = false; sb.Append("{\"name\":").Append(Js(x[0])).Append(",\"path\":").Append(Js(x[1])).Append(",\"ico\":").Append(Js(x[2])).Append('}'); }
+                sb.Append("],\"drives\":[");
+                first = true;
+                try
+                {
+                    foreach (DriveInfo di in DriveInfo.GetDrives())
+                    {
+                        string lab = ""; bool ready = false;
+                        try { ready = di.IsReady; if (ready) lab = di.VolumeLabel; } catch { }
+                        if (!first) sb.Append(','); first = false;
+                        sb.Append("{\"name\":").Append(Js(di.Name.TrimEnd('\\'))).Append(",\"label\":").Append(Js(lab)).Append(",\"type\":").Append(Js(di.DriveType.ToString())).Append(",\"ready\":").Append(ready ? "true" : "false").Append(",\"path\":").Append(Js(di.Name)).Append('}');
+                    }
+                }
+                catch { }
+                sb.Append("]");
+                if (p.Length > 0)
+                {
+                    try
+                    {
+                        DirectoryInfo d = new DirectoryInfo(p);
+                        if (!d.Exists) { SendJson(res, 200, sb.Append(",\"path\":").Append(Js(p)).Append(",\"error\":\"Folder nie istnieje albo jest niedostępny\"}").ToString()); return; }
+                        sb.Append(",\"path\":").Append(Js(d.FullName)).Append(",\"parent\":").Append(Js(d.Parent != null ? d.Parent.FullName : "")).Append(",\"dirs\":[");
+                        first = true;
+                        DirectoryInfo[] ds = d.GetDirectories(); Array.Sort(ds, delegate (DirectoryInfo x, DirectoryInfo y) { return string.Compare(x.Name, y.Name, StringComparison.CurrentCultureIgnoreCase); });
+                        foreach (DirectoryInfo x in ds)
+                        {
+                            try { if ((x.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0) continue; } catch { }
+                            if (!first) sb.Append(','); first = false;
+                            sb.Append("{\"name\":").Append(Js(x.Name)).Append(",\"time\":").Append(Js(x.LastWriteTime.ToString("yyyy-MM-ddTHH:mm:ss"))).Append('}');
+                        }
+                        sb.Append("],\"files\":[");
+                        first = true;
+                        FileInfo[] fs = d.GetFiles(); Array.Sort(fs, delegate (FileInfo x, FileInfo y) { return string.Compare(x.Name, y.Name, StringComparison.CurrentCultureIgnoreCase); });
+                        foreach (FileInfo x in fs)
+                        {
+                            try { if ((x.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0) continue; } catch { }
+                            string e = x.Extension.TrimStart('.').ToLowerInvariant();
+                            if (exts.Length > 0 && Array.IndexOf(exts, e) < 0) continue;
+                            if (!first) sb.Append(','); first = false;
+                            sb.Append("{\"name\":").Append(Js(x.Name)).Append(",\"size\":").Append(x.Length).Append(",\"time\":").Append(Js(x.LastWriteTime.ToString("yyyy-MM-ddTHH:mm:ss"))).Append('}');
+                        }
+                        sb.Append("]");
+                    }
+                    catch (Exception ex) { sb.Append(",\"path\":").Append(Js(p)).Append(",\"error\":").Append(Js(ex.Message)); }
+                }
+                SendJson(res, 200, sb.Append('}').ToString());
+                return;
+            }
+            if (path == "/api/fs/read")
+            {
+                string fp = (Q(req, "path") ?? "").Trim();
+                // v1.15.5: okno plików programu używane wszędzie (CSV, Excel, kopie .zip, makra, zdjęcia, załączniki notatek…)
+                try
+                {
+                    FileInfo fi = new FileInfo(fp);
+                    if (!fi.Exists) { SendJson(res, 404, "{\"error\":\"plik nie istnieje\"}"); return; }
+                    if (fi.Length > 60L * 1024 * 1024) { SendJson(res, 400, "{\"error\":\"plik jest za duży\"}"); return; }
+                    byte[] b;
+                    using (FileStream st = new FileStream(fp, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) { b = new byte[st.Length]; int o = 0, n; while (o < b.Length && (n = st.Read(b, o, b.Length - o)) > 0) o += n; }
+                    Send(res, 200, "application/octet-stream", b);
+                }
+                catch (Exception ex) { SendJson(res, 500, "{\"error\":" + Js(ex.Message) + "}"); }
+                return;
+            }
+            if (path == "/api/fs/write" && method == "POST")
+            {
+                // zapis pliku do folderu wybranego w oknie programu (eksporty: CSV, kopie .zip, moduły .bas…); istniejący plik → „nazwa (2).ext”
+                string dir = (Q(req, "dir") ?? "").Trim();
+                string nm = Path.GetFileName((Q(req, "name") ?? "").Trim());
+                foreach (char ch in Path.GetInvalidFileNameChars()) nm = nm.Replace(ch, '_');
+                if (nm.Length == 0 || nm.StartsWith(".")) { SendJson(res, 400, "{\"error\":\"niedozwolona nazwa pliku\"}"); return; }
+                if (dir.Length == 0 || !Directory.Exists(dir)) { SendJson(res, 400, "{\"error\":" + Js("folder nie istnieje albo jest niedostępny: " + dir) + "}"); return; }
+                byte[] data;
+                using (MemoryStream ms = new MemoryStream()) { req.InputStream.CopyTo(ms); data = ms.ToArray(); }
+                if (Q(req, "enc") == "ansi") data = Encoding.GetEncoding(1250).GetBytes(Utf8.GetString(data));
+                string fp = Path.Combine(dir, nm), stem = Path.GetFileNameWithoutExtension(nm), ext = Path.GetExtension(nm);
+                if (Q(req, "over") != "1") for (int i = 2; File.Exists(fp) && i < 1000; i++) fp = Path.Combine(dir, stem + " (" + i + ")" + ext);
+                try { File.WriteAllBytes(fp, data); }
+                catch (Exception ex) { SendJson(res, 423, "{\"error\":" + Js("nie udało się zapisać (plik otwarty w innym programie?) – " + ex.Message) + "}"); return; }
+                SendJson(res, 200, "{\"ok\":true,\"path\":" + Js(fp) + "}");
+                return;
+            }
+            if (path == "/api/fs/mkdir" && method == "POST")
+            {
+                string p = (Q(req, "path") ?? "").Trim(), nm = (Q(req, "name") ?? "").Trim();
+                if (nm.Length == 0 || nm.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || nm == "." || nm == "..") { SendJson(res, 400, "{\"error\":\"niedozwolona nazwa folderu\"}"); return; }
+                try { string np = Path.Combine(p, nm); Directory.CreateDirectory(np); SendJson(res, 200, "{\"ok\":true,\"path\":" + Js(np) + "}"); }
+                catch (Exception ex) { SendJson(res, 500, "{\"error\":" + Js(ex.Message) + "}"); }
+                return;
+            }
+            if (path == "/api/sita/backup" && method == "POST")
+            {
+                string type = Q(req, "type") ?? "reczna";
+                if (!Regex.IsMatch(type, @"^[a-z\-]{1,30}$")) type = "reczna";
+                string si = null;
+                WithLock<bool>(delegate { try { si = ReadShared(files["sita"]); } catch { } return true; });
+                try { CatBackup(BackupDir(), "SITA", "sita", si, DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") + "_" + type); }
+                catch (Exception ex) { SendJson(res, 500, "{\"error\":" + Js(ex.Message) + "}"); return; }
+                SendJson(res, 200, "{\"ok\":true}");
+                return;
+            }
+            if (path == "/api/sita/backups")
+            {
+                string d = Path.Combine(BackupDir(), "SITA");
+                StringBuilder sb = new StringBuilder("{\"dir\":" + Js(d) + ",\"files\":[");
+                if (Directory.Exists(d))
+                {
+                    string[] fl = Directory.GetFiles(d, "sita_*.json"); Array.Sort(fl, StringComparer.Ordinal); Array.Reverse(fl);
+                    for (int i = 0; i < fl.Length; i++) { FileInfo fi = new FileInfo(fl[i]); if (i > 0) sb.Append(','); sb.Append("{\"name\":").Append(Js(fi.Name)).Append(",\"size\":").Append(fi.Length).Append('}'); }
+                }
+                SendJson(res, 200, sb.Append("]}").ToString());
+                return;
+            }
+            if (path == "/api/sita/backupfile")
+            {
+                string nm = Path.GetFileName(Q(req, "name") ?? "");
+                if (!Regex.IsMatch(nm, @"^sita_[\w.\-]+\.json$")) { SendJson(res, 400, "{\"error\":\"zła nazwa pliku\"}"); return; }
+                string fp = Path.Combine(BackupDir(), "SITA", nm);
+                if (!File.Exists(fp)) { SendJson(res, 404, "{\"error\":\"nie ma takiej kopii\"}"); return; }
+                Send(res, 200, "application/json; charset=utf-8", File.ReadAllBytes(fp));
+                return;
+            }
             if (path == "/api/backup/run" && method == "POST")
             {
-                string nm = WithLockFile<string>(bkLockFile, delegate { return CreateBackup("reczna"); });
-                WriteLog("kopie", "ok", "✓ Kopia ręczna – komputer: " + Environment.MachineName + " · plik: " + Path.Combine(BackupDir(), nm));
-                SendJson(res, 200, "{\"ok\":true,\"name\":" + Js(nm) + ",\"pc\":" + Js(Environment.MachineName) + ",\"path\":" + Js(Path.Combine(BackupDir(), nm)) + "}");
+                string nm = WithLockFile<string>(bkLockFile, delegate { return CreateBackup("reczna", lineP); });
+                WriteLog("kopie", "ok", "✓ Kopia ręczna " + (lineP ? "PANASONIC" : "JUKI") + " – komputer: " + Environment.MachineName + " · plik: " + Path.Combine(BackupDir(lineP), nm));
+                SendJson(res, 200, "{\"ok\":true,\"name\":" + Js(nm) + ",\"pc\":" + Js(Environment.MachineName) + ",\"path\":" + Js(Path.Combine(BackupDir(lineP), nm)) + "}");
                 return;
             }
             if (path == "/api/backup/download")
             {
-                string nm = req.QueryString["name"] ?? "";
+                string nm = Q(req, "name") ?? "";
                 res.ContentType = "application/zip";
                 if (nm.Length == 0)
                 {
                     string tmp = Path.Combine(Path.GetTempPath(), "ZleceniaSMT-eksport-" + Guid.NewGuid().ToString("N") + ".zip");
-                    try { using (FileStream fs = new FileStream(tmp, FileMode.Create, FileAccess.Write)) BuildZip(fs); SendFile(req, res, tmp); }
+                    try { using (FileStream fs = new FileStream(tmp, FileMode.Create, FileAccess.Write)) BuildZip(fs, lineP); SendFile(req, res, tmp); }
                     finally { try { File.Delete(tmp); } catch { } }
                 }
                 else
                 {
                     if (!SafeBackupName(nm)) { SendJson(res, 400, "{\"error\":\"zła nazwa\"}"); return; }
-                    SendFile(req, res, Path.Combine(BackupDir(), nm));
+                    SendFile(req, res, Path.Combine(BackupDir(lineP), nm));
                 }
                 return;
             }
             if (path == "/api/backup/delete" && method == "POST")
             {
                 // usunięcie wybranej kopii zapasowej
-                string nm = Path.GetFileName(req.QueryString["name"] ?? "");
+                string nm = Path.GetFileName(Q(req, "name") ?? "");
                 if (!Regex.IsMatch(nm, "^ZleceniaSMT_kopia_[A-Za-z0-9_\\-]+\\.zip$")) { SendJson(res, 400, "{\"error\":\"Niedozwolona nazwa kopii\"}"); return; }
-                string fp = Path.Combine(BackupDir(), nm);
+                string fp = Path.Combine(BackupDir(lineP), nm);
                 if (!File.Exists(fp)) { SendJson(res, 404, "{\"error\":\"Nie ma takiej kopii\"}"); return; }
                 File.Delete(fp);
                 WriteLog("kopie", "info", "Usunięto kopię zapasową: " + fp);
@@ -1354,9 +1633,9 @@ static class Program
                 int restored;
                 if (path == "/api/backup/restore")
                 {
-                    string nm = req.QueryString["name"] ?? "";
+                    string nm = Q(req, "name") ?? "";
                     if (!SafeBackupName(nm)) { SendJson(res, 400, "{\"error\":\"zła nazwa\"}"); return; }
-                    using (FileStream fs = new FileStream(Path.Combine(BackupDir(), nm), FileMode.Open, FileAccess.Read, FileShare.Read)) restored = Restore(fs);
+                    using (FileStream fs = new FileStream(Path.Combine(BackupDir(lineP), nm), FileMode.Open, FileAccess.Read, FileShare.Read)) restored = Restore(fs, lineP);
                 }
                 else
                 {
@@ -1364,7 +1643,7 @@ static class Program
                     try
                     {
                         SaveStream(req.InputStream, tmp, long.MaxValue);
-                        using (FileStream fs = new FileStream(tmp, FileMode.Open, FileAccess.Read)) restored = Restore(fs);
+                        using (FileStream fs = new FileStream(tmp, FileMode.Open, FileAccess.Read)) restored = Restore(fs, lineP);
                     }
                     finally { try { File.Delete(tmp); } catch { } }
                 }
@@ -1374,7 +1653,7 @@ static class Program
             if (path == "/api/pickfile")
             {
                 // okno „Otwórz plik” startujące w podanym folderze (Zbrojenie JUKI: folder JOB / folder stanów z Ustawień)
-                string picked = null, dir = req.QueryString["dir"], title = req.QueryString["title"];
+                string picked = null, dir = Q(req, "dir"), title = Q(req, "title");
                 Rectangle area = DialogArea(GetForegroundWindow());
                 Thread t = new Thread(delegate ()
                 {
@@ -1403,7 +1682,7 @@ static class Program
             }
             if (path == "/api/pickfolder")
             {
-                string picked = null, start = req.QueryString["start"];
+                string picked = null, start = Q(req, "start");
                 Rectangle area = DialogArea(GetForegroundWindow());
                 Thread t = new Thread(delegate ()
                 {
@@ -1412,7 +1691,7 @@ static class Program
                     {
                         using (FolderBrowserDialog d = new FolderBrowserDialog())
                         {
-                            string ttl = req.QueryString["title"];
+                            string ttl = Q(req, "title");
                             d.Description = string.IsNullOrEmpty(ttl) ? "Wybierz folder na kopie zapasowe Zlecenia SMT" : ttl;
                             d.ShowNewFolderButton = true;
                             if (!string.IsNullOrEmpty(start) && Directory.Exists(start)) d.SelectedPath = start;
@@ -1476,7 +1755,7 @@ static class Program
             }
             if (path == "/api/history/restore" && method == "POST")
             {
-                string nm = Path.GetFileName(req.QueryString["name"] ?? "");
+                string nm = Path.GetFileName(Q(req, "name") ?? "");
                 string src = nm == "zlecenia-dane.json.bak" ? files["dane"] + ".bak" : Path.Combine(HistoryDir(), nm);
                 if (!(nm.StartsWith("zlecenia-dane_") || nm == "zlecenia-dane.json.bak") || !File.Exists(src)) { SendJson(res, 400, "{\"error\":\"Nie znaleziono zapisu\"}"); return; }
                 string content = ReadShared(src);
@@ -1495,7 +1774,7 @@ static class Program
                 // okno „Zapisz jako” (na środku okna programu) i zapis przesłanych bajtów – NEW BOM JUKI → Eksportuj CSV
                 byte[] data;
                 using (MemoryStream ms = new MemoryStream()) { req.InputStream.CopyTo(ms); data = ms.ToArray(); }
-                string nm = Path.GetFileName((req.QueryString["name"] ?? "").Trim()), dir = req.QueryString["dir"], title = req.QueryString["title"], picked = null;
+                string nm = Path.GetFileName((Q(req, "name") ?? "").Trim()), dir = Q(req, "dir"), title = Q(req, "title"), picked = null;
                 foreach (char ch in Path.GetInvalidFileNameChars()) nm = nm.Replace(ch, '_');
                 if (nm.Length == 0) nm = "plik.csv";
                 Rectangle area = DialogArea(GetForegroundWindow());
@@ -1520,11 +1799,11 @@ static class Program
             }
             if (path == "/api/savefile" && method == "POST")
             {
-                string nm = (req.QueryString["name"] ?? "").Trim();
+                string nm = (Q(req, "name") ?? "").Trim();
                 if (!Regex.IsMatch(nm, @"^[\w\-. ]+\.(bas|txt)$") || nm.Contains("..")) { SendJson(res, 400, "{\"error\":\"Niedozwolona nazwa pliku\"}"); return; }
                 string body = ReadBody(req), fp = Path.Combine(baseDir, nm);
                 // moduł .bas – kodowanie Windows-1250 (tak czyta go edytor VBA), .txt – UTF-8
-                Encoding enc = req.QueryString["enc"] == "ansi" ? Encoding.GetEncoding(1250) : (Encoding)new UTF8Encoding(true);
+                Encoding enc = Q(req, "enc") == "ansi" ? Encoding.GetEncoding(1250) : (Encoding)new UTF8Encoding(true);
                 File.WriteAllText(fp, body, enc);
                 SendJson(res, 200, "{\"ok\":true,\"path\":" + Js(fp) + "}");
                 return;
@@ -1532,12 +1811,12 @@ static class Program
             if (path == "/api/savedl" && method == "POST")
             {
                 // zapis pliku do folderu Pobrane przez program (zamiast pobierania przez przeglądarkę)
-                string nm = Path.GetFileName((req.QueryString["name"] ?? "").Trim());
+                string nm = Path.GetFileName((Q(req, "name") ?? "").Trim());
                 foreach (char ch in Path.GetInvalidFileNameChars()) nm = nm.Replace(ch, '_');
                 if (nm.Length == 0 || nm.StartsWith(".")) { SendJson(res, 400, "{\"error\":\"Niedozwolona nazwa pliku\"}"); return; }
                 byte[] data;
                 using (MemoryStream ms = new MemoryStream()) { req.InputStream.CopyTo(ms); data = ms.ToArray(); }
-                if (req.QueryString["enc"] == "ansi") data = Encoding.GetEncoding(1250).GetBytes(Utf8.GetString(data));
+                if (Q(req, "enc") == "ansi") data = Encoding.GetEncoding(1250).GetBytes(Utf8.GetString(data));
                 string dir = DownloadsDir();
                 Directory.CreateDirectory(dir);
                 string fp = Path.Combine(dir, nm), stem = Path.GetFileNameWithoutExtension(nm), ext = Path.GetExtension(nm);
@@ -1546,9 +1825,9 @@ static class Program
                 SendJson(res, 200, "{\"ok\":true,\"path\":" + Js(fp) + "}");
                 return;
             }
-            if (path == "/api/openfolder" && req.QueryString["what"] == "path")
+            if (path == "/api/openfolder" && Q(req, "what") == "path")
             {
-                string fp = req.QueryString["file"] ?? "";
+                string fp = Q(req, "file") ?? "";
                 try
                 {
                     if (File.Exists(fp)) Process.Start("explorer.exe", "/select,\"" + fp + "\"");
@@ -1560,10 +1839,11 @@ static class Program
             }
             if (path == "/api/openfolder")
             {
-                bool bkDir = req.QueryString["what"] == "backup";
-                string root = bkDir ? BackupDir() : baseDir;
+                bool bkDir = Q(req, "what") == "backup", siDir = Q(req, "what") == "sita";
+                string root = siDir ? Path.Combine(BackupDir(), "SITA") : bkDir ? BackupDir(lineP) : baseDir;
+                if (siDir) { try { Directory.CreateDirectory(root); } catch { } }
                 if (bkDir) { try { Directory.CreateDirectory(root); } catch { } }
-                string nm = (req.QueryString["file"] ?? "").Trim(), fp = Path.Combine(root, Path.GetFileName(nm));
+                string nm = (Q(req, "file") ?? "").Trim(), fp = Path.Combine(root, Path.GetFileName(nm));
                 if (bkDir && nm.Length == 0 && Directory.Exists(root))
                 {
                     string[] fl = Directory.GetFiles(root, BK_PREFIX + "*.zip");
@@ -1582,7 +1862,7 @@ static class Program
             if (path == "/api/img" && method == "POST")
             {
                 // zdjęcie do notatki – zapis w folderze notatki-zdjecia
-                string ext = (req.QueryString["ext"] ?? "jpg").ToLowerInvariant();
+                string ext = (Q(req, "ext") ?? "jpg").ToLowerInvariant();
                 if (ext != "jpg" && ext != "png" && ext != "gif" && ext != "webp") ext = "jpg";
                 if (req.ContentLength64 > IMG_MAX) { SendJson(res, 400, "{\"error\":\"Zdjęcie jest za duże (maks. 2 GB)\"}"); return; }
                 Directory.CreateDirectory(ImgDir());
@@ -1595,7 +1875,7 @@ static class Program
             }
             if (path == "/api/img")
             {
-                string nm = req.QueryString["name"] ?? "";
+                string nm = Q(req, "name") ?? "";
                 string fp = Path.Combine(ImgDir(), Path.GetFileName(nm));
                 if (!Regex.IsMatch(nm, "^[A-Za-z0-9._-]+$") || !File.Exists(fp)) { res.StatusCode = 404; res.Close(); return; }
                 string e = Path.GetExtension(fp).ToLowerInvariant();
@@ -1621,7 +1901,7 @@ static class Program
                 string exe = Application.ExecutablePath;
                 if (method == "POST")
                 {
-                    bool on = req.QueryString["on"] == "1";
+                    bool on = Q(req, "on") == "1";
                     using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(RUNKEY))
                     {
                         if (on) k.SetValue("ZleceniaSMT", "\"" + exe + "\"");
@@ -1669,10 +1949,10 @@ static class Program
             if (path == "/api/att/save" && method == "POST")
             {
                 // pobranie załącznika do folderu Pobrane – kopiowanie pliku (działa dla plików do 5 GB)
-                string sn = Path.GetFileName(req.QueryString["name"] ?? "");
+                string sn = Path.GetFileName(Q(req, "name") ?? "");
                 string src = Path.Combine(AttDir(), sn);
                 if (sn.Length == 0 || sn.Contains("..") || !File.Exists(src)) { SendJson(res, 404, "{\"error\":\"pliku nie ma w folderze notatki-zalaczniki\"}"); return; }
-                string nm = Path.GetFileName((req.QueryString["as"] ?? sn).Trim());
+                string nm = Path.GetFileName((Q(req, "as") ?? sn).Trim());
                 foreach (char ch in Path.GetInvalidFileNameChars()) nm = nm.Replace(ch, '_');
                 if (nm.Length == 0 || nm.StartsWith(".")) nm = "plik";
                 string dir = DownloadsDir();
@@ -1686,7 +1966,7 @@ static class Program
             if (path == "/api/att" && method == "POST")
             {
                 // załącznik do notatki – dowolny plik
-                string nm = Path.GetFileName((req.QueryString["name"] ?? "plik").Trim());
+                string nm = Path.GetFileName((Q(req, "name") ?? "plik").Trim());
                 foreach (char ch in Path.GetInvalidFileNameChars()) nm = nm.Replace(ch, '_');
                 if (nm.Length == 0) nm = "plik";
                 if (req.ContentLength64 > ATT_MAX) { SendJson(res, 400, "{\"error\":\"Plik jest za duży (maks. 5 GB)\"}"); return; }
@@ -1699,11 +1979,11 @@ static class Program
             }
             if (path == "/api/att")
             {
-                string nm = Path.GetFileName(req.QueryString["name"] ?? "");
+                string nm = Path.GetFileName(Q(req, "name") ?? "");
                 string fp = Path.Combine(AttDir(), nm);
                 if (nm.Length == 0 || nm.Contains("..") || !File.Exists(fp)) { res.StatusCode = 404; res.Close(); return; }
                 res.ContentType = "application/octet-stream";
-                if (req.QueryString["view"] == "1")
+                if (Q(req, "view") == "1")
                 {
                     // podgląd w programie – właściwy typ pliku (HTML/SVG tylko jako tekst, bez uruchamiania skryptów)
                     string vx = Path.GetExtension(nm).ToLowerInvariant();
@@ -1753,13 +2033,15 @@ static class Program
             }
             if (path == "/api/presence/beat")
             {
-                if (req.QueryString["leave"] == "1") ZbPresenceRemove(); else ZbPresenceBeat();
+                bool paApp = Q(req, "app") == "panasonic";
+                if (Q(req, "leave") == "1") { if (paApp) PaPresenceRemove(); else ZbPresenceRemove(); }
+                else { if (paApp) PaPresenceBeat(); else ZbPresenceBeat(); }
                 SendJson(res, 200, "{\"ok\":true}");
                 return;
             }
             if (path == "/api/presence")
             {
-                string pa = req.QueryString["app"];   // ?app=zlecenia | zbrojenie – lista komputerów z drugim programem
+                string pa = Q(req, "app");   // ?app=zlecenia | zbrojenie – lista komputerów z drugim programem
                 SendJson(res, 200, string.IsNullOrEmpty(pa) ? PresenceList() : PresenceList(PresenceDirFor(pa)));
                 return;
             }
@@ -1824,6 +2106,8 @@ static class Program
     }
 
     // ---------- kopie zapasowe ----------
+    // kopie linii PANASONIC – osobny folder kopie\PANASONIC (osobny harmonogram w ustawieniach: backupTimePa / backupDaysPa)
+    static string BackupDir(bool pa) { string d = BackupDir(); return pa ? Path.Combine(d, "PANASONIC") : d; }
     static string BackupDir()
     {
         string dir = null;
@@ -1846,10 +2130,19 @@ static class Program
         return nm.StartsWith(BK_PREFIX) && nm.EndsWith(".zip") && nm.IndexOfAny(new char[] { '\\', '/', ':' }) < 0 && !nm.Contains("..");
     }
 
-    static Dictionary<string, string> AllDataFiles()
+    static readonly string[] PA_KEYS = new string[] { "pana-dane", "pana-zuzycie", "pana-zbrojenie", "panasonic", "panasonic-stany", "pana-instrukcja", "pana-notatki" };
+    static Dictionary<string, string> AllDataFiles() { return AllDataFiles(false); }
+    // pliki kopii: JUKI – wszystko poza danymi PANASONIC (z ustawieniami, kontami, logami); PANASONIC – tylko dane PANASONIC
+    static Dictionary<string, string> AllDataFiles(bool pa)
     {
-        Dictionary<string, string> all = new Dictionary<string, string>(files);
-        all["logi"] = logFile;
+        Dictionary<string, string> all = new Dictionary<string, string>();
+        foreach (KeyValuePair<string, string> kv in files)
+        {
+            if (kv.Key == "sita") continue;   // Sita – osobne kopie (kopie\SITA), nie w .zip JUKI / PANASONIC
+            bool isPa = Array.IndexOf(PA_KEYS, kv.Key) >= 0 || kv.Key == "panasonic-stan";
+            if (isPa == pa) all[kv.Key] = kv.Value;
+        }
+        if (!pa) all["logi"] = logFile;
         return all;
     }
 
@@ -1921,10 +2214,11 @@ static class Program
 
     static byte[] BuildZip()
     {
-        using (MemoryStream ms = new MemoryStream()) { BuildZip(ms); return ms.ToArray(); }
+        using (MemoryStream ms = new MemoryStream()) { BuildZip(ms, false); return ms.ToArray(); }
     }
 
-    static void BuildZip(Stream ms)
+    static void BuildZip(Stream ms) { BuildZip(ms, false); }
+    static void BuildZip(Stream ms, bool pa)
     {
         {
             using (ZipArchive za = new ZipArchive(ms, ZipArchiveMode.Create, true))
@@ -1932,10 +2226,10 @@ static class Program
                 Dictionary<string, string> data = new Dictionary<string, string>();
                 WithLock<bool>(delegate
                 {
-                    foreach (KeyValuePair<string, string> kv in AllDataFiles()) { string t = ReadShared(kv.Value); if (t != null) data[Path.GetFileName(kv.Value)] = t; }
+                    foreach (KeyValuePair<string, string> kv in AllDataFiles(pa)) { string t = ReadShared(kv.Value); if (t != null) data[Path.GetFileName(kv.Value)] = t; }
                     return true;
                 });
-                if (!data.ContainsKey("zlecenia-dane.json") && File.Exists(files["dane"]))
+                if (!pa && !data.ContainsKey("zlecenia-dane.json") && File.Exists(files["dane"]))
                     throw new Exception("Plik zleceń jest chwilowo niedostępny – kopia nie została utworzona (spróbuj ponownie)");
                 foreach (KeyValuePair<string, string> kv in data)
                 {
@@ -1945,7 +2239,7 @@ static class Program
                 // zdjęcia z notatek
                 try
                 {
-                    if (Directory.Exists(ImgDir()))
+                    if (!pa && Directory.Exists(ImgDir()))
                         foreach (string f in Directory.GetFiles(ImgDir()))
                         {
                             try { if (f.EndsWith(".part")) continue; ZipArchiveEntry ie = za.CreateEntry("notatki-zdjecia/" + Path.GetFileName(f), CompressionLevel.NoCompression); using (Stream es = ie.Open()) using (FileStream fs = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) fs.CopyTo(es, 1 << 20); } catch { }
@@ -1956,7 +2250,7 @@ static class Program
                 List<string> skippedAtt = new List<string>();
                 try
                 {
-                    if (Directory.Exists(AttDir()))
+                    if (!pa && Directory.Exists(AttDir()))
                         foreach (string f in Directory.GetFiles(AttDir()))
                         {
                             try
@@ -1972,29 +2266,117 @@ static class Program
                 catch { }
                 ZipArchiveEntry inf = za.CreateEntry("kopia-info.txt");
                 using (StreamWriter w = new StreamWriter(inf.Open(), Utf8))
-                    w.Write("Zlecenia SMT v" + VERSION + "\r\nUtworzono: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\r\nKomputer: " + Environment.MachineName + "\r\nFolder danych: " + baseDir + "\r\n" +
+                    w.Write("Zlecenia SMT v" + VERSION + (pa ? " – kopia linii PANASONIC" : " – kopia linii JUKI") + "\r\nUtworzono: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\r\nKomputer: " + Environment.MachineName + "\r\nFolder danych: " + baseDir + "\r\n" +
                         (skippedAtt.Count > 0 ? "\r\nZałączniki powyżej 1 GB nie są w kopii (zostają w folderze notatki-zalaczniki):\r\n" + string.Join("\r\n", skippedAtt.ToArray()) + "\r\n" : ""));
             }
         }
     }
 
-    static string CreateBackup(string type)
+    static string CreateBackup(string type) { return CreateBackup(type, false); }
+    static string CreateBackup(string type, bool pa)
     {
-        string dir = BackupDir();
+        string dir = BackupDir(pa);
         Directory.CreateDirectory(dir);
         string name = BK_PREFIX + DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") + "_" + type + ".zip";
         string path = Path.Combine(dir, name);
-        try { using (FileStream fs = new FileStream(path + ".tmp", FileMode.Create, FileAccess.Write)) BuildZip(fs); }
+        try { using (FileStream fs = new FileStream(path + ".tmp", FileMode.Create, FileAccess.Write)) BuildZip(fs, pa); }
         catch { try { File.Delete(path + ".tmp"); } catch { } throw; }
         if (File.Exists(path)) File.Delete(path);
         File.Move(path + ".tmp", path);
+        try { CategoryBackups(BackupDir(), DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") + "_" + type, pa); } catch (Exception ex) { try { WriteLog("bledy", "error", "Kopie w folderach JUKI / PANASONIC: " + ex.Message); } catch { } }
         string[] fl = Directory.GetFiles(dir, BK_PREFIX + "*.zip");
         Array.Sort(fl, StringComparer.Ordinal);
         for (int i = 0; i < fl.Length - BK_KEEP; i++) { try { File.Delete(fl[i]); } catch { } }
         return name;
     }
 
-    static int Restore(Stream zipStream)
+    // osobne kopie w folderach: kopie\JUKI\Zlecenia, kopie\JUKI\Powiazania, kopie\JUKI\Uwagi,
+    // kopie\PANASONIC\Zlecenia, kopie\PANASONIC\Uwagi_Product (każdy rodzaj danych w swoim folderze, ostatnie 30 kopii)
+    const int BK_CAT_KEEP = 30;
+    static void CategoryBackups(string dir, string stamp, bool pa)
+    {
+        string zl = null, zb = null, pzl = null, pad = null, zu = null, pzu = null, si = null;
+        WithLock<bool>(delegate
+        {
+            try { zl = ReadShared(files["dane"]); } catch { }
+            try { zu = ReadShared(files["zuzycie"]); } catch { }
+            try { pzu = ReadShared(files["pana-zuzycie"]); } catch { }
+            try { si = ReadShared(files["sita"]); } catch { }
+            try { zb = ReadShared(files["zbrojenie"]); } catch { }
+            try { pzl = ReadShared(files["pana-dane"]); } catch { }
+            try { pad = ReadShared(files["panasonic"]); } catch { }
+            return true;
+        });
+        if (!pa)
+        {
+            CatBackup(dir, "JUKI\\Zlecenia", "zlecenia-juki", zl, stamp);
+            CatBackup(dir, "JUKI\\Powiazania", "powiazania-juki", JsonKey(zb, "links"), stamp);
+            CatBackup(dir, "JUKI\\Uwagi", "uwagi-psmd-juki", JsonKey(zb, "pnotes"), stamp);
+            CatBackup(dir, "JUKI\\Statystyki", "statystyki-juki", zu, stamp);   // zużycie / elementy zmontowane
+        }
+        else
+        {
+            CatBackup(dir, "PANASONIC\\Zlecenia", "zlecenia-panasonic", pzl, stamp);
+            CatBackup(dir, "PANASONIC\\Uwagi_Product", "uwagi-product-panasonic", JsonKey(pad, "uwagi"), stamp);
+            CatBackup(dir, "PANASONIC\\Statystyki", "statystyki-panasonic", pzu, stamp);   // zużycie / elementy zmontowane
+        }
+        CatBackup(dir, "SITA", "sita", si, stamp);   // grupa Sita – przy każdej kopii (JUKI i PANASONIC)
+    }
+    static void CatBackup(string root, string sub, string prefix, string content, string stamp)
+    {
+        if (content == null || content.Trim().Length == 0 || content.Trim() == "null") return;
+        string d = Path.Combine(root, sub);
+        Directory.CreateDirectory(d);
+        string fp = Path.Combine(d, prefix + "_" + stamp + ".json");
+        File.WriteAllText(fp + ".tmp", content, Utf8);
+        if (File.Exists(fp)) File.Delete(fp);
+        File.Move(fp + ".tmp", fp);
+        string[] fl = Directory.GetFiles(d, prefix + "_*.json");
+        Array.Sort(fl, StringComparer.Ordinal);
+        for (int i = 0; i < fl.Length - BK_CAT_KEEP; i++) { try { File.Delete(fl[i]); } catch { } }
+    }
+    // wartość klucza na najwyższym poziomie obiektu JSON (bez parsowania całości) – null gdy brak
+    static string JsonKey(string json, string key)
+    {
+        if (string.IsNullOrEmpty(json)) return null;
+        int depth = 0, n = json.Length;
+        for (int i = 0; i < n; i++)
+        {
+            char c = json[i];
+            if (c == '"')
+            {
+                int st = i; i++;
+                while (i < n && json[i] != '"') { if (json[i] == '\\') i++; i++; }
+                if (depth == 1)
+                {
+                    string k = json.Substring(st + 1, i - st - 1);
+                    int j = i + 1; while (j < n && char.IsWhiteSpace(json[j])) j++;
+                    if (j < n && json[j] == ':' && k == key)
+                    {
+                        j++; while (j < n && char.IsWhiteSpace(json[j])) j++;
+                        int vs = j, d2 = 0; bool inStr = false;
+                        for (; j < n; j++)
+                        {
+                            char ch = json[j];
+                            if (inStr) { if (ch == '\\') j++; else if (ch == '"') inStr = false; continue; }
+                            if (ch == '"') { inStr = true; continue; }
+                            if (ch == '{' || ch == '[') d2++;
+                            else if (ch == '}' || ch == ']') { if (d2 == 0) break; d2--; if (d2 == 0) { j++; break; } }
+                            else if (ch == ',' && d2 == 0) break;
+                        }
+                        return json.Substring(vs, j - vs).Trim();
+                    }
+                }
+                continue;
+            }
+            if (c == '{' || c == '[') depth++;
+            else if (c == '}' || c == ']') depth--;
+        }
+        return null;
+    }
+
+    static int Restore(Stream zipStream) { return Restore(zipStream, false); }
+    static int Restore(Stream zipStream, bool pa)
     {
         Dictionary<string, string> content = new Dictionary<string, string>();
         using (ZipArchive za = new ZipArchive(zipStream, ZipArchiveMode.Read, true))
@@ -2023,12 +2405,13 @@ static class Program
                 }
                 using (StreamReader r = new StreamReader(e.Open(), Encoding.UTF8)) content[e.Name.ToLowerInvariant()] = r.ReadToEnd();
             }
-        if (!content.ContainsKey("zlecenia-dane.json")) throw new Exception("Ta kopia nie zawiera zleceń (brak pliku zlecenia-dane.json) – wybierz inną kopię albo Historię zapisów / plik .bak");
-        string safety = WithLockFile<string>(bkLockFile, delegate { return CreateBackup("przed-przywroceniem"); });
+        if (pa && !content.ContainsKey("zlecenia-panasonic-dane.json") && !content.ContainsKey("panasonic-dane.json")) throw new Exception("To nie jest kopia linii PANASONIC (brak pliku zlecenia-panasonic-dane.json) – wybierz kopię z folderu kopie\\PANASONIC");
+        if (!pa && !content.ContainsKey("zlecenia-dane.json")) throw new Exception("Ta kopia nie zawiera zleceń (brak pliku zlecenia-dane.json) – wybierz inną kopię albo Historię zapisów / plik .bak");
+        string safety = WithLockFile<string>(bkLockFile, delegate { return CreateBackup("przed-przywroceniem", pa); });
         int n = WithLock<int>(delegate
         {
             int cnt = 0;
-            foreach (KeyValuePair<string, string> kv in AllDataFiles())
+            foreach (KeyValuePair<string, string> kv in AllDataFiles(pa))
             {
                 string fn = Path.GetFileName(kv.Value).ToLowerInvariant();
                 if (!content.ContainsKey(fn)) continue;
@@ -2043,7 +2426,8 @@ static class Program
 
     // Codziennie o 8:00 (lub przy pierwszym uruchomieniu po 8:00) – kopia automatyczna
     // Harmonogram z ustawień: "backupTime":"08:00", "backupDays":[1..7] (1 = poniedziałek)
-    static void ReadSchedule(out int hh, out int mm, out bool[] days)
+    static void ReadSchedule(out int hh, out int mm, out bool[] days) { ReadSchedule(false, out hh, out mm, out days); }
+    static void ReadSchedule(bool pa, out int hh, out int mm, out bool[] days)
     {
         hh = 8; mm = 0; days = new bool[8];
         for (int i = 1; i <= 7; i++) days[i] = true;
@@ -2051,9 +2435,9 @@ static class Program
         {
             string s = ReadShared(files["ustawienia"]);
             if (s == null) return;
-            Match t = Regex.Match(s, "\"backupTime\"\\s*:\\s*\"(\\d{1,2}):(\\d{2})\"");
+            Match t = Regex.Match(s, "\"backupTime" + (pa ? "Pa" : "") + "\"\\s*:\\s*\"(\\d{1,2}):(\\d{2})\"");
             if (t.Success) { hh = Math.Min(23, int.Parse(t.Groups[1].Value)); mm = Math.Min(59, int.Parse(t.Groups[2].Value)); }
-            Match d = Regex.Match(s, "\"backupDays\"\\s*:\\s*\\[([0-9,\\s]*)\\]");
+            Match d = Regex.Match(s, "\"backupDays" + (pa ? "Pa" : "") + "\"\\s*:\\s*\\[([0-9,\\s]*)\\]");
             if (d.Success)
             {
                 days = new bool[8];
@@ -2099,38 +2483,43 @@ static class Program
         Thread.Sleep(4000);
         while (true)
         {
-            try
+            // dwie linie: JUKI (kopie\) i PANASONIC (kopie\PANASONIC) – każda ze swoim harmonogramem
+            foreach (bool pa in new bool[] { false, true })
             {
-                DateTime now = DateTime.Now;
-                int hh, mm; bool[] days;
-                ReadSchedule(out hh, out mm, out days);
-                DateTime? due = LastDue(now, hh, mm, days);
-                string dir = BackupDir();
-                // kopia: o zaplanowanej godzinie (program działa) albo zaległa – ale zaległa tylko wtedy, gdy w folderze
-                // są już wcześniejsze kopie (nowy / pusty folder = pierwsze uruchomienie → czekamy na najbliższą zaplanowaną godzinę)
-                DateTime newest = NewestBackupTime(dir);
-                bool atTime = due.HasValue && (now - due.Value).TotalMinutes < 3;
-                if (due.HasValue && newest < due.Value && (newest > DateTime.MinValue || atTime))
+                try
                 {
-                    WithLockFile<bool>(bkLockFile, delegate
+                    DateTime now = DateTime.Now;
+                    int hh, mm; bool[] days;
+                    ReadSchedule(pa, out hh, out mm, out days);
+                    DateTime? due = LastDue(now, hh, mm, days);
+                    string dir = BackupDir(pa);
+                    // kopia: o zaplanowanej godzinie (program działa) albo zaległa – ale zaległa tylko wtedy, gdy w folderze
+                    // są już wcześniejsze kopie (nowy / pusty folder = pierwsze uruchomienie → czekamy na najbliższą zaplanowaną godzinę)
+                    DateTime newest = NewestBackupTime(dir);
+                    bool atTime = due.HasValue && (now - due.Value).TotalMinutes < 3;
+                    if (due.HasValue && newest < due.Value && (newest > DateTime.MinValue || atTime))
                     {
-                        Directory.CreateDirectory(dir);
-                        if (NewestBackupTime(dir) < due.Value)
+                        bool paL = pa;
+                        WithLockFile<bool>(bkLockFile, delegate
                         {
-                            string nm = CreateBackup("auto");
-                            bool late = (DateTime.Now - due.Value).TotalMinutes > 5;
-                            WriteLog("kopie", "ok", "✓ " + (late ? "Zaległa automatyczna kopia zapasowa (zaplanowana na " + due.Value.ToString("dd.MM.yyyy HH:mm") + " – program był wtedy wyłączony)" : "Automatyczna kopia zapasowa") + " – komputer: " + Environment.MachineName + " · plik: " + Path.Combine(dir, nm));
-                        }
-                        return true;
-                    });
+                            Directory.CreateDirectory(dir);
+                            if (NewestBackupTime(dir) < due.Value)
+                            {
+                                string nm = CreateBackup("auto", paL);
+                                bool late = (DateTime.Now - due.Value).TotalMinutes > 5;
+                                WriteLog("kopie", "ok", "✓ " + (late ? "Zaległa automatyczna kopia zapasowa" + (paL ? " PANASONIC" : " JUKI") + " (zaplanowana na " + due.Value.ToString("dd.MM.yyyy HH:mm") + " – program był wtedy wyłączony)" : "Automatyczna kopia zapasowa" + (paL ? " PANASONIC" : " JUKI")) + " – komputer: " + Environment.MachineName + " · plik: " + Path.Combine(dir, nm));
+                            }
+                            return true;
+                        });
+                    }
                 }
-            }
-            catch (Exception ex)
-            {
-                if (lastBkErrDay != DateTime.Today)
+                catch (Exception ex)
                 {
-                    lastBkErrDay = DateTime.Today;
-                    try { WriteLog("bledy", "error", "Automatyczna kopia zapasowa nie powiodła się: " + ex.Message); } catch { }
+                    if (lastBkErrDay != DateTime.Today)
+                    {
+                        lastBkErrDay = DateTime.Today;
+                        try { WriteLog("bledy", "error", "Automatyczna kopia zapasowa" + (pa ? " PANASONIC" : " JUKI") + " nie powiodła się: " + ex.Message); } catch { }
+                    }
                 }
             }
             Thread.Sleep(30000);
@@ -2179,6 +2568,19 @@ static class Program
         }
         catch { return "null"; }
     }
+    // v1.15.6: parametry adresu zawsze jako UTF-8 (HttpListener.QueryString dekoduje stroną kodową Windows – „PANAŚ” zamieniało się w „PANAĹš”)
+    static string Q(HttpListenerRequest req, string key)
+    {
+        string raw = req.RawUrl ?? ""; int i = raw.IndexOf('?'); if (i < 0) return null;
+        foreach (string part in raw.Substring(i + 1).Split('&'))
+        {
+            if (part.Length == 0) continue;
+            int e = part.IndexOf('=');
+            if (QDec(e < 0 ? part : part.Substring(0, e)) == key) return e < 0 ? "" : QDec(part.Substring(e + 1));
+        }
+        return null;
+    }
+    static string QDec(string s) { try { return Uri.UnescapeDataString(s.Replace('+', ' ')); } catch { return s; } }
     static void SendJson(HttpListenerResponse res, int code, string text) { Send(res, code, "application/json; charset=utf-8", Utf8.GetBytes(text)); }
     // biblioteka podglądu PDF (pdf.js) wbudowana w exe jako zasób
     static readonly Dictionary<string, byte[]> libCache = new Dictionary<string, byte[]>();
@@ -2279,10 +2681,20 @@ class AppForm : Form
     }
 
     // ---------- okno zapamiętane na tym komputerze (pełny ekran albo wielkość i położenie) ----------
-    // plik %LOCALAPPDATA%\ZleceniaSMT\okno.txt: max|x|y|szerokość|wysokość – zapis chwilę po każdej zmianie okna
+    // plik ustawienia-komputerow\<KOMPUTER>-okno.txt w folderze programu: max|x|y|szerokość|wysokość – zapis chwilę po każdej zmianie okna
     bool winReady = false;
     readonly System.Windows.Forms.Timer winTimer = new System.Windows.Forms.Timer();
-    string WinFile() { try { return Path.Combine(Path.GetDirectoryName(dataDir), "okno.txt"); } catch { return null; } }
+    // okno.txt w folderze programu (ustawienia-komputerow\<KOMPUTER>-okno.txt); stary plik z %LOCALAPPDATA% przenoszony jednorazowo
+    string WinFile()
+    {
+        try
+        {
+            string f = Program.PcFile("-okno.txt");
+            if (!File.Exists(f)) { string old = Path.Combine(Path.GetDirectoryName(dataDir), "okno.txt"); if (File.Exists(old)) { Directory.CreateDirectory(Path.GetDirectoryName(f)); File.Copy(old, f); File.Delete(old); } }
+            return f;
+        }
+        catch { return null; }
+    }
     void RestoreWindowState()
     {
         try

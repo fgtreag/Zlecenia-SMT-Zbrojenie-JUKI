@@ -1,7 +1,150 @@
 ZLECENIA SMT + ZBROJENIE JUKI – HISTORIA ZMIAN
 =============================================
 Każda nowa wersja jest dopisywana NA GÓRZE tego pliku (najnowsza pierwsza).
-Numer wersji widać w programie obok nazwy (np. v1.13.27).
+Numer wersji widać w programie obok nazwy (np. v1.15.10).
+
+v1.15.10 (03.12.2026)
+  - Sita – po dodaniu nowego sita (a także po edycji, wstawieniu poniżej, usunięciu, oznaczeniu kolorem i odświeżeniu zmian z innych komputerów) lista zostaje w tym samym miejscu – nie przeskakuje na początek.
+
+v1.15.9 (03.12.2026)
+  - Makro Excela Panasonic (moduł 1.15.9) – naprawione wysyłanie zleceń po wydruku: stary moduł miał tę samą nazwę co makro ZleceniaSMT_Panasonic (VBA: „Expected variable or procedure, not module”), nowy nazywa się ZleceniaSMT_Pana; ilość czytana z wartości komórki (wąska kolumna dawała „####”).
+  - Makro Excela Panasonic – ZleceniaSMT_Panasonic_Instaluj: samo znajduje wszystkie makra drukowania (SET_Mount, 2_/3_/4_Proj_Mount i wersje _CHRONIONY – 8 makr) i dopisuje w nich wysyłanie zleceń; usuwa stary moduł. Test pokazuje, które makra już wysyłają.
+  - Makro Excela Panasonic – przy każdym wydruku wysyła też arkusz Uwagi_Product (A–L): Zbrojenie Panasonic dopisuje nowe produkty i poprawia zmienione pola (puste pole w Excelu nie kasuje wartości z programu); osobno: ZleceniaSMT_Panasonic_WyslijUwagi.
+  - Zbrojenie Panasonic – pasek narzędzi arkuszy (Ukryj puste, filtry NPM / SIDE / SUBSLOT, zoom, CSV … DRUKUJ) przyklejony u góry – zawsze widoczny przy przewijaniu list.
+  - Górny pasek (Zlecenia SMT JUKI i Panasonic) – przyciski już się nie obcinają i nie nachodzą na przełącznik grup: gdy brakuje miejsca, chowane są kolejno mniej ważne napisy (miesiąc, „komputery”, napis „Dodaj zlecenie”, nazwa komputera…).
+
+v1.15.8 (03.12.2026)
+  - Statystyki Panasonic – import elementów zmontowanych przez wklejenie tabeli przestawnej z Excela (rok → miesiące sty…gru, kolumna „Suma z SumaPoz”): Zlecenia SMT Panasonic → Ustawienia → Elementy zmontowane → Import. Każdy miesiąc to jeden wpis (ponowne wklejenie zastępuje te same miesiące), wiersze bez miesiąca (np. <21.08.2025, #N/D) i sumy roczne są pomijane; w podglądzie obok widać, ile elementów dla miesiąca jest już w programie z wydruków.
+
+v1.15.7 (03.12.2026)
+  - Przełączanie grup i części programu (Zlecenia SMT JUKI ↔ Zlecenia SMT Panasonic ↔ Zbrojenie JUKI ↔ Zbrojenie Panasonic ↔ Sita) bez migania: ukryte części są cały czas gotowe w tle (nie są wyłączane), więc po kliknięciu pokazują się od razu; Zbrojenie JUKI też wczytuje się w tle po starcie.
+
+v1.15.6 (03.12.2026)
+  - Okno wyboru plików i folderów – poprawne polskie znaki w nazwach folderów i plików (np. „PROJEKTY PANAŚ” zamiast „PANAĹš”); dotyczy też wszystkich innych ścieżek i nazw przekazywanych do programu (eksport Sit, kopie, zapis plików).
+  - Zbrojenie Panasonic – drukowanie i PDF: lista zawsze w pełnej szerokości kartki (już się nie zwęża); gdy nie mieści się na jednej kartce, ciąg dalszy drukuje się na kolejnej (z nagłówkiem kolumn), następna lista zawsze od nowej kartki.
+
+v1.15.5 (03.12.2026)
+  - Zlecenia SMT Panasonic – usunięta zakładka „Joby do przygotowania” (zostaje tylko w JUKI).
+  - Zbrojenie Panasonic – elementy zmontowane: przy każdym wydruku (DRUKUJ / Tylko drukuj) liczona suma kolumny SUM ze wszystkich list i zapisywana do statystyk; to samo zlecenie (te same numery M) wydrukowane kilka razy tego samego dnia liczy się tylko raz (także wcześniejsze podwójne wydruki w statystykach).
+  - Zbrojenie Panasonic – zakładka Notatki: te same Notatki Panasonic co w Zlecenia SMT Panasonic (zmiana w jednym miejscu widoczna w drugim).
+  - Okno wyboru plików i folderów w stylu programu (jak w Sitach) wszędzie: Import z Excela, import i zapis kopii danych, folder kopii zapasowych, makro Excela, statystyki elementów, zdjęcia i załączniki notatek, pliki CSV / stany / foldery w Zbrojeniu JUKI i Panasonic; eksporty (CSV, logi, kopia .zip, moduł .bas) zapisują się do folderu wybranego w tym oknie.
+
+v1.15.4 (03.12.2026)
+  - Przełączanie grup (JUKI / PANASONIC / SITA) i zakładek bez migania: bez animacji wejścia widoków, motyw w ramkach ustawiany od razu, Sita wczytywane w tle po starcie (jak PANASONIC).
+  - Sita – przycisk ⧉ obok nazwy SPJ kopiuje nazwę do schowka (także „Kopiuj nazwę” pod prawym przyciskiem).
+
+v1.15.3 (03.12.2026)
+  - Zlecenia SMT Panasonic – zakładka Notatki (osobne notatki linii PANASONIC) z rozbudowanym edytorem: rozmiar tekstu, wstawianie tabel i pasek Tabela (wiersze, kolumny, scalanie, nagłówek, wyrównanie, tło komórek, szerokości, ramki, paski).
+  - Zbrojenie Panasonic – przycisk „Wklej z Excela…” (Uwagi_Product) przeniesiony do Ustawień; w oknie produktu na czerwono także puste PRODUCT i PANEL (oprócz OBWÓD, PCB, SITO, Y).
+  - Zbrojenie Panasonic – przyciski na pasku arkuszy wyrównane do prawej, DRUKUJ na samym końcu po prawej (jak dawniej).
+  - Sita – kolumny w proporcjach jak w Excelu, dłuższy tekst zawija się w komórce zamiast wychodzić poza kolumnę.
+  - Wymaga ZBUDUJ_EXE.bat (nowy plik zlecenia-panasonic-notatki.json w ZleceniaSMT.cs).
+
+v1.15.2 (03.12.2026)
+  - Zbrojenie JUKI i Panasonic – brakujące sito wpisuje się samo zaraz po wczytaniu joba / pliku CSV (bez okna Uzupełnij i Zapisz), gdy PCB / OBWÓD jest znany; wpisane sito nie jest już szukane.
+  - Zbrojenie JUKI i Panasonic – po wpisaniu PCB (arkusz JUKI, okno Uzupełnij dane programu) albo OBWODU (okno produktu Panasonic) okienko „Znaleziono sito” z nazwą SPJ, opisem i uwagami: Dodaj sito / Pomiń.
+  - Sita – eksport tylko, gdy lista się zmieniła (bez zmian plik nie jest nadpisywany); gdy nie da się zapisać (plik otwarty w Excelu) – bez komunikatów, ponowna próba w tle co 15 s; po udanym zapisie komunikat „Zapisano plik … w folderze …”.
+  - Zbrojenie Panasonic – usunięta zakładka Instrukcja.
+  - Przełącznik grup – większy, czytelniejszy przycisk Sita.
+
+v1.15.1 (03.12.2026)
+  - Sita – „Do chowania” zmienione na „Do schowania”; bez napisu „Schowane” w opisie wiersza (widać to po kolorze).
+  - Sita – okno edycji / dodawania jak w notatkach: pogrubienie, kursywa, podkreślenie, przekreślenie i kolor zaznaczonego tekstu; przy każdej komórce Kolor komórki (gotowe kolory w stylu programu i własny #RRGGBB). Formatowanie fragmentów tekstu jest odczytywane z pliku Excela i zapisywane w eksporcie.
+  - Sita – okno wyboru folderu eksportu i pliku importu w stylu programu (szersze): szybki dostęp, ostatnio używane, dyski, ścieżka do wpisania, wstecz / w górę, szukanie, nowy folder.
+  - Sita – import Excela tylko w Ustawieniach; „+ Dodaj sito” wyróżnione (niebieskie), „Eksportuj plik” zwykłe; w oknie nowego sita bez napisu o pierwszym wolnym numerze.
+  - Wymaga ZBUDUJ_EXE.bat (nowe /api/fs/list, /api/fs/read, /api/fs/mkdir w ZleceniaSMT.cs).
+
+v1.15.0 (03.12.2026)
+  - Nowa grupa SITA (za PANASONIC): lista sit jak arkusz Excela – A nazwa, B opis, C uwagi (D, jeśli jest w pliku); kolory komórek z pliku.
+  - Sita – import pliku Excela (.xlsx) razem z kolorami komórek, szerokościami kolumn i wysokościami wierszy.
+  - Sita – prawy przycisk myszy: Do chowania (wiersz na żółto), Schowane (na czerwono), Bez oznaczenia, Edytuj, Wstaw nowe sito, Usuń; przycisk ✎ Edytuj w każdym wierszu; filtry i szukanie.
+  - Sita – automatyczny eksport po każdej zmianie: zawsze jeden plik sita_(data).xlsx w folderze z Ustawień (poprzedni zastępowany), z kolorami, szerokościami kolumn i wysokościami wierszy.
+  - Sita – kopie w kopie\SITA (przy każdej kopii zapasowej, przed importem i ręcznie); w Ustawieniach przywracanie kopii z listy i import kopii z pliku.
+  - Zbrojenie JUKI i Zbrojenie Panasonic – brakujące sito szukane w grupie Sita po PCB / OBWODZIE i stronie z nazwy PSMD (B = Bottom, T = Top), z pominięciem wierszy oznaczonych kolorem; wpisuje się samo (szablon w JUKI, SITO w Uwagi_Product) i w oknach uzupełniania.
+  - Nowy plik sita.html (wbudowany w ZleceniaSMT.exe) – wymaga ZBUDUJ_EXE.bat.
+
+v1.14.8 (03.12.2026)
+  - Zbrojenie Panasonic – wszystkie listy (NPM-1 / NPM-2, stół 1 / 2) na jednej stronie, zamiast osobnych zakładek; filtry NPM, Side (stół) i SubSlot L / R; powiększenie arkuszy przyciskami − / + (oraz Ctrl + kółko myszy, kliknięcie % = dopasuj do okna).
+  - Zbrojenie Panasonic – napis „Uwagi” bez dwukropka, obrócony o 180° (czytany od dołu) i ostry (rysowany wektorowo, także na wydruku); przy uwagach przyciski ✎ Edytuj i 🗑 Usuń.
+  - Zbrojenie Panasonic – ✎ Uzupełnij otwiera pełne okno produktu ze wszystkimi danymi z Uwagi_Product (puste potrzebne pola na czerwono).
+  - Zbrojenie Panasonic – Uwagi_Product: przyciski ✎ Edytuj i 🗑 Usuń w każdym wierszu zamiast klikania w wiersz.
+  - Zbrojenie Panasonic – Ustawienia → Foldery plików (folder z plikami CSV i ze stanami) jak w Zbrojeniu JUKI.
+  - Zbrojenie Panasonic – „*” w nazwie elementu = „%” (np. RS 1206 100 1* w CSV / stanach = RS 1206 100 1%), stany się dopasowują.
+  - Zbrojenie Panasonic – nowa zakładka 📖 Instrukcja: edytor jak w Wordzie (jak dawniej w JUKI) z rozbudowaną edycją tabel: wstaw / usuń wiersze i kolumny, scalanie i rozdzielanie komórek, nagłówek, wyrównanie, tło komórek (także kilku naraz), szerokość tabeli i kolumn, ramki, paski, usuwanie tabeli; plik panasonic-instrukcja.json.
+  - Kopie zapasowe – nowa kategoria Statystyki (elementy zmontowane) w JUKI\Statystyki i PANASONIC\Statystyki; w Ustawieniach przyciski przywracania każdej kategorii osobno (JUKI: Zlecenia, Powiązania, Uwagi PSMD, Statystyki; PANASONIC: Zlecenia, Uwagi_Product, Statystyki).
+  - Poprawka błędu budowania CS0103 (PcFile) z wersji 1.14.7.
+  - Wymaga ZBUDUJ_EXE.bat (zmiany w ZleceniaSMT.cs).
+
+v1.14.7 (03.12.2026)
+  - Wszystkie dane i ustawienia zapisują się w folderze programu – nic w %LOCALAPPDATA% ani w pamięci przeglądarki (WebView2). Ustawienia każdego komputera (motyw, sortowanie, ostatnio otwarta część, położenie i wielkość okna) – nowy folder ustawienia-komputerow (stary plik z %LOCALAPPDATA% przenosi się sam przy pierwszym uruchomieniu).
+  - Zbrojenie Panasonic – wczytany CSV i wpisane zlecenia komputera tylko z pliku zbrojenie-stan\<KOMPUTER>-panasonic.json w folderze programu; usunięta kopia w pamięci przeglądarki (przez nią po zbudowaniu programu w nowym folderze pojawiały się stare dane). Stare zapisy z pamięci przeglądarki są usuwane.
+  - Makro Excela – skrót ostatnio wysłanych powiązań / uwag PSMD tylko w pamięci programu (nie na dysku komputera).
+  - Wymaga ZBUDUJ_EXE.bat (zmiany w ZleceniaSMT.cs).
+
+v1.14.6 (03.12.2026)
+  - Zbrojenie Panasonic – gdy produkt nie ma SITA, OBWODU (np. P991.1) albo szerokości transportu, na arkuszu w tym miejscu jest czerwony przycisk ✎ Uzupełnij: okno z polami SITO, OBWÓD i Szerokość transportu (puste zaznaczone na czerwono, Enter przechodzi dalej), zapis w Uwagi_Product dla wszystkich komputerów. ⚠ Uzupełnij na pasku obejmuje też te braki i pokazuje liczbę produktów.
+  - Zbrojenie Panasonic – w wierszach produktów na arkuszu i wydruku sam numer (np. PSMD1234), bez słowa „Product:”.
+
+v1.14.5 (03.12.2026)
+  - Zlecenia SMT Panasonic – nowa kolumna Obwód (jak na arkuszu Zlecenia w Excelu): w podglądzie importu i na liście zleceń; OBWÓD z importu nie trafia już do uwag. Pole Obwód w oknie zlecenia; gdy puste – obwód z Uwagi_Product Zbrojenia Panasonic (po PRODUCT), także dla zleceń z makra i ze Zbrojenia Panasonic.
+  - Zlecenia SMT Panasonic – kontynuacja zlecenia jak w JUKI (okno „Kontynuować zlecenie?”, przekreślenie ilości): okno tylko na komputerze, z którego wydrukowano – nigdy na innych (np. linii JUKI). Gdy na tym komputerze jest otwarta inna część programu – komunikat z przyciskiem Pokaż.
+  - Zbrojenie Panasonic – zakładka Stany jak w JUKI: Materiały i Braki bieżącego projektu (SUM z 4 list, MAG, różnica) oraz „Odejmij zużycie z wydrukowanych projektów” – zużycie zapisuje się po DRUKUJ / Tylko drukuj, zaznaczone projekty pomniejszają stany (także QTY i QTY.Rem na listach). Zużycie trafia też do statystyk „Elementy zmontowane” w Zlecenia SMT Panasonic.
+  - Zbrojenie Panasonic – napis „Uwagi:” pionowo na całą wysokość i szerokość komórki; edycja uwag przyciskiem ✎ Edytuj zamiast klikania w cały wiersz.
+  - Zbrojenie Panasonic – poprawka: po wpisaniu numeru zlecenia zaznaczenie w polu ilości nie znika (wpisana ilość nie dopisuje się do starej).
+
+v1.14.4 (03.12.2026)
+  - Zbrojenie Panasonic – numer zlecenia wpisujesz bezpośrednio na arkuszu (jak w Zbrojeniu JUKI), w wierszu „Product: …”. Karta produktu nie jest już pokazywana nad arkuszem (została na zakładce Import CSV).
+  - Zbrojenie Panasonic – numer zlecenia: stałe „M ” (M ze spacją) na początku, dopisujesz tylko 5 cyfr – inne znaki nie wchodzą.
+  - Zbrojenie Panasonic – przycisk + przy zleceniu: kilka numerów zleceń z ilościami na jeden produkt (jak w JUKI); na arkuszu jedno pod drugim, po wydruku każde idzie do Zlecenia SMT Panasonic jako osobne zlecenie.
+  - Zbrojenie Panasonic – uwagi produktu: przycisk ✎ Uwagi na karcie produktu, ✎ Wpisz uwagi na pasku i kliknięcie w uwagi na arkuszu otwiera okno edycji (zapis w Uwagi_Product).
+  - Zbrojenie Panasonic – pasek nad arkuszem jak w JUKI: 0 Ukryj puste (filtr Part 0), ⚠ Tylko braki, Filtruj, CSV, Stany, Uwagi_Product, Wpisz uwagi, ⚠ Uzupełnij, Wyczyść, Podgląd, PDF, DRUKUJ.
+  - Zbrojenie Panasonic – opcja „tylko na 1 komputerze naraz” (Ustawienia) z przyciskiem Wymuś zamknięcie na tamtym komputerze – jak w Zbrojeniu JUKI.
+  - Kopie zapasowe rozdzielone: JUKI i PANASONIC mają osobne panele, osobną godzinę i dni tygodnia oraz osobne foldery (kopie\ i kopie\PANASONIC). Kopie PANASONIC ustawiasz w Zlecenia SMT Panasonic → Ustawienia.
+  - Instrukcja: osobna dla JUKI i dla PANASONIC; instrukcja JUKI zaktualizowana (kopie tylko JUKI, Narzędzia – BOM z Nazwą skróconą, przyciskiem Ponad 20 znaków, Uzupełnij i Nie czyść po eksporcie, + kilka zleceń na arkuszu).
+  - Wymaga ponownego zbudowania programu (ZBUDUJ_EXE.bat) – zmiany w ZleceniaSMT.cs (kopie i obecność Panasonic).
+
+v1.14.3 (03.12.2026)
+  - Zbrojenie Panasonic – listy wyglądają jak wydruk z Excela: u góry „Uwagi:” z UWAGAMI każdego produktu, wiersze „Product: …” (SITO, OBWÓD, zlecenie, ilość, Szerokość transportu) na szarym tle, z prawej lista kontrolna (☐ 1% / 100% ☐) i „Data wydruku”; tabela z czarnym nagłówkiem w dwóch wierszach (QTY.PCB on PANEL i QTY_PCB nad kolumnami Pr.n / QTY.n), wiersze na przemian szare i białe, SubSlot R na czarno, L w czerwonej ramce, powtarzające się Part na szaro kursywą, #N/D gdy brak stanu, QTY.Rem < 0 na czerwono. Tak samo na ekranie i na wydruku.
+  - Zbrojenie Panasonic – zawsze 4 listy (NPM-1 / NPM-2, stół 1 / stół 2), także puste; na listach są wszystkie sloty z pliku CSV – pusty slot z „0” w kolumnie Part, jak w Excelu (można ukryć w Ustawieniach). Plik CSV wczytany wcześniej trzeba wczytać ponownie.
+  - Zbrojenie Panasonic – nowa zakładka ⚙ Ustawienia (jak w JUKI): drukarka, kopie, drukowanie od razu na wybranej drukarce bez okna, czy DRUKUJ wysyła zlecenia, ukrywanie pustych slotów, informacje o pliku CSV / stanach / Uwagi_Product i lista wysłanych zleceń.
+  - Przełącznik u góry: większe i wyraźniejsze podpisy grup JUKI i PANASONIC.
+
+v1.14.2 (03.12.2026)
+  - Jedno okno programu: Zlecenia SMT Panasonic nie pokazuje już drugiego paska tytułu ani ekranu startowego, a Zlecenia SMT Panasonic i Zbrojenie Panasonic wczytują się w tle zaraz po starcie programu – przełączenie na grupę PANASONIC jest od razu (zlecenia z makra i Zbrojenia Panasonic dodają się, nawet gdy zakładka nie była otwierana).
+  - Zlecenia SMT Panasonic → Ustawienia: Makro Excela Panasonic – moduł ZleceniaSMT_Panasonic.bas do pliku FEEDER_SET_PANASONIC. Jedna linijka „ZleceniaSMT_Panasonic ws” w makrach drukowania (PODGLAD_4x_i_POTEM_DRUK, Proj_Mount_2/3/4_…, także _CHRONIONY) – po wydruku zlecenia (Product z kolumny A, zlecenie z F, ilość z J) trafiają do Zlecenia SMT Panasonic, jak makro „Drukuj” w JUKI. Test: ZleceniaSMT_Panasonic_Test.
+  - Zbrojenie JUKI – kilka zleceń na jeden program: przycisk „+” w kolumnie ZLECENIE otwiera okno z numerami i ilościami; na arkuszu i wydruku zlecenia są jedno pod drugim, np. „M45678 (60szt)”, Ilość = suma. Przy DRUKUJ / Tylko wyślij każde zlecenie trafia do Zlecenia SMT JUKI osobno ze swoją ilością.
+
+v1.14.1 (03.12.2026)
+  - Poprawka budowania ZleceniaSMT.exe (błąd CS0136 „inboxDir” przy skrzynce JUKI / Panasonic).
+
+v1.14.0 (03.12.2026)
+  - Nowa grupa PANASONIC obok JUKI – przełącznik u góry ma dwie grupy: JUKI (Zlecenia SMT JUKI | Zbrojenie JUKI | Narzędzia) i PANASONIC (Zlecenia SMT Panasonic | Zbrojenie Panasonic | Narzędzia). Na węższych ekranach krótsze nazwy (grupa podpisana nad przyciskami).
+  - Zlecenia SMT → Zlecenia SMT JUKI (w przełączniku, instrukcji, oknach Zbrojenia JUKI i wydrukach listy zleceń); nazwa programu ZleceniaSMT.exe i tytuł okna bez zmian.
+  - Zlecenia SMT Panasonic: działa tak samo jak Zlecenia SMT JUKI (lista, joby, statystyki, statusy, edycja, import z Excela), ale ma osobne dane (zlecenia-panasonic-dane.json) i osobną skrzynkę (skrzynka-panasonic). Statusy, rodzaje usług, konta i logi są wspólne (wpisy w logach z dopiskiem [Panasonic]).
+  - Zlecenia SMT Panasonic – Import z Excela: wklejanie arkusza „Zlecenia” z pliku FEEDER_SET_PANASONIC (kolumny A–G: DATA ROZPOCZĘCIA, DATA ZAKOŃCZENIA, ZLECENIE, ILOŚĆ, PRODUCT, OBWÓD, UWAGI PO MONTAŻOWE; bez kolumn H–L). „Product: PSMD1133” → PSMD1133, OBWÓD dopisany do uwag, puste wiersze z samymi formułami #N/A pomijane.
+  - Zbrojenie Panasonic (nowa strona panasonic.html): Import CSV „Feeder Setup” z Panasonic (1 produkt albo projekt 2–4 produktów), numer zlecenia i ilość przy każdym produkcie (# rozdziela kilka zleceń), 4 listy jak w Excelu – NPM-1 stół 1, NPM-1 stół 2, NPM-2 stół 1, NPM-2 stół 2 – z kolumnami QTY, QTY.MOUNT / Pr.n i QTY.n, SUM, QTY.SUB (zamienniki), QTY.Rem (na czerwono gdy brakuje), wyróżnienie L/R i elementów na kilku slotach, nagłówek z Uwagi, SITO, OBWÓD, PCB na panelu, QTY_PANEL, Szerokość transportu i listą kontrolną (Kompletacja materiału … Line Audyt).
+  - Zbrojenie Panasonic: zakładki Stany magazynowe (osobny import SYMBOL;ILOSC;OPIS, wspólny dla komputerów) i Uwagi_Product (tabela PRODUCT … Historia zmian, wklejanie z Excela kolumn A–L – dodaj/aktualizuj albo zastąp całą tabelę, edycja i usuwanie). DRUKUJ…: wybór list (każda na osobnej kartce A4 poziomo), DRUKUJ (drukuj i wyślij), Tylko drukuj, Tylko wyślij – zlecenia trafiają do Zlecenia SMT Panasonic (status Wydrukowano listy, job z numerów produktów, uwagi z Uwagi_Product).
+  - Narzędzia Panasonic – na razie pusta zakładka.
+  - Kopie zapasowe: przy każdej kopii także osobne pliki w podfolderach folderu kopii – JUKI\Zlecenia, JUKI\Powiazania, JUKI\Uwagi (uwagi PSMD), PANASONIC\Zlecenia, PANASONIC\Uwagi_Product (po 30 najnowszych). Pełna kopia .zip (do przywracania) zostaje jak dotąd i obejmuje też dane Panasonic.
+  - Wymaga przebudowy ZleceniaSMT.exe (ZBUDUJ_EXE.bat wbudowuje teraz także panasonic.html).
+
+v1.13.32 (03.12.2026)
+  - Nowe pliki BOM do JUKI: pole nazwy skróconej (okno „Uzupełnij” i okno brakujących powiązań) bez podpowiedzi w środku – puste pole.
+
+v1.13.31 (03.12.2026)
+  - Nowe pliki BOM do JUKI – okno „Uzupełnij”: bez opcji wyboru – wpisana nazwa skrócona zawsze od razu zapisuje się jako powiązanie w Zbrojeniu JUKI → Powiązania.
+
+v1.13.30 (03.12.2026)
+  - Nowe pliki BOM do JUKI – okno „Uzupełnij nazwę skróconą”: SymbolMat i nazwa skrócona w jednym wierszu (SymbolMat → nazwa skrócona), pełna nazwa SymbolMat widoczna (zawija się), liczba znaków przy SymbolMat, ramka zielona gdy nazwa jest poprawna i czerwona gdy ma ponad 20 znaków.
+
+v1.13.29 (03.12.2026)
+  - Nowe pliki BOM do JUKI: filtr jako wyraźny przycisk u góry „⚠ Ponad 20 znaków – do uzupełnienia (liczba)” – pokazuje tylko elementy, których SymbolMat ma ponad 20 znaków; drugie kliknięcie pokazuje wszystkie.
+  - Nowe pliki BOM do JUKI: zamiast pola przy każdej pozycji – czerwony przycisk „Uzupełnij” (jak przy ilości w zleceniach) tylko przy elementach ponad 20 znaków; otwiera okno z nazwą skróconą (licznik znaków, opcja „Zapisz też jako powiązanie”). Uzupełnioną nazwę można zmienić lub wyczyścić kliknięciem. Długi SymbolMat zawija się w swojej kolumnie (nie nachodzi na Oznaczenia).
+
+v1.13.28 (03.12.2026)
+  - Zlecenia dodane ręcznie mają godzinę rozpoczęcia (godzina dodania) – widoczna pod datą, tak jak przy zleceniach dodanych automatycznie z wydruku.
+  - Narzędzia → Nowe pliki BOM do JUKI: kolumna „Lookup” nazywa się „Nazwa skrócona” i jest szerokim polem do wpisania (w eksporcie zastępuje SymbolMat); SymbolMat pokazuje nazwę z wczytanego pliku i nie da się go zmienić.
+  - Nowe pliki BOM do JUKI: filtr „Tylko bez powiązania” (z liczbą elementów) oraz opcja „Nie czyść po eksporcie” (domyślnie włączona) – po zapisaniu pliku CSV BOM i wszystkie ustawienia zostają.
 
 v1.13.27 (02.12.2026)
   - Zbrojenie JUKI – sterownik drukarki: program wgrywa sterownik drukarki z Windows (nazwa, wersja i obszar wydruku A4) i drukuje według niego. DRUKUJ bez okna przekazuje drukarce dokładnie jej marginesy ze sterownika, a strona dokłada resztę do 5,5 mm – każdy wydruk ma ten sam odstęp od brzegu kartki co pierwszy (koniec z ok. 1 cm odstępu przy kolejnych wydrukach).

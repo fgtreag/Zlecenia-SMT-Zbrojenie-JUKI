@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+<script>/* motyw od razu jak w głównym oknie (bez mignięcia przy przełączaniu grup) */try{if(window.parent&&window.parent!==window){var _t=window.parent.document.documentElement.dataset.theme;if(_t)document.documentElement.dataset.theme=_t;}}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zbrojenie Panasonic</title>
+<style id="bootCss">
+html,body{margin:0;height:100%;background:#0a1020;color:#e8eef8;font:15px "Segoe UI",system-ui,sans-serif}
+html[data-theme="light"],html[data-theme="light"] body{background:#eef2f8;color:#0f1b33}
+body.loading>*{visibility:hidden}
+.hidden{display:none!important}
+</style>
+<!-- wygląd jak w Zbrojeniu JUKI: style wczytywane ze strony zbrojenie.html (jedno źródło), poniżej tylko elementy Panasonic -->
+<style id="paCss">
+.brand svg.pa-logo{width:36px;height:36px}
+.pa-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.pa-prods{width:100%;border-collapse:collapse;font-size:14px}
+.pa-prods th{text-align:left;color:var(--muted);font-weight:650;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+.pa-prods td{padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent);vertical-align:middle}
+.pa-prods input{height:36px;width:100%;min-width:120px;border:1px solid var(--border2);background:var(--bg2);border-radius:9px;padding:0 10px;font-weight:700;outline:none}
+.pa-prods input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.pa-prods input.bad{border-color:var(--red)}
+.pa-prods .miss{color:var(--red);font-weight:700}
+.pa-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.pa-actions .sp{flex:1}
+.btn.print{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:800;height:40px;padding:0 20px}
+.btn.print:hover{background:#22c55e}
+.tab.npm{background:#06b6d4;color:#06202a;font-weight:800;font-size:16px;padding:9px 16px 10px;margin:0 2px;border-bottom:4px solid #0e7490}
+.tab.npm:hover{background:#22d3ee;color:#06202a}
+.tab.npm.on{background:#06b6d4;color:#06202a;border-bottom:4px solid #06202a;box-shadow:inset 0 0 0 2px #06202a}
+[data-theme="dark"] .tab.npm.on{border-bottom-color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.tab.npm .cnt{background:rgba(0,0,0,.18);color:#06202a}
+/* arkusz (jak kartka) */
+.pa-desk{background:var(--desk);border:1px solid var(--border);border-radius:14px;padding:18px;overflow:auto}
+.pa-paper{background:#fff;color:#000;width:1500px;margin:0 auto;padding:16px 18px 22px;box-shadow:0 10px 30px rgba(0,0,0,.35);transform-origin:top left}
+/* arkusz jak wydruk z Excela */
+.pz{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;color:#000;font-size:10.5pt;line-height:1.15}
+.pz *{box-sizing:border-box}
+.pz table{border-collapse:collapse}
+.pz-top{display:flex;align-items:stretch;border:2px solid #000;border-bottom:0}
+.pz-l{flex:1;table-layout:fixed}
+.pz-r{width:336px;table-layout:fixed;border-left:2px solid #000}
+.pz-l td,.pz-r td{border:1px solid #000;padding:1px 4px;vertical-align:top;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pz-l tr.uw td{height:34px;background:#f2f2f2}
+.pz-l td.uwl{background:#fff!important;border-right:1px solid #000;padding:0;vertical-align:middle;text-align:center;position:relative}
+.pz-l td.uwl svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.pz-l td.uwt{font-style:italic;font-size:9.5pt;white-space:normal}
+.pz-l tr.pr td{background:#d9d9d9;font-weight:700;font-size:9.5pt;height:15px;border-left:0;border-right:0;padding:0 3px;vertical-align:middle}
+.pz-l tr.pr td:first-child{border-left:1px solid #000}
+.pz-l tr.pr td:last-child{border-right:1px solid #000}
+.pz-l td.r,.pz-t td.r{text-align:right}
+.pz-r tr.ck td{font-size:8.5pt;font-style:italic;font-weight:700;height:17px;vertical-align:middle}
+.pz-r td.ckv{display:flex;justify-content:space-between;font-style:normal;font-size:10pt;border:0;border-bottom:1px solid #000;height:17px}
+.pz-r td.ckv span:last-child{margin-left:auto}
+.pz-r tr.dt td{background:#d9d9d9;text-align:center;font-weight:700;font-size:9pt;vertical-align:middle;white-space:normal}
+.pz-t{width:100%;table-layout:fixed;border:2px solid #000}
+.pz-t thead td{background:#000;color:#fff;font-weight:700;font-size:9pt;padding:1px 3px;white-space:nowrap;overflow:hidden;border:0}
+.pz-t thead tr.h1 td{font-style:italic;height:15px}
+.pz-t thead tr.h2 td{border-left:2px solid #fff;height:16px}
+.pz-t thead tr.h2 td:first-child{border-left:0}
+.pz-t tbody td{border:1px solid #000;padding:1px 3px;height:20px;font-size:9.5pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pz-t tbody tr:nth-child(odd) td{background:#d9d9d9}
+.pz-t tbody tr:nth-child(even) td{background:#fff}
+.pz-t td.c{text-align:center}
+.pz-t td.b{font-weight:700}
+.pz-t td.pt{font-weight:700}
+.pz-t tbody td.dup{background:#a6a6a6!important;font-style:italic;font-weight:400}
+.pz-t tbody td.ssr{background:#000!important;color:#fff}
+.pz-t tbody td.ssl{background:#fff!important;outline:2px solid #e00000;outline-offset:-2px}
+.pz-t tbody td.ss{background:#fff}
+.pz-t tbody td.neg{color:#9c0006;background:#ffc7ce!important}
+/* wpisywanie na arkuszu (jak w JUKI) */
+.pz-l tr.pr td.ed{background:#fbe3d6;padding:0 3px}
+.pz-l td.uwe{position:relative;padding-right:150px}
+.pz-l td.uwe .uw-del{right:78px!important;border-color:#dc2626!important;background:#fef2f2!important;color:#b91c1c!important}
+.pz-l td.uwe .uw-del:hover{background:#dc2626!important;color:#fff!important}
+/* jedna strona z listami + filtry + powiększenie */
+.pa-desk.multi{display:grid;gap:22px;justify-items:center}
+.pa-desk.multi .pa-paper{margin:0}
+.pa-lhead{font:800 13px/1 var(--font,system-ui);color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:0 0 -14px;justify-self:start}
+.fseg{display:inline-flex;border:1px solid var(--border2);border-radius:10px;overflow:hidden;height:34px}
+.fseg b{display:flex;align-items:center;padding:0 9px;font-size:11.5px;color:var(--muted);background:var(--bg2);border-right:1px solid var(--border2);text-transform:uppercase;letter-spacing:.4px}
+.fseg button{border:0;background:transparent;color:var(--text);font-weight:700;font-size:13px;padding:0 11px;cursor:pointer;border-right:1px solid var(--border2)}
+.fseg button:last-child{border-right:0}
+.fseg button:hover{background:var(--hover,rgba(127,127,127,.12))}
+.fseg button.on{background:var(--accent);color:#fff}
+.zoombox{display:inline-flex;align-items:center;gap:4px}
+.zoombox button{width:34px;height:34px;border-radius:9px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-size:18px;font-weight:800;cursor:pointer;line-height:1}
+.zoombox button:hover{border-color:var(--accent)}
+.zoombox .zv{min-width:58px;text-align:center;font-weight:800;font-size:13px;cursor:pointer;border:1px solid transparent;border-radius:8px;padding:6px 2px}
+.zoombox .zv:hover{border-color:var(--border2)}
+.uw-acts{display:flex;gap:6px;justify-content:flex-end;white-space:nowrap}
+.sheet-tools .st-right{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-left:auto}
+/* v1.15.9: pasek narzędzi arkuszy zawsze widoczny (przyklejony u góry przy przewijaniu) */
+.view>.sheet-tools{position:sticky;top:0;z-index:40;background:var(--bg);margin:-18px -20px 12px;padding:12px 20px 10px;border-bottom:1px solid var(--border);box-shadow:0 8px 14px -12px rgba(0,0,0,.45)}
+/* instrukcja – tabele */
+.doc-page{position:relative}
+.tb-bar{flex-basis:100%;display:none;flex-wrap:wrap;align-items:center;gap:3px;margin-top:4px;padding:5px 6px;background:var(--accent-soft,rgba(59,130,246,.1));border:1px solid var(--accent);border-radius:10px}
+.tb-bar .tb-l{font:800 11px/1 var(--font,system-ui);text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:0 4px}
+.tb-bar button{height:27px;min-width:27px;padding:0 7px;border:1px solid var(--border2);border-radius:7px;background:var(--bg2);color:var(--text);font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.tb-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.tb-bar i{width:1px;height:20px;background:var(--border2);margin:0 2px}
+.tb-bar .tb-cols{display:inline-flex;gap:2px;align-items:center}
+.tb-bar .tb-sw{width:20px;min-width:20px;height:20px;padding:0;border-radius:5px;background:var(--c)}
+.tb-bar .tb-sw.none{background:linear-gradient(135deg,#fff 45%,#ef4444 47%,#ef4444 53%,#fff 55%)}
+.tb-bar input[type=color]{width:26px;height:24px;padding:0;border:1px solid var(--border2);border-radius:6px;background:none;cursor:pointer}
+.doc-body td.tb-cur,.doc-body th.tb-cur{outline:2px solid #3b82f6;outline-offset:-2px}
+.doc-body td.tb-sel,.doc-body th.tb-sel{box-shadow:inset 0 0 0 999px rgba(59,130,246,.18)}
+.doc-body table.tb-none td,.doc-body table.tb-none th{border-color:transparent}
+.doc-body table.tb-h td,.doc-body table.tb-h th{border-left-color:transparent;border-right-color:transparent}
+.doc-body table.tb-thick td,.doc-body table.tb-thick th{border-width:2px;border-color:#334155}
+.doc-body table.tb-zebra tr:nth-child(even) td{background:#f1f5f9}
+.pz-l tr.pr td .pf-miss{font:800 10.5px/1 var(--font,system-ui);padding:2px 7px;border:1px solid #dc2626;border-radius:5px;background:#fee2e2;color:#b91c1c;cursor:pointer;white-space:nowrap}
+.pz-l tr.pr td .pf-miss:hover{background:#dc2626;color:#fff}
+.pf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pa-grid2 .fld.need input{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.18);background:#fef2f2}
+[data-theme="dark"] .pa-grid2 .fld.need input{background:rgba(239,68,68,.12)}
+.pa-grid2 .fld.need>span{color:#ef4444}
+.pz-l td.uwe .uw-ed{position:absolute;top:3px;right:4px;font:600 11px/1 var(--font,system-ui);font-style:normal;padding:4px 8px;border:1px solid #2563eb;border-radius:6px;background:#eff6ff;color:#1d4ed8;cursor:pointer}
+.pz-l td.uwe .uw-ed:hover{background:#2563eb;color:#fff}
+.pz .pzw{display:flex;align-items:center;gap:3px}
+.pz .pzw>.pzm,.pz .pzw>.mlist{flex:1;min-width:0}
+.pz .pzm{display:flex;align-items:center}
+.pz .pzm>i{font-style:normal;font-weight:700;padding-right:4px}
+.pz input{width:100%;border:0;background:transparent;font:inherit;font-weight:700;color:#000;padding:0;outline:none;min-width:0}
+.pz input:focus{background:#fff;box-shadow:0 0 0 2px #2563eb}
+.pz .mlist{white-space:normal;line-height:1.15}
+.pz .mplus{flex:none;width:17px;height:17px;border-radius:5px;border:1px solid #2563eb;background:#fff;color:#2563eb;font:800 13px/1 Arial,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0}
+.pz .mplus:hover{background:#2563eb;color:#fff}
+.pz-l tr.pr td{overflow:visible}
+.pa-prods .pzw{display:flex;align-items:center;gap:6px}
+.pa-prods .pzm{display:flex;align-items:stretch;flex:1}
+.pa-prods .pzm>i{display:grid;place-items:center;padding:0 10px;font-style:normal;font-weight:800;background:var(--accent-soft);color:var(--accent2);border:1px solid var(--border2);border-right:0;border-radius:9px 0 0 9px}
+.pa-prods .pzm>input{border-radius:0 9px 9px 0}
+.pa-prods .mplus,.pa-prods .msum{flex:none}
+.pa-prods .mplus{width:30px;height:30px;border-radius:8px;border:1px solid var(--accent);background:var(--card2);color:var(--accent2);font:800 17px/1 Arial,sans-serif;cursor:pointer}
+.pa-prods .mplus:hover{background:var(--accent);color:#fff}
+.pa-prods .mlist{flex:1;font-weight:700;line-height:1.3}
+.pa-prods .msum{font-weight:800}
+.mo-row{display:grid;grid-template-columns:28px minmax(0,1fr) 140px 36px;gap:8px;align-items:center;margin-bottom:8px}
+.mo-row .mo-n{color:var(--muted);font-weight:700;text-align:right}
+.mo-row .pfx input{width:100%;border:1px solid var(--border2);background:var(--bg2);padding:0 12px;outline:none;height:40px;font-size:16px;font-weight:700;letter-spacing:.04em}
+.mo-row input.mo-q{width:100%;height:40px;font-size:16px;font-weight:700;border:1px solid var(--border2);background:var(--bg2);border-radius:10px;padding:0 12px;outline:none;text-align:right}
+.mo-row input.bad{border-color:var(--red)!important}
+.mo-sum{display:flex;justify-content:flex-end;gap:8px;font-weight:700;margin-top:4px;align-items:center}
+.single-box .kp{margin-top:10px;font-size:13px;color:var(--muted)}
+/* stany, uwagi */
+.pa-tbl td.wrap{white-space:normal;min-width:240px;max-width:520px}
+.pa-tbl tr.click{cursor:pointer}
+.pa-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.pa-tools .sp{flex:1}
+.pa-grid2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}
+.pa-grid2 .full{grid-column:1/-1}
+.pa-grid2 .fld{margin:0}
+.pa-sel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pa-sel .chk{margin:0}
+.pa-empty{padding:60px 20px;text-align:center;color:var(--muted)}
+.pa-empty b{display:block;font-size:20px;color:var(--text);margin-bottom:8px}
+textarea.pa-paste{width:100%;height:220px;font-family:Consolas,monospace;font-size:12px;border:1px solid var(--border2);background:var(--bg2);border-radius:10px;padding:10px;outline:none}
+@media print{
+  .pz .gt th{position:static}
+  .pa-page{page-break-after:always;break-after:page;background:#fff}
+  .pa-page:last-child{page-break-after:auto;break-after:auto}
+  .pa-page tr{break-inside:avoid;page-break-inside:avoid}
+  .pa-page thead{display:table-header-group}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+</style>
+</head>
+<body class="loading">
+<header class="top">
+  <div class="brand">
+    <svg class="pa-logo" aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#0e7490"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#pg)"/><rect x="12" y="13" width="40" height="38" rx="5" fill="#fff"/><g stroke="#0e7490" stroke-width="3" stroke-linecap="round"><path d="M19 23h26"/><path d="M19 32h26"/><path d="M19 41h16"/></g></svg>
+    <h1>Zbrojenie Panasonic</h1>
+    <span class="ver-badge" id="verBadge">v—</span>
+  </div>
+  <div class="top-right">
+    <div class="pill" id="stockPill" title="Stany magazynowe Panasonic – kliknij, aby otworzyć zakładkę Stany magazynowe" style="cursor:pointer"><span class="dot"></span><span id="stockTxt">Brak stanów</span></div>
+    <div class="pill" id="jobPill" title="Wczytany plik CSV (Feeder Setup)"><span class="dot"></span><span id="jobTxt">Brak pliku CSV</span></div>
+    <div class="seg theme-seg" id="themeSeg" title="Wygląd programu"><button data-th="dark">Ciemny</button><button data-th="light">Jasny</button></div>
+    <button class="quit-btn" id="quitBtn" title="Zamknij aplikację – całkowicie wyłącza program na tym komputerze"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 7.2a8 8 0 1 0 11.4 0"/></svg><span>Zamknij aplikację</span></button>
+  </div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+<iframe id="ntFrame" class="hidden" title="Notatki Panasonic" style="flex:1;min-height:0;width:100%;border:0;background:var(--bg)"></iframe>
+<div id="printArea"></div>
+<style id="pageCss">@media print{@page{size:A4 landscape;margin:6mm}}</style>
+<div id="toasts"></div>
+<input type="file" id="fileCsv" accept=".csv,.txt" class="hidden">
+<input type="file" id="fileStock" accept=".csv,.txt" class="hidden">
+
+<script>
+"use strict";
+/* =====================================================================
+   ZBROJENIE PANASONIC – listy zbrojenia linii NPM-1 / NPM-2 (jak arkusze Excela FEEDER_SET_PANASONIC)
+   • Import CSV: plik „Feeder Setup” z programu Panasonic (1 produkt albo projekt 2–4 produktów)
+   • 4 listy: NPM-1 stół 1, NPM-1 stół 2, NPM-2 stół 1, NPM-2 stół 2 (Side = Table) – jak w Excelu PODGLĄD 4x i DRUK
+   • kolumny jak w Excelu: QTY (stan), QTY.MOUNT / Pr.n i QTY.n (projekt), SUM, QTY.SUB (zamienniki), QTY.Rem (na czerwono gdy < 0)
+   • Uwagi_Product: PRODUCT, OBWÓD, PANEL, PCB, SITO, X, Y, Parts, Placements, TimePWB, UWAGI ZALECENIA, Historia zmian (wklejanie z Excela)
+   • Stany magazynowe: osobny import (CSV ; – SYMBOL;ILOSC;OPIS)
+   • DRUKUJ: zlecenia trafiają do Zlecenia SMT Panasonic (skrzynka-panasonic)
+   ===================================================================== */
+const APP_VERSION = "1.15.10";
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pad = n => String(n).padStart(2, "0");
+const plural = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? b : c;
+const fmt = n => n == null || isNaN(n) ? "" : Number(n).toLocaleString("pl-PL", { maximumFractionDigits: 2 }).replace(/ /g, " ");
+const fmtI = n => n == null || isNaN(n) ? "" : Math.round(Number(n)).toLocaleString("pl-PL").replace(/ /g, " ");
+const stamp = d => { d = d || new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); };
+const dtPL = s => { if (!s) return ""; const d = new Date(s); return isNaN(d) ? String(s) : pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+// klucz elementu do porównań ze stanami: „*” = „%” (np. RS 1206 100 1* w pliku CSV = RS 1206 100 1% w stanach magazynowych)
+const symKey = s => String(s == null ? "" : s).replace(/\*/g, "%").replace(/\s+/g, " ").trim().toUpperCase();
+// klucz produktu: „Product: PSMD1067v5” → „PSMD1067V5”
+const prodKey = s => String(s == null ? "" : s).replace(/^\s*product\s*:\s*/i, "").replace(/\s+/g, "").toUpperCase();
+const prodShow = s => String(s == null ? "" : s).replace(/^\s*product\s*:\s*/i, "").trim();
+const num = v => { if (v == null) return NaN; if (typeof v === "number") return v; const t = String(v).replace(/[\s ]/g, "").replace(",", "."); return t === "" ? NaN : Number(t); };
+// ilość jak w Excelu: „500#415” = suma części (SUM(TEXTSPLIT(…;"#")))
+const qtySum = v => String(v == null ? "" : v).split("#").map(x => num(x)).filter(x => !isNaN(x)).reduce((a, b) => a + b, 0);
+const ICON = { print: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>', note: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>', close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' };
+
+const params = new URLSearchParams(location.search);
+const EMBED = params.get("embed") === "1";
+let TOOLS = params.get("mode") === "tools";
+const WV = (() => { try { return EMBED ? (window.parent.chrome && window.parent.chrome.webview) || null : (window.chrome && window.chrome.webview) || null; } catch (e) { return null; } })();
+
+/* ---------- okna i komunikaty (ten sam wygląd co Zbrojenie JUKI) ---------- */
+function modal(html, wide) {
+  const ov = document.createElement("div"); ov.className = "overlay";
+  ov.innerHTML = '<div class="modal' + (wide ? " wide" : "") + '">' + html + '</div>';
+  document.body.appendChild(ov);
+  const m = { el: ov, onclose: null, close() { ov.remove(); document.removeEventListener("keydown", key); if (m.onclose) m.onclose(); } };
+  const key = e => { if (e.key === "Escape" && document.body.lastElementChild === ov) m.close(); };
+  document.addEventListener("keydown", key);
+  ov.addEventListener("mousedown", e => { if (e.target === ov) m.close(); });
+  ov.addEventListener("click", e => { if (e.target.closest("[data-x]")) m.close(); });
+  return m;
+}
+function confirmBox(title, html, okTxt, danger) {
+  return new Promise(res => {
+    const m = modal('<div class="mh"><h3>' + esc(title) + '</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb"><div class="help" style="font-size:13.5px">' + html + '</div></div><div class="mf"><button class="btn" data-x>Anuluj</button><button class="btn ' + (danger ? "danger" : "primary") + '" data-ok>' + esc(okTxt || "OK") + '</button></div>');
+    let done = false;
+    m.onclose = () => { if (!done) res(false); };
+    $("[data-ok]", m.el).onclick = () => { done = true; m.close(); res(true); };
+    setTimeout(() => $("[data-ok]", m.el).focus(), 50);
+  });
+}
+function toast(msg, type, o) {
+  o = o || {};
+  const t = document.createElement("div"); t.className = "toast " + (type || "info");
+  t.innerHTML = '<span style="flex:1">' + esc(msg) + '</span>' + (o.action ? '<button>' + esc(o.action) + '</button>' : "");
+  if (o.action) t.querySelector("button").onclick = () => { o.onAction(); t.remove(); };
+  $("#toasts").appendChild(t);
+  setTimeout(() => t.remove(), o.duration || 4500);
+  return t;
+}
+function plog(cat, msg, lvl) {
+  try { if (EMBED && window.parent.log) { window.parent.log(cat, "[Panasonic] " + msg, lvl); return; } } catch (e) {}
+  if (srv.on) fetch("/api/log", { method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" }, body: JSON.stringify({ t: Date.now(), cat: cat, lvl: lvl || "info", msg: "[Panasonic] " + msg, u: srv.pc, pc: srv.pc }) }).catch(() => {});
+}
+
+/* ---------- pliki (program .exe) albo pamięć przeglądarki ---------- */
+const srv = { on: false, pc: "", user: "" };
+/* v1.15.5 – okno wyboru pliku / folderu w stylu programu (wspólne, z głównego okna – nad całym programem) */
+const fsT = () => { try { const T = window.top; return T && T !== window && T.fsBrowse && T.fsOK && T.fsOK() ? T : null; } catch (e) { return null; } };
+async function fsReadF(r) { const x = await fetch("/api/fs/read?path=" + encodeURIComponent(r.path), { cache: "no-store" }); if (!x.ok) { let m = "błąd " + x.status; try { m = (await x.json()).error || m; } catch (e) {} throw new Error(m); } return new File([await x.arrayBuffer()], r.name); }
+const fsTop = fsT;
+// zapis (eksport) pliku: okno programu → wybór folderu → zapis przez program; zwraca pełną ścieżkę, null = anulowano, undefined = okno niedostępne
+async function fsSaveBlob(blob, name, key, enc) {
+  const T = fsTop(); if (!T) return undefined;
+  const ext = (String(name).match(/\.(\w+)$/) || [, "plik"])[1].toLowerCase();
+  const r = await T.fsBrowse({ mode: "folder", title: "Zapisz plik „" + name + "” – wybierz folder", okText: "Zapisz tutaj", key: key || "save:" + ext, startPlace: "dl" });
+  if (!r) return null;
+  const x = await fetch("/api/fs/write?dir=" + encodeURIComponent(r.dir) + "&name=" + encodeURIComponent(name) + (enc ? "&enc=" + enc : ""), { method: "POST", body: blob });
+  let j = {}; try { j = await x.json(); } catch (e) {}
+  if (!x.ok) throw new Error(j.error || ("błąd " + x.status));
+  return j.path;
+}
+// undefined = okno programu niedostępne (zwykłe okno Windows), null = anulowano
+async function fsPick(o) { const T = fsT(); if (!T) return undefined; const r = await T.fsBrowse(o); if (!r) return null; if (o.mode === "folder") return r; return { file: await fsReadF(r), dir: r.dir, path: r.path, name: r.name }; }
+function fsAcceptExt(acc) {
+  const out = []; String(acc || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean).forEach(a => {
+    if (a === "image/*") out.push("png", "jpg", "jpeg", "gif", "bmp", "webp"); else if (a[0] === ".") out.push(a.slice(1)); else if (a === "application/pdf") out.push("pdf"); else if (/zip/.test(a)) out.push("zip"); });
+  return out;
+}
+document.addEventListener("click", e => {
+  const inp = e.target;
+  if (!(inp instanceof HTMLInputElement) || inp.type !== "file" || inp.dataset.native) return;
+  const T = fsT(); if (!T) return;
+  e.preventDefault();
+  const ext = fsAcceptExt(inp.getAttribute("accept"));
+  T.fsBrowse({ mode: "file", ext: ext, title: inp.dataset.title || ("Wybierz plik" + (ext.length ? " (" + ext.map(x => "." + x).join(", ") + ")" : "")), key: "inp:" + location.pathname + ":" + (inp.id || inp.getAttribute("accept") || "x") }).then(async r => {
+    if (!r) { if (inp.oncancel) try { inp.oncancel(); } catch (er) {} return; }
+    try { const f = await fsReadF(r); const dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files; inp.dispatchEvent(new Event("change", { bubbles: true })); }
+    catch (er) { toast("Nie udało się wczytać pliku: " + er.message, "err"); }
+  });
+}, true);
+
+const FS = {
+  async get(name) {
+    if (srv.on) {
+      const r = await fetch("/api/file?name=" + name, { cache: "no-store" });
+      if (!r.ok) throw new Error("Błąd odczytu " + name + " (" + r.status + ")");
+      const rev = r.headers.get("X-Rev") || "0", t = (await r.text()).trim();
+      return { obj: t && t !== "null" ? JSON.parse(t) : null, rev: rev };
+    }
+    const t = localStorage.getItem("pa-f-" + name);
+    return { obj: t ? JSON.parse(t) : null, rev: localStorage.getItem("pa-r-" + name) || "0" };
+  },
+  async put(name, obj, rev) {
+    const body = JSON.stringify(obj);
+    if (srv.on) {
+      const h = { "Content-Type": "application/json; charset=utf-8" }; if (rev != null) h["X-Rev"] = rev;
+      const r = await fetch("/api/file?name=" + name, { method: "POST", headers: h, body: body });
+      if (r.status === 409) { const e = new Error("conflict"); e.conflict = true; throw e; }
+      if (!r.ok) throw new Error("Błąd zapisu (" + r.status + ")");
+      return (await r.json()).rev;
+    }
+    if (rev != null && (localStorage.getItem("pa-r-" + name) || "0") !== rev) { const e = new Error("conflict"); e.conflict = true; throw e; }
+    const nr = Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+    localStorage.setItem("pa-f-" + name, body); localStorage.setItem("pa-r-" + name, nr);
+    return nr;
+  }
+};
+// wspólne dane (wszystkie komputery): Uwagi_Product, historia wysłanych zleceń
+let SH = { uwagi: {}, sent: [] }, shRev = "0";
+let ST = { file: "", at: "", map: {}, desc: {}, n: 0 }, stRev = "0";
+const normSH = o => { o = o && typeof o === "object" ? o : {}; if (!o.uwagi || typeof o.uwagi !== "object") o.uwagi = {}; if (!Array.isArray(o.sent)) o.sent = []; if (!o.cfg || typeof o.cfg !== "object") o.cfg = {}; return o; };
+async function loadShared() { try { const g = await FS.get("panasonic"); SH = normSH(g.obj); shRev = g.rev; } catch (e) { toast("Nie udało się wczytać danych Panasonic: " + e.message, "err"); } }
+function fixStar(o) { const fx = m => { if (!m) return m; const r = {}; Object.keys(m).forEach(k => { r[k.replace(/\*/g, "%")] = m[k]; }); return r; }; o.map = fx(o.map) || {}; o.desc = fx(o.desc) || {}; return o; }   // stany wczytane starszą wersją
+async function loadStock() { try { const g = await FS.get("panasonic-stany"); ST = fixStar(Object.assign({ file: "", at: "", map: {}, desc: {}, n: 0 }, g.obj || {})); stRev = g.rev; } catch (e) {} }
+// zużycie z wydrukowanych projektów (plik zlecenia-panasonic-zuzycie.json – jak zbrojenie-zuzycie.json w JUKI);
+// wybrane w zakładce Stany są odejmowane od stanu z pliku; „total” = elementy zmontowane (statystyki w Zlecenia SMT Panasonic)
+let USE = { v: 1, list: [] }, useRev = "0";
+async function loadUsage() { try { const g = await FS.get("pana-zuzycie"); USE = Object.assign({ v: 1, list: [] }, g.obj || {}); if (!Array.isArray(USE.list)) USE.list = []; useRev = g.rev; rebuildUsed(); } catch (e) {} }
+async function mutateUsage(fn) {
+  for (let i = 0; i < 6; i++) {
+    const g = await FS.get("pana-zuzycie"); const o = Object.assign({ v: 1, list: [] }, g.obj || {}); if (!Array.isArray(o.list)) o.list = [];
+    if (fn(o) === false) return;
+    try { useRev = await FS.put("pana-zuzycie", o, g.rev); USE = o; rebuildUsed(); return; }
+    catch (e) { if (!e.conflict) throw e; await sleep(150 + i * 120); }
+  }
+  throw new Error("plik zużycia jest zajęty przez inny komputer – spróbuj ponownie");
+}
+let usedMap = new Map();
+function rebuildUsed() {
+  usedMap = new Map(); const sel = S.useSel || {};
+  USE.list.forEach(u => { if (!sel[u.id]) return; (u.items || []).forEach(it => { const k = symKey(it.n); usedMap.set(k, (usedMap.get(k) || 0) + (Number(it.q) || 0)); }); });
+}
+async function mutateShared(fn) {
+  for (let i = 0; i < 6; i++) {
+    const g = await FS.get("panasonic"); const o = normSH(g.obj);
+    if (fn(o) === false) { SH = o; shRev = g.rev; return false; }
+    try { shRev = await FS.put("panasonic", o, g.rev); SH = o; return true; }
+    catch (e) { if (!e.conflict) throw e; await sleep(150 + i * 120); }
+  }
+  throw new Error("plik zajęty przez inny komputer – spróbuj ponownie");
+}
+
+/* ---------- stan tego komputera: wczytany CSV, wpisane zlecenia i ilości ---------- */
+let S = { tab: "import", job: null, ord: {}, prn: { lists: null, send: true, printer: "", silent: false, copies: 1 }, cfg: { hideEmpty: false }, flt: { short: false, q: "" } };
+let saveT = null;
+function saveLocal(now) { clearTimeout(saveT); if (now) return doSaveLocal(); saveT = setTimeout(doSaveLocal, 500); }
+async function doSaveLocal() {
+  // stan tego komputera tylko w folderze programu (zbrojenie-stan\\<komputer>-panasonic.json); pamięć przeglądarki tylko bez programu
+  if (srv.on) { try { await FS.put("panasonic-stan", S, null); } catch (e) {} } else { try { localStorage.setItem("pa-state", JSON.stringify(S)); } catch (e) {} }
+}
+async function loadLocal() {
+  let o = null;
+  if (srv.on) { try { o = (await FS.get("panasonic-stan")).obj; } catch (e) {} }
+  if (srv.on) { try { localStorage.removeItem("pa-state"); } catch (e) {} }   // stara kopia z poprzednich wersji – nie wczytujemy jej
+  else { try { o = JSON.parse(localStorage.getItem("pa-state") || "null"); } catch (e) {} }
+  if (o && typeof o === "object") S = Object.assign(S, o);
+  if (!S.ord || typeof S.ord !== "object") S.ord = {};
+  S.prn = Object.assign({ lists: null, send: true, printer: "", silent: false, copies: 1 }, S.prn || {});
+  S.cfg = Object.assign({ hideEmpty: false }, S.cfg || {});
+  S.flt = Object.assign({ short: false, q: "", npm: 0, side: 0, sub: "" }, S.flt || {});
+  S.paths = Object.assign({ csv: "", stock: "" }, S.paths || {});
+}
+
+/* ---------- CSV ---------- */
+function parseCSV(text, sep) {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; continue; }
+    if (c === '"') { q = true; continue; }
+    if (c === sep) { row.push(cell); cell = ""; continue; }
+    if (c === "\r") continue;
+    if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; continue; }
+    cell += c;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+// wklejanie z Excela (TSV; komórki z Enterem są w cudzysłowie)
+const parseTSV = t => parseCSV(String(t || "").replace(/^﻿/, ""), "\t").filter(r => r.some(c => String(c).trim()));
+async function readFileText(f) {
+  const buf = await f.arrayBuffer();
+  let t = new TextDecoder("utf-8").decode(buf);
+  if (t.includes("�")) t = new TextDecoder("windows-1250").decode(buf);
+  return t.replace(/^﻿/, "");
+}
+
+/* ---------- plik Feeder Setup z Panasonic (jak arkusze FEEDER_BASE / FEEDER_BASE_PROJ) ---------- */
+function parseFeeder(text, name) {
+  const lines = text.split(/\r?\n/);
+  let recipe = "", desc = "";
+  const products = [];
+  let h = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i].trim();
+    let m;
+    if ((m = l.match(/^Recipe\s*:\s*(.*)$/i))) recipe = m[1].trim();
+    else if ((m = l.match(/^Description\s*:\s*(.*)$/i))) desc = m[1].trim();
+    else if ((m = l.match(/^Product\s*:\s*(.*)$/i))) products.push(m[1].replace(/,+$/, "").trim());
+    else if (/^Machine\s*#/i.test(l.replace(/^"/, ""))) { h = i; break; }
+  }
+  if (h < 0) throw new Error("To nie jest plik Feeder Setup z Panasonic – brak wiersza nagłówka „Machine #, Machine Name, Table, Slot…”.");
+  const all = parseCSV(lines.slice(h).join("\n"), ",");
+  const head = all[0].map(x => String(x).trim());
+  const col = n => head.findIndex(x => x.toLowerCase() === n.toLowerCase());
+  const cM = col("Machine #"), cMN = col("Machine Name"), cT = col("Table"), cS = col("Slot"), cSS = col("SubSlot"), cP = col("Part"), cSu = col("Supply"), cPl = col("Placements"), cSub = col("Substitute Parts");
+  if (cM < 0 || cT < 0 || cS < 0 || cP < 0) throw new Error("W pliku brakuje kolumn Machine #, Table, Slot albo Part.");
+  if (!products.length) throw new Error("W pliku nie ma wierszy „Product: …”.");
+  // kolumny ilości dla każdego produktu (projekt 2–4 produktów) – nagłówki „PSMD414”, „PSMD398”…
+  const pc = products.map(p => head.findIndex((x, i) => i > cPl && prodKey(x) === prodKey(p)));
+  const rows = [];
+  for (let r = 1; r < all.length; r++) {
+    const a = all[r]; if (!a || !a.length) continue;
+    if (!String(a[cS] || "").trim()) continue;
+    const part = String(a[cP] || "").trim();   // pusty slot zostaje (na liście „0”, jak w Excelu) – można ukryć w Ustawieniach
+    const place = num(a[cPl]);
+    rows.push({
+      m: num(a[cM]) || 0, mn: String(a[cMN] || "").trim(), t: num(a[cT]) || 0, slot: String(a[cS] || "").trim(), sub: String(a[cSS] || "").trim(),
+      part: part, supply: String(a[cSu] || "").trim(), place: isNaN(place) ? 0 : place,
+      per: products.length > 1 ? pc.map(ci => { const v = ci >= 0 ? num(a[ci]) : NaN; return isNaN(v) ? 0 : v; }) : [isNaN(place) ? 0 : place],
+      subs: cSub >= 0 ? String(a[cSub] || "").trim() : ""
+    });
+  }
+  if (!rows.some(r => r.part)) throw new Error("W pliku nie ma żadnych elementów (kolumna Part jest pusta).");
+  return { v: 2, file: name, at: new Date().toISOString(), recipe: recipe, desc: desc, products: products, rows: rows };
+}
+// listy jak w Excelu: (NMP 1, Side 1), (1, 2), (2, 1), (2, 2)
+const LISTS = [{ id: "L11", m: 1, t: 1 }, { id: "L12", m: 1, t: 2 }, { id: "L21", m: 2, t: 1 }, { id: "L22", m: 2, t: 2 }];
+const listName = L => { const r = S.job && S.job.rows.find(x => x.m === L.m); return (r && r.mn ? r.mn : "NPM-" + L.m) + " · stół " + L.t; };
+const listRows = L => S.job ? S.job.rows.filter(r => r.m === L.m && r.t === L.t && (r.part || !S.cfg.hideEmpty)) : [];
+const listsWithRows = () => LISTS;   // zawsze 4 listy (także pusty stół – pokazywany i drukowany jak w Excelu)
+
+/* ---------- produkty: Uwagi_Product + wpisane zlecenie i ilość ---------- */
+const UW_COLS = [
+  ["product", "PRODUCT"], ["obwod", "OBWÓD"], ["panel", "PANEL"], ["pcb", "PCB"], ["sito", "SITO"], ["x", "X"], ["y", "Y"],
+  ["parts", "Parts"], ["placements", "Placements"], ["timePwb", "TimePWB"], ["uwagi", "UWAGI ZALECENIA"], ["hist", "Historia zmian"]
+];
+const uwOf = p => SH.uwagi[prodKey(p)] || null;
+const ordOf = p => { const k = prodKey(p); if (!S.ord[k]) S.ord[k] = { nr: "", qty: "" }; return S.ord[k]; };
+// numer zlecenia: stałe „M ” + 5 cyfr (np. „M 70516”); kilka zleceń na produkt – o.multi = [{nr, qty}], o.qty = suma
+const NR_DIG = 5;
+const nrDigits = v => String(v || "").replace(/^\s*M/i, "").replace(/\D/g, "").slice(0, NR_DIG);
+const nrShow = d => d ? "M " + d : "";
+const multiOf = o => !!(o && Array.isArray(o.multi) && o.multi.length > 1);
+const multiTxt = o => o.multi.map(x => x.nr + " (" + x.qty + "szt)");
+function ordInputs(key, o, cls) {
+  // pole zlecenia (stałe „M ”, 5 cyfr) + „+” (kilka zleceń) i pole ilości – na arkuszu i w karcie produktów
+  if (multiOf(o)) return { nr: '<div class="pzw"><div class="mlist">' + multiTxt(o).map(t => '<div>' + esc(t) + '</div>').join("") + '</div><button class="mplus" type="button" tabindex="-1" data-mplus="' + esc(key) + '" title="Zmień zlecenia">+</button></div>', qty: '<span class="msum" title="Suma ilości zleceń – zmiana przyciskiem +">' + esc(o.qty) + '</span>' };
+  return {
+    nr: '<div class="pzw"><div class="pzm ' + (cls || "") + '"><i>M</i><input data-nr="' + esc(key) + '" value="' + esc(nrDigits(o.nr)) + '" inputmode="numeric" spellcheck="false" autocomplete="off" placeholder="' + "x".repeat(NR_DIG) + '" title="Numer zlecenia: M + ' + NR_DIG + ' cyfr"></div><button class="mplus" type="button" tabindex="-1" data-mplus="' + esc(key) + '" title="Kilka zleceń na ten produkt – wpisz numery i ilości">+</button></div>',
+    qty: '<input class="pqty ' + (cls || "") + '" data-qty="' + esc(key) + '" value="' + esc(o.qty) + '" inputmode="numeric" spellcheck="false" autocomplete="off" placeholder="ilość">'
+  };
+}
+function openMultiOrders(key) {
+  const p = S.job && S.job.products.find(x => prodKey(x) === key); if (!p) return;
+  const o = ordOf(p);
+  const rows = multiOf(o) ? o.multi.map(x => ({ nr: nrDigits(x.nr), qty: String(x.qty) })) : [{ nr: nrDigits(o.nr), qty: String(qtySum(o.qty) || "") }];
+  if (rows.length < 2) rows.push({ nr: "", qty: "" });
+  const md = modal('<div class="mh"><h3>Kilka zleceń – ' + esc(prodShow(p)) + '</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb">' +
+    '<div class="help" style="margin-bottom:10px">Wpisz numery zleceń i ilości. Na arkuszu pojawią się jedno pod drugim, np. <b>M 45678 (60szt)</b>, a przy <b>DRUKUJ</b> każde zlecenie trafi do Zlecenia SMT Panasonic osobno ze swoją ilością.</div>' +
+    '<div id="moRows"></div><div class="mo-sum"><button class="btn sm" id="moAdd" type="button">+ Dodaj zlecenie</button><span style="flex:1"></span><span>Razem: <b id="moSum">0</b> szt.</span></div></div>' +
+    '<div class="mf"><button class="btn" data-x>Anuluj</button><button class="btn primary" data-ok>Zapisz</button></div>');
+  const box = $("#moRows", md.el);
+  const sum = () => { $("#moSum", md.el).textContent = rows.reduce((a, r) => a + (Number(r.qty) || 0), 0); };
+  const draw = () => {
+    box.innerHTML = rows.map((r, i) => '<div class="mo-row"><span class="mo-n">' + (i + 1) + '.</span><div class="pfx"><i>M</i><input data-mi="' + i + '" value="' + esc(r.nr) + '" inputmode="numeric" spellcheck="false" autocomplete="off" placeholder="' + "x".repeat(NR_DIG) + '"></div>' +
+      '<input class="mo-q" data-mq="' + i + '" value="' + esc(r.qty) + '" inputmode="numeric" autocomplete="off" placeholder="ilość"><button class="x" type="button" data-mdel="' + i + '" title="Usuń">' + ICON.close + '</button></div>').join("");
+    sum();
+  };
+  box.addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset.mi != null) { const c = nrDigits(t.value); if (c !== t.value) t.value = c; rows[t.dataset.mi].nr = c; t.classList.remove("bad"); }
+    if (t.dataset.mq != null) { const c = t.value.replace(/\D/g, ""); if (c !== t.value) t.value = c; rows[t.dataset.mq].qty = c; t.classList.remove("bad"); sum(); }
+  });
+  box.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return; e.preventDefault();
+    const all = $$("input", box), i = all.indexOf(e.target);
+    if (i === all.length - 1) { rows.push({ nr: "", qty: "" }); draw(); $$("input", box)[all.length].focus(); } else if (i >= 0) all[i + 1].focus();
+  });
+  box.addEventListener("click", e => { const b = e.target.closest("[data-mdel]"); if (!b) return; rows.splice(Number(b.dataset.mdel), 1); if (!rows.length) rows.push({ nr: "", qty: "" }); draw(); });
+  $("#moAdd", md.el).onclick = () => { rows.push({ nr: "", qty: "" }); draw(); const ins = $$("[data-mi]", box); ins[ins.length - 1].focus(); };
+  draw(); setTimeout(() => { const f = $("[data-mi]", box); if (f) f.focus(); }, 40);
+  $("[data-ok]", md.el).onclick = () => {
+    const use = rows.filter(r => r.nr || r.qty); let bad = false;
+    use.forEach(r => { const i = rows.indexOf(r); if (r.nr.length !== NR_DIG) { $('[data-mi="' + i + '"]', box).classList.add("bad"); bad = true; } if (!(Number(r.qty) > 0)) { $('[data-mq="' + i + '"]', box).classList.add("bad"); bad = true; } });
+    if (bad) { toast("Uzupełnij numer zlecenia (M + " + NR_DIG + " cyfr) i ilość w zaznaczonych polach", "warn"); return; }
+    const list = use.map(r => ({ nr: nrShow(r.nr), qty: String(Number(r.qty)) }));
+    if (list.length > 1) { o.multi = list; o.nr = list[0].nr; o.qty = String(list.reduce((a, r) => a + Number(r.qty), 0)); }
+    else { delete o.multi; o.nr = list.length ? list[0].nr : ""; o.qty = list.length ? list[0].qty : ""; }
+    md.close(); saveLocal(); render();
+    if (list.length > 1) toast(prodShow(p) + ": " + list.length + " zlecenia – " + multiTxt(o).join(", "), "ok", { duration: 5000 });
+  };
+}
+// uwagi produktu (UWAGI ZALECENIA w Uwagi_Product) – szybka edycja z karty produktów i z arkusza
+function editNote(product) {
+  const k = prodKey(product), u = SH.uwagi[k] || { product: prodShow(product) };
+  const md = modal('<div class="mh"><h3>Uwagi – ' + esc(prodShow(product)) + '</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb">' +
+    '<label class="fld"><span>UWAGI ZALECENIA (Uwagi_Product – wspólne dla wszystkich komputerów, widoczne na listach i wydruku)</span><textarea id="noteTxt" rows="5">' + esc(u.uwagi || "") + '</textarea></label></div>' +
+    '<div class="mf"><button class="btn" data-x>Anuluj</button><button class="btn primary" data-ok>Zapisz</button></div>');
+  const ta = $("#noteTxt", md.el); setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 40);
+  $("[data-ok]", md.el).onclick = async () => {
+    const v = ta.value.trim();
+    try { await mutateShared(sh => { const cur = sh.uwagi[k] || { product: prodShow(product) }; sh.uwagi[k] = Object.assign({}, cur, { uwagi: v, at: new Date().toISOString(), pc: srv.pc }); }); }
+    catch (e) { toast("Nie zapisano: " + e.message, "err"); return; }
+    md.close(); toast("Zapisano uwagi " + prodShow(product), "ok"); plog("uwagi", "Uwagi " + prodShow(product) + ": " + v); render();
+  };
+}
+function prodInfo(p) {
+  const u = uwOf(p), o = ordOf(p), pcb = u ? num(u.pcb) : NaN, q = qtySum(o.qty);
+  return { p: p, key: prodKey(p), u: u, o: o, pcb: pcb, q: q, panels: pcb > 0 ? q / pcb : NaN };
+}
+
+/* ---------- obliczenia listy (jak kolumny Excela) ---------- */
+function stockBase(sym) { const k = symKey(sym); return Object.prototype.hasOwnProperty.call(ST.map, k) ? ST.map[k] : null; }
+function stockOf(sym) { const b = stockBase(sym); if (b == null) return null; const u = usedMap.get(symKey(sym)) || 0; return b - u; }
+// materiały bieżącego projektu: suma kolumny SUM ze wszystkich 4 list (Part bez pustych slotów)
+function projectItems() {
+  if (!S.job) return [];
+  const per = new Map();
+  LISTS.forEach(L => computeList(L).rows.forEach(r => {
+    const k = symKey(r.part); if (!k || k === "0") return;
+    const e = per.get(k) || { n: String(r.part).trim(), q: 0, lists: new Set() };
+    e.q += r.sum || 0; e.lists.add(listName(L)); per.set(k, e);
+  }));
+  return Array.from(per.values()).map(e => ({ n: e.n, q: Math.round(e.q * 100) / 100, lists: Array.from(e.lists).join(", ") })).sort((a, b) => a.n.localeCompare(b.n, "pl", { numeric: true }));
+}
+// elementy zmontowane = suma kolumny SUM ze wszystkich list (przy każdym wydruku);
+// to samo zlecenie (te same numery M) wydrukowane drugi raz tego samego dnia – liczone tylko raz (wpis zastępowany, nie dopisywany)
+const dayOf = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const ordKeyOf = x => (x.orders || []).map(o => String(o.nr || "").toUpperCase()).filter(Boolean).sort().join(",");
+function projectSum() { let t = 0; LISTS.forEach(L => computeList(L).rows.forEach(r => { const k = symKey(r.part); if (!k || k === "0") return; t += r.sum || 0; })); return Math.round(t); }
+async function recordUsage() {
+  if (!S.job) return;
+  const items = projectItems().filter(x => x.q > 0).map(x => ({ n: x.n, q: Math.ceil(x.q) }));
+  const total = projectSum();
+  if (!items.length && !(total > 0)) return;
+  const ords = orderLines().out, now = new Date().toISOString();
+  const rec = { id: "", at: now, pc: srv.pc, name: S.job.products.map(prodShow).join(", "), file: S.job.file,
+    orders: ords.map(x => ({ psmd: x.psmd, nr: x.nr, qty: x.qty })), items: items, total: total };
+  // klucz: dzień + numery zleceń (bez numerów: dzień + plik CSV + produkty + ilości)
+  const ok = ordKeyOf(rec), key = dayOf(now) + "|" + (ok || (S.job.file + "|" + rec.name + "|" + projectItems().length + "|" + total));
+  rec.id = key.replace(/[^\w|.:,/-]/g, "_");
+  let again = false;
+  try {
+    await mutateUsage(u => {
+      const same = u.list.filter(x => x.id === rec.id || (ok && ordKeyOf(x) === ok && dayOf(x.at) === dayOf(now)));
+      again = same.length > 0;
+      if (again) { rec.first = same[0].first || same[0].at; rec.prints = same.reduce((a, x) => a + (x.prints || 1), 0) + 1; }
+      u.list = u.list.filter(x => same.indexOf(x) < 0); u.list.push(rec);
+      if (u.list.length > 300) { const old = u.list.slice(0, u.list.length - 300); u.months = u.months || {}; old.forEach(x => { const ym = String(x.at).slice(0, 7); u.months[ym] = (u.months[ym] || 0) + (Number(x.total) || 0); }); u.list = u.list.slice(-300); }
+    });
+    toast(again ? "To zlecenie było już dziś drukowane – elementy zmontowane (" + fmtI(total) + " szt.) liczone tylko raz" : "Elementy zmontowane: " + fmtI(total) + " szt. (suma kolumny SUM) – zapisano do statystyk", "ok", { duration: 6000 });
+  } catch (e) { toast("Nie zapisano zużycia / statystyki: " + e.message, "warn"); }
+}
+function subsQty(txt) { const parts = String(txt || "").split(",").map(x => x.trim()).filter(Boolean); return parts.length ? parts.map(x => { const v = stockOf(x); return v == null ? 0 : v; }).join(" # ") : ""; }
+function computeList(L) {
+  const prods = S.job.products, N = prods.length, info = prods.map(prodInfo);
+  const cnt = {}; S.job.rows.forEach(r => { const k = symKey(r.part || "0"); cnt[k] = (cnt[k] || 0) + 1; });   // jak formatowanie „wartości zduplikowane” w Excelu (także „0”)
+  const rows = listRows(L).map(r => {
+    const pr = r.per.map((v, i) => info[i].pcb > 0 ? v / info[i].pcb : NaN);
+    const q = pr.map((v, i) => isNaN(v) ? NaN : v * info[i].q);
+    const sum = q.reduce((a, b) => a + (isNaN(b) ? 0 : b), 0);
+    const st = r.part ? stockOf(r.part) : null;
+    return Object.assign({}, r, { pr: pr, qn: q, sum: sum, stock: st, subQ: subsQty(r.subs), rem: st == null ? null : st - sum, dup: cnt[symKey(r.part || "0")] > 1 });
+  });
+  return { N: N, info: info, rows: rows };
+}
+
+/* ---------- arkusz (ekran i wydruk) ---------- */
+// wygląd jak wydruk arkusza Excela (SET_Mount / 2_ / 3_ / 4_Proj_Mount)
+const CHECKS = [["Kompletacja materiału", 1], ["Uzbrojenie maszyny", 1], ["Skanowanie", 1], ["Pick", 1], ["Piny i szerokość", 0], ["Wymienione Nozzle", 0], ["Line Audyt", 0]];
+const nfx = v => v == null || isNaN(v) ? "" : String(Math.round(v * 100) / 100).replace(".", ",");
+const nfi = v => v == null || isNaN(v) ? "" : String(Math.round(v));
+function sheetHTML(L, forPrint) {
+  const c = computeList(L), N = c.N, multi = N > 1, ND = "#N/D";
+  const today = (d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()))(new Date());
+  let h = '<div class="pz">';
+  // ---- górny blok: Uwagi + produkty (lewo), lista kontrolna + data wydruku (prawo)
+  h += '<div class="pz-top"><table class="pz-l"><colgroup><col style="width:46px"><col style="width:112px"><col style="width:64px"><col style="width:210px"><col style="width:150px"><col style="width:70px"><col><col style="width:150px"><col style="width:70px"></colgroup>';
+  // „Uwagi:” pionowo na całą wysokość i szerokość komórki; wiersze uwag razem co najmniej 100 px wysokości
+  const uwH = Math.max(34, Math.ceil(100 / N)), uwFs = Math.max(13, Math.min(30, Math.floor((uwH * N - 10) / 3.6)));
+  // „Uwagi” pionowo (czytane od dołu do góry), na całą wysokość i szerokość komórki – SVG, ostre także po powiększeniu i na wydruku
+  const uwTot = uwH * N, uwSvg = '<svg viewBox="0 0 46 ' + uwTot + '" preserveAspectRatio="none"><text transform="translate(31 ' + (uwTot / 2) + ') rotate(-90)" text-anchor="middle" font-family="Calibri,Carlito,Segoe UI,Arial,sans-serif" font-weight="700" font-size="' + Math.min(30, uwFs) + '" textLength="' + Math.max(30, uwTot - 14) + '" lengthAdjust="spacingAndGlyphs" fill="#000">Uwagi</text></svg>';
+  c.info.forEach((i, k) => { h += '<tr class="uw" style="height:' + uwH + 'px">' + (k === 0 ? '<td class="uwl" rowspan="' + N + '">' + uwSvg + '</td>' : "") + '<td class="uwt' + (forPrint ? "" : " uwe") + '" colspan="8" style="height:' + uwH + 'px">' + esc(i.u ? (i.u.uwagi || "") : "") + (forPrint ? "" : '<button class="uw-ed uw-del" type="button" data-uwdel="' + esc(prodShow(i.p)) + '" title="Usuń uwagi ' + esc(prodShow(i.p)) + '">🗑 Usuń</button><button class="uw-ed" type="button" data-uwedit="' + esc(prodShow(i.p)) + '" title="Edytuj uwagi ' + esc(prodShow(i.p)) + '">✎ Edytuj</button>') + '</td></tr>'; });
+  c.info.forEach(i => {
+    // zlecenie i ilość wpisuje się na arkuszu (jak w Zbrojeniu JUKI); na wydruku – tekst (kilka zleceń jedno pod drugim)
+    const f = forPrint ? null : ordInputs(i.key, i.o, "sh");
+    const nrT = multiOf(i.o) ? multiTxt(i.o).map(esc).join("<br>") : esc(i.o.nr);
+    // brak SITA, OBWODU albo szerokości transportu → czerwony przycisk „Uzupełnij” (na wydruku puste pole)
+    const pf = fld => { const v = i.u ? String(i.u[fld] == null ? "" : i.u[fld]).trim() : ""; return v ? esc(v) : forPrint ? "" : '<button class="pf-miss" type="button" data-pfill="' + esc(prodShow(i.p)) + '" data-pf="' + fld + '" title="Brak – kliknij, aby uzupełnić">✎ Uzupełnij</button>'; };
+    h += '<tr class="pr"><td colspan="2">' + esc(prodShow(i.p)) + '</td><td>' + pf("sito") + '</td><td>' + pf("obwod") + '</td>' +
+      (f ? '<td class="ed">' + f.nr + '</td><td class="ed">' + f.qty + '</td>' : '<td>' + nrT + '</td><td>' + esc(i.o.qty) + '</td>') + '<td></td><td class="r">Szerokość transportu</td><td>' + pf("y") + '</td></tr>';
+  });
+  h += '</table><table class="pz-r"><colgroup><col><col style="width:120px"></colgroup>';
+  h += CHECKS.map(x => '<tr class="ck"><td>' + esc(x[0]) + '</td><td class="ckv">' + (x[1] ? '<span>☐ 1%</span>' : "") + '<span>100% ☐</span></td></tr>').join("");
+  h += '<tr class="dt"><td></td><td>Data wydruku<br>' + today + '</td></tr></table></div>';
+  // ---- tabela (2 wiersze nagłówka na czarnym tle)
+  const cols = [["NMP", 42], ["Side", 40], ["Slot", 52], ["SubSlot", 58], ["Part", 216], ["M", 16], ["S", 16], ["Supply", 68], [multi ? "Plac." : "Placements", 56], ["Substitute Parts", 180]];
+  if (multi) c.info.forEach((x, i) => cols.push(["Pr." + (i + 1), 76]));
+  cols.push(["QTY", 72]);
+  if (multi) { c.info.forEach((x, i) => cols.push(["QTY." + (i + 1), 44])); cols.push(["SUM", 58]); } else cols.push(["QTY.MOUNT", 80]);
+  cols.push(["QTY.sub", 58], ["QTY.Rem", 62]);
+  h += '<table class="pz-t"><colgroup>' + cols.map(x => '<col style="width:' + x[1] + 'px">').join("") + '</colgroup><thead>';
+  // wiersz 1: QTY.PCB on PANEL (PCB każdego produktu nad Pr.n) i QTY_PCB (ilość / PCB nad QTY.n)
+  h += '<tr class="h1"><td colspan="9"></td><td class="r">QTY.PCB on PANEL</td>';
+  if (multi) { c.info.forEach(i => { h += '<td class="c">' + (i.pcb > 0 ? nfx(i.pcb) : ND) + '</td>'; }); h += '<td class="c">QTY_PCB</td>'; c.info.forEach(i => { h += '<td class="c">' + (i.pcb > 0 ? (i.q ? nfx(i.panels) : "0") : ND) + '</td>'; }); h += '<td colspan="3"></td></tr>'; }
+  else { const i = c.info[0]; h += '<td class="c">' + (i.pcb > 0 ? nfx(i.pcb) : ND) + '</td><td class="c">QTY_PANEL</td><td class="c">' + (i.pcb > 0 ? (i.q ? nfx(i.panels) : "0") : ND) + '</td><td></td></tr>'; }
+  h += '<tr class="h2">' + cols.map((x, k) => '<td class="' + (k < 5 || k === 7 ? "" : "c") + '">' + esc(x[0]) + '</td>').join("") + '</tr></thead><tbody>';
+  const fq = String(S.flt.q || "").trim().toUpperCase();
+  const lr = forPrint ? "" : (S.flt.sub || "");
+  const rowsF = c.rows.filter(r => (!S.flt.short || (r.part && (r.stock == null || r.rem < 0))) && (!lr || String(r.sub || "").toUpperCase() === lr) && (!fq || [r.part, r.slot, r.supply, r.subs].some(x => String(x || "").toUpperCase().includes(fq))));
+  rowsF.forEach(r => {
+    const empty = !r.part, sub = r.sub || "0";
+    h += '<tr><td>' + r.m + '</td><td>' + r.t + '</td><td class="r b">' + esc(r.slot) + '</td><td class="c b ss' + (sub === "R" ? " ssr" : sub === "L" ? " ssl" : "") + '">' + esc(sub) + '</td>' +
+      '<td class="pt' + (r.dup ? " dup" : "") + '">' + (empty ? "0" : esc(r.part)) + '</td><td></td><td></td>' +
+      '<td class="' + (empty ? "r" : "") + '">' + (empty ? "0" : esc(r.supply)) + '</td><td class="c">' + nfi(r.place) + '</td><td class="c">' + (r.subs ? esc(r.subs) : "0") + '</td>';
+    if (multi) r.pr.forEach(v => { h += '<td class="c b">' + (isNaN(v) ? ND : nfx(v)) + '</td>'; });
+    h += '<td class="c b">' + (r.stock == null ? ND : nfi(r.stock)) + '</td>';
+    if (multi) { r.qn.forEach(v => { h += '<td class="c b">' + (isNaN(v) ? ND : nfi(v)) + '</td>'; }); h += '<td class="c b">' + nfi(r.sum) + '</td>'; }
+    else h += '<td class="c b">' + (isNaN(r.qn[0]) ? ND : nfi(r.qn[0])) + '</td>';
+    h += '<td>' + esc(r.subQ === "" ? "0" : r.subQ) + '</td><td class="c' + (r.rem != null && r.rem < 0 ? " neg" : "") + '">' + (r.rem == null ? ND : nfi(r.rem)) + '</td></tr>';
+  });
+  if (!rowsF.length) h += '<tr><td colspan="' + cols.length + '" class="c" style="height:26px">' + esc(listName(L)) + (c.rows.length ? ' – brak pozycji dla filtra' : ' – brak slotów w pliku CSV') + '</td></tr>';
+  h += '</tbody></table>';
+  return h + '</div>';
+}
+
+/* ---------- zakładki ---------- */
+function tabsHTML() {
+  if (TOOLS) return '<button class="tab on" data-tab="tools">Narzędzia Panasonic</button>';
+  const t = (id, label, cls, cnt) => '<button class="tab' + (cls ? " " + cls : "") + (S.tab === id ? " on" : "") + '" data-tab="' + id + '">' + label + (cnt != null ? ' <span class="cnt">' + cnt + '</span>' : "") + '</button>';
+  let h = t("import", "Import CSV");
+  h += t("stany", "Stany magazynowe", "", ST.n ? ST.n : null);
+  h += t("uwagi", "Uwagi_Product", "", Object.keys(SH.uwagi).length || null);
+  if (S.job) h += t("sheets", "Arkusze NPM-1 / NPM-2", "npm", LISTS.reduce((a, L) => a + listRows(L).length, 0));
+  h += t("notes", "Notatki");   // te same Notatki co w Zlecenia SMT Panasonic
+  h += '<button class="tab tab-set' + (S.tab === "set" ? " on" : "") + '" data-tab="set">⚙ Ustawienia</button>';
+  return h;
+}
+function render() {
+  if (S.tab === "doc") S.tab = "import";   // zakładka Instrukcja usunięta (v1.15.2)
+  if (S.job && !TOOLS) paSitaSoon();
+  if (!TOOLS && S.tab && /^L\d\d$/.test(S.tab)) S.tab = "sheets";   // dawne osobne zakładki list → jedna strona
+  if (!TOOLS && S.tab === "sheets" && !S.job) S.tab = "import";
+  $("#tabs").innerHTML = tabsHTML();
+  setPills();
+  if (TOOLS) return renderTools();
+  if (showNotes(S.tab === "notes")) return;
+  if (S.tab === "stany") return renderStock();
+  if (S.tab === "uwagi") return renderUwagi();
+  if (S.tab === "set") return renderSettings();
+  if (S.tab === "sheets") return renderSheets();
+  renderImport();
+}
+$("#tabs").addEventListener("click", async e => {
+  const b = e.target.closest("[data-tab]"); if (!b || TOOLS) return;
+  if (S.tab === "doc" && docEdit && b.dataset.tab !== "doc") { if (docDirty && !await confirmBox("Niezapisana instrukcja", "Masz niezapisane zmiany w instrukcji. Wyjść bez zapisu?", "Wyjdź bez zapisu", true)) return; docEdit = false; docDirty = false; }
+  S.tab = b.dataset.tab; saveLocal(); render(); $("#main").scrollTop = 0;
+});
+// zakładka Notatki: ta sama strona Notatek co w Zlecenia SMT Panasonic (wczytywana raz, potem tylko pokazywana)
+function showNotes(on) {
+  const f = $("#ntFrame"); if (!f) return false;
+  if (on && !f.getAttribute("src")) f.src = "/index.html?line=pana&notes=1";
+  f.classList.toggle("hidden", !on); $("#main").classList.toggle("hidden", !!on);
+  return on;
+}
+function setPills() {
+  const sp = $("#stockPill"), jp = $("#jobPill");
+  sp.className = "pill " + (ST.n ? "ok" : "warn"); $("#stockTxt").innerHTML = ST.n ? "Stany: <b>" + esc(ST.file || ST.n + " poz.") + "</b>" : "Brak stanów";
+  jp.className = "pill " + (S.job ? "ok" : "warn"); $("#jobTxt").innerHTML = S.job ? "CSV: <b>" + esc(S.job.recipe || S.job.file) + "</b>" : "Brak pliku CSV";
+}
+$("#stockPill").onclick = () => { if (TOOLS) return; S.tab = "stany"; saveLocal(); render(); };
+
+/* ---------- Narzędzia Panasonic (na razie puste) ---------- */
+function renderTools() {
+  $("#main").innerHTML = '<section class="view"><div class="card pa-empty"><b>Narzędzia Panasonic</b>Tu pojawią się narzędzia dla linii PANASONIC.</div></section>';
+}
+
+/* ---------- Import CSV ---------- */
+function prodsCardHTML(withActions) {
+  if (!S.job) return "";
+  const info = S.job.products.map(prodInfo);
+  return '<div class="card"><h3><span class="num">' + info.length + '</span>' + (info.length > 1 ? "Projekt – produkty" : "Produkt") + '</h3><div class="sub">Wpisz numer zlecenia (M + ' + NR_DIG + ' cyfr) i ilość – albo przyciskiem <b>+</b> kilka zleceń na produkt. Dane PCB, SITO, OBWÓD i Szerokość transportu są z Uwagi_Product; uwagi zmienisz przyciskiem ✎.</div>' +
+    '<table class="pa-prods"><thead><tr><th>Product</th><th>Zlecenie</th><th>Ilość</th><th>PCB na panelu</th><th>Panele</th><th>SITO</th><th>OBWÓD</th><th>Szer. transportu</th><th>Uwagi</th></tr></thead><tbody>' +
+    info.map(i => { const f = ordInputs(i.key, i.o, "pc"); return '<tr><td><b>' + esc(prodShow(i.p)) + '</b></td>' +
+      '<td>' + f.nr + '</td><td>' + f.qty + '</td>' +
+      '<td>' + (i.pcb > 0 ? fmt(i.pcb) : '<span class="miss">brak</span>') + '</td><td data-pan="' + esc(i.key) + '">' + (isNaN(i.panels) || !i.q ? "" : fmt(i.panels)) + '</td>' +
+      '<td>' + esc(i.u ? i.u.sito : "") + '</td><td>' + esc(i.u ? i.u.obwod : "") + '</td><td>' + esc(i.u ? i.u.y : "") + '</td>' +
+      '<td class="help" style="white-space:normal;max-width:380px">' + (i.u ? esc(i.u.uwagi || "") : '<span class="miss">brak w Uwagi_Product</span> <button class="btn sm" data-addprod="' + esc(prodShow(i.p)) + '">Dodaj</button>') +
+      ' <button class="btn sm" data-note="' + esc(prodShow(i.p)) + '" title="Dodaj / zmień uwagi produktu">✎ Uwagi</button></td></tr>'; }).join("") + '</tbody></table>' +
+    (withActions ? '<div class="pa-actions"><span class="sp"></span><button class="btn print" data-act="print">🖨 DRUKUJ…</button></div>' : "") + '</div>';
+}
+function bindProds(root) {
+  $$("[data-nr]", root).forEach(inp => inp.oninput = () => { const c = nrDigits(inp.value); if (c !== inp.value) inp.value = c; S.ord[inp.dataset.nr] = Object.assign(S.ord[inp.dataset.nr] || {}, { nr: nrShow(c) }); saveLocal(); });
+  $$("[data-qty]", root).forEach(inp => inp.oninput = () => {
+    const c = inp.value.replace(/[^\d#]/g, ""); if (c !== inp.value) inp.value = c;
+    S.ord[inp.dataset.qty] = Object.assign(S.ord[inp.dataset.qty] || {}, { qty: c }); saveLocal();
+    const p = S.job.products.find(x => prodKey(x) === inp.dataset.qty), i = p ? prodInfo(p) : null, pc = $('[data-pan="' + inp.dataset.qty + '"]', root);
+    if (pc && i) pc.textContent = isNaN(i.panels) || !i.q ? "" : fmt(i.panels);
+    inp.classList.toggle("bad", !!inp.value.trim() && !(qtySum(inp.value) > 0));
+  });
+  // po zmianie numeru / ilości odśwież tylko arkusz (bez przebudowy pól – nie gubi kursora)
+  $$("[data-nr],[data-qty]", root).forEach(inp => inp.addEventListener("change", () => setTimeout(() => { if (S.tab === "sheets" && S.job) refreshPapers(); }, 0)));
+  $$("[data-addprod]", root).forEach(b => b.onclick = () => editUwagi(b.dataset.addprod));
+  $$("[data-pfill]", root).forEach(b => b.onclick = () => editUwagi(b.dataset.pfill, b.dataset.pf));
+  $$("[data-note]", root).forEach(b => b.onclick = () => editNote(b.dataset.note));
+  $$("[data-mplus]", root).forEach(b => b.onclick = e => { e.preventDefault(); openMultiOrders(b.dataset.mplus); });
+  $$("[data-uwedit]", root).forEach(b => b.onclick = () => editNote(b.dataset.uwedit));
+  $$("[data-uwdel]", root).forEach(b => b.onclick = () => delNote(b.dataset.uwdel));
+  const pb = $('[data-act="print"]', root); if (pb) pb.onclick = () => openPrint();
+}
+function renderImport() {
+  const j = S.job;
+  let h = '<section class="view"><div class="pa-wrap">';
+  h += '<div class="card"><h3><span class="num">1</span>Import CSV</h3><div class="sub">Plik „Feeder Setup” z programu Panasonic (jeden produkt albo projekt 2–4 produktów). Można też przeciągnąć plik na okno.</div>' +
+    '<div class="drop" id="dropCsv"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div><div class="tx"><b>' + (j ? esc(j.file) : "Brak pliku") + '</b><small>' +
+    (j ? esc(j.recipe) + " · wczytano " + esc(dtPL(j.at)) + " · " + j.rows.length + " " + plural(j.rows.length, "element", "elementy", "elementów") + " · " + j.products.length + " " + plural(j.products.length, "produkt", "produkty", "produktów") : "") + '</small></div>' +
+    '<button class="btn primary lg" data-act="pick">Import CSV</button>' + (j ? '<button class="btn danger" data-act="clear">Wyczyść</button>' : "") + '</div></div>';
+  if (j) {
+    h += prodsCardHTML(true);
+    h += '<div class="card"><h3><span class="num">4</span>Listy zbrojenia</h3><div class="sub">Jak w Excelu: 4 listy – NPM-1 / NPM-2, stół 1 / stół 2. Wszystkie są na jednej stronie w zakładce <b>Arkusze</b> (filtry NPM, Side, L / R); kliknięcie listy pokazuje tylko ją.</div><div class="pa-sel">' +
+      LISTS.map(L => { const n = listRows(L).length; return '<button class="chk" data-open="' + L.id + '"' + (n ? "" : " disabled") + ' style="justify-content:space-between"><b>' + esc(listName(L)) + '</b><small>' + n + ' ' + plural(n, "pozycja", "pozycje", "pozycji") + '</small></button>'; }).join("") + '</div></div>';
+  }
+  h += '</div></section>';
+  $("#main").innerHTML = h;
+  $('[data-act="pick"]').onclick = () => pickPa("csv");
+  const cl = $('[data-act="clear"]'); if (cl) cl.onclick = async () => { if (!await confirmBox("Wyczyścić?", "Wczytany plik CSV i wpisane zlecenia zostaną usunięte z tego komputera.", "Wyczyść", true)) return; S.job = null; S.ord = {}; saveLocal(true); render(); };
+  // otwiera stronę z arkuszami z filtrem NPM / Side tej listy
+  $$("[data-open]").forEach(b => b.onclick = () => { const L = LISTS.find(x => x.id === b.dataset.open); S.tab = "sheets"; if (L) { S.flt.npm = L.m; S.flt.side = L.t; } saveLocal(); render(); });
+  bindProds($("#main"));
+}
+// wybór pliku: z ustawionego folderu (Ustawienia → Foldery plików) przez okno Windows, inaczej zwykłe okno
+async function pickPa(kind) {
+  const dir = (S.paths && S.paths[kind]) || "", inp = kind === "stock" ? $("#fileStock") : $("#fileCsv");
+  if (fsT()) {
+    try {
+      const r = await fsPick({ mode: "file", ext: ["csv", "txt"], title: kind === "stock" ? "Wybierz plik stanów magazynowych Panasonic (CSV)" : "Wybierz plik CSV Panasonic (Feeder Setup)", start: dir, key: "pa:" + kind });
+      if (!r) return;
+      const dt = new DataTransfer(); dt.items.add(r.file); inp.files = dt.files; inp.dispatchEvent(new Event("change")); return;
+    } catch (e) { toast("Nie udało się wczytać pliku: " + e.message, "err"); return; }
+  }
+  if (srv.on && dir) {
+    try {
+      const r = await fetch("/api/pickfile?dir=" + encodeURIComponent(dir) + "&title=" + encodeURIComponent(kind === "stock" ? "Wybierz plik stanów magazynowych Panasonic (CSV)" : "Wybierz plik CSV Panasonic (Feeder Setup)"), { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json(); if (j.cancel) return; if (j.error) throw new Error(j.error);
+        const bin = atob(j.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        const dt = new DataTransfer(); dt.items.add(new File([u], j.name)); inp.files = dt.files; inp.dispatchEvent(new Event("change")); return;
+      }
+    } catch (e) { toast("Nie udało się otworzyć folderu: " + e.message + " – otwieram zwykłe okno", "warn"); }
+  }
+  inp.value = ""; inp.click();
+}
+async function importCsvFile(f) {
+  try {
+    const t = await readFileText(f);
+    const job = parseFeeder(t, f.name);
+    if (S.job && !await confirmBox("Wczytać nowy plik?", "Obecny plik (<b>" + esc(S.job.file) + "</b>) zostanie zastąpiony.", "Wczytaj")) return;
+    const keep = {}; job.products.forEach(p => { const k = prodKey(p); keep[k] = S.ord[k] || { nr: "", qty: "" }; });
+    S.job = job; S.ord = keep; S.tab = "import";
+    saveLocal(true); render();
+    const miss = job.products.filter(p => !uwOf(p));
+    toast("Wczytano " + job.file + ": " + job.rows.length + " elementów, " + job.products.map(prodShow).join(", ") + (miss.length ? " · brak w Uwagi_Product: " + miss.map(prodShow).join(", ") : ""), miss.length ? "warn" : "ok", { duration: 8000 });
+    plog("import", "Wczytano CSV " + job.file + " (" + job.recipe + ", " + job.products.map(prodShow).join(", ") + ")");
+  } catch (e) { toast(e.message, "err", { duration: 9000 }); }
+}
+$("#fileCsv").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) importCsvFile(f); };
+
+/* ---------- lista NPM / stół ---------- */
+// pasek nad arkuszem – jak w Zbrojeniu JUKI
+function toolsHTML() {
+  const f = S.flt, miss = S.job ? S.job.products.filter(prodMissing) : [];
+  let h = '<div class="sheet-tools">';
+  h += '<button class="tgl' + (S.cfg.hideEmpty ? " on" : "") + '" data-act="zero" title="Ukryj puste sloty (Part 0)">0 Ukryj puste</button>';
+  h += '<button class="tgl' + (f.short ? " on" : "") + '" data-act="short" title="Pokaż tylko elementy, których brakuje w magazynie (QTY.Rem < 0 albo brak stanu)">⚠ Tylko braki</button>';
+  const seg = (lab, key, opts) => '<span class="fseg" title="' + esc(lab) + '"><b>' + esc(lab) + '</b>' + opts.map(o => '<button class="' + ((f[key] || 0) === o[0] ? "on" : "") + '" data-fk="' + key + '" data-fv="' + o[0] + '">' + esc(o[1]) + '</button>').join("") + '</span>';
+  h += seg("NPM", "npm", [[0, "Wszystkie"], [1, "NPM-1"], [2, "NPM-2"]]);
+  h += seg("Side", "side", [[0, "Oba"], [1, "1"], [2, "2"]]);
+  h += seg("SubSlot", "sub", [[0, "L i R"], ["L", "L"], ["R", "R"]]);
+  h += '<input class="search" data-act="q" style="width:230px" placeholder="Filtruj: element, slot, supply…" value="' + esc(f.q) + '">';
+  if (f.short || f.q || f.npm || f.side || f.sub) h += '<button class="btn sm" data-act="clrFilt">Wyczyść filtry</button>';
+  h += '<span class="zoombox" title="Powiększenie arkusza (Ctrl + kółko myszy)"><button data-act="zOut" title="Pomniejsz">−</button><span class="zv" data-act="zFit" title="Kliknij – dopasuj do szerokości okna">' + Math.round(zoomVal() * 100) + '%</span><button data-act="zIn" title="Powiększ">+</button></span>';
+  h += '<span class="sp"></span><span class="st-right">';   // przyciski po prawej stronie, DRUKUJ na samym końcu (jak w JUKI)
+  h += '<button class="btn sm" data-act="pick" title="Wczytaj plik CSV (Feeder Setup)">📄 CSV</button>';
+  h += '<button class="btn sm" data-act="stock" title="Wczytaj stany magazynowe (CSV)">📦 Stany</button>';
+  h += '<button class="btn sm" data-act="uwagi" title="Uwagi_Product – wklej z Excela">📋 Uwagi_Product</button>';
+  h += '<button class="btn sm" data-act="notes" title="Wpisz uwagi produktów">✎ Wpisz uwagi</button>';
+  if (miss.length) h += '<button class="btn sm" data-act="fill" style="border-color:var(--red);color:var(--red)" title="Brakuje produktu w Uwagi_Product, PCB, SITA, OBWODU albo szerokości transportu – kliknij, aby uzupełnić">⚠ Uzupełnij ' + miss.length + '</button>';
+  h += '<button class="btn sm danger" data-act="clrOrd" title="Wyczyść wpisane zlecenia i ilości">🧹 Wyczyść</button>';
+  h += '<button class="btn sm" data-act="preview">👁 Podgląd</button>';
+  h += '<button class="btn sm" data-act="pdf">PDF</button>';
+  h += '<button class="btn sm primary" data-act="print" style="min-width:120px;font-weight:800">🖨 DRUKUJ</button>';
+  return h + '</span></div>';
+}
+// powiększenie arkuszy (zapamiętane na tym komputerze); CSS zoom – tekst zostaje ostry
+const ZOOMS = [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4, 1.6, 1.8, 2];
+const zoomVal = () => Math.min(2, Math.max(0.4, Number(S.zoom) || 1));
+function setZoom(z) {
+  S.zoom = Math.round(Math.min(2, Math.max(0.4, z)) * 100) / 100; saveLocal();
+  $$(".pa-desk .pa-paper").forEach(p => { p.style.zoom = S.zoom; });
+  const zv = $(".zoombox .zv"); if (zv) zv.textContent = Math.round(S.zoom * 100) + "%";
+}
+function zoomStep(dir) { const z = zoomVal(); const n = dir > 0 ? ZOOMS.find(x => x > z + 0.001) : ZOOMS.slice().reverse().find(x => x < z - 0.001); setZoom(n || z); }
+function zoomFit() { const d = $(".pa-desk"); if (!d) return; setZoom(Math.floor((d.clientWidth - 40) / 1536 * 100) / 100); }
+const visLists = () => LISTS.filter(L => (!S.flt.npm || L.m === S.flt.npm) && (!S.flt.side || L.t === S.flt.side));
+// odświeżenie arkuszy po zmianie ilości (QTY_PCB, QTY.n, SUM…) – kursor zostaje w polu, w którym właśnie piszesz
+function refreshPapers() {
+  const ae = document.activeElement, pp = ae && ae.closest ? ae.closest(".pa-paper") : null, inPaper = pp && ae.tagName === "INPUT";
+  const sel = inPaper ? (ae.dataset.nr != null ? '[data-nr="' + ae.dataset.nr + '"]' : ae.dataset.qty != null ? '[data-qty="' + ae.dataset.qty + '"]' : "") : "", pos = inPaper ? ae.selectionStart : 0, pe = inPaper ? ae.selectionEnd : 0, dir = inPaper ? ae.selectionDirection : "none", lid = inPaper ? pp.dataset.l : "";
+  $$(".pa-desk .pa-paper[data-l]").forEach(p => { const L = LISTS.find(x => x.id === p.dataset.l); if (!L) return; p.innerHTML = sheetHTML(L); bindProds(p); });
+  if (sel) { const n = $('.pa-paper[data-l="' + lid + '"] ' + sel); if (n) { n.focus(); try { n.setSelectionRange(pos, pe, dir); } catch (e) {} } }   // zaznaczenie zostaje (np. Tab zaznacza całą ilość)
+}
+function renderSheets() {
+  const lists = visLists(), z = zoomVal();
+  let h = '<section class="view">' + toolsHTML();
+  h += '<div class="pa-desk multi">' + (lists.length ? lists.map(L => '<div class="pa-lhead">' + esc(listName(L)) + ' · ' + listRows(L).length + ' poz.</div><div class="pa-paper" data-l="' + L.id + '" style="zoom:' + z + '">' + sheetHTML(L) + '</div>').join("") : '<div class="empty">Brak list dla wybranych filtrów NPM / Side.</div>') + '</div>';
+  h += '</section>';
+  const sc = $("#main").scrollTop;
+  $("#main").innerHTML = h;
+  $("#main").scrollTop = sc;
+  $$(".pa-desk .pa-paper").forEach(p => bindProds(p));
+  const v = $("#main .view");
+  v.addEventListener("click", async e => {
+    const fb = e.target.closest("[data-fk]");
+    if (fb && !fb.closest(".pa-paper")) { const k = fb.dataset.fk, raw = fb.dataset.fv, val = k === "sub" ? (raw === "0" ? "" : raw) : +raw; S.flt[k] = val; saveLocal(); render(); return; }
+    const b = e.target.closest("[data-act]"); if (!b || b.tagName === "INPUT" || !v.contains(b) || b.closest(".pa-paper")) return;
+    const a = b.dataset.act;
+    if (a === "zero") { S.cfg.hideEmpty = !S.cfg.hideEmpty; saveLocal(); render(); }
+    else if (a === "short") { S.flt.short = !S.flt.short; saveLocal(); render(); }
+    else if (a === "clrFilt") { Object.assign(S.flt, { short: false, q: "", npm: 0, side: 0, sub: "" }); saveLocal(); render(); }
+    else if (a === "zIn") zoomStep(1);
+    else if (a === "zOut") zoomStep(-1);
+    else if (a === "zFit") zoomFit();
+    else if (a === "pick") pickPa("csv");
+    else if (a === "stock") pickPa("stock");
+    else if (a === "uwagi") pasteUwagi();
+    else if (a === "notes") pickNote();
+    else if (a === "fill") { const p = S.job.products.find(prodMissing); if (p) editUwagi(prodShow(p)); }
+    else if (a === "clrOrd") { if (!await confirmBox("Wyczyścić zlecenia?", "Wpisane numery zleceń i ilości wszystkich produktów zostaną usunięte z tego komputera.", "Wyczyść", true)) return; S.ord = {}; saveLocal(true); render(); }
+    else if (a === "preview") openPreview();
+    else if (a === "pdf") savePdf();
+    else if (a === "print") openPrint();
+  });
+  const q = $('[data-act="q"]', v); q.oninput = () => { S.flt.q = q.value; saveLocal(); clearTimeout(q._t); q._t = setTimeout(refreshPapers, 160); };
+  const desk = $(".pa-desk", v); desk.addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); zoomStep(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+}
+function delNote(product) {
+  const k = prodKey(product), u = SH.uwagi[k]; if (!u || !String(u.uwagi || "").trim()) { toast("Produkt " + prodShow(product) + " nie ma uwag", "info"); return; }
+  confirmBox("Usunąć uwagi?", "Uwagi produktu <b>" + esc(prodShow(product)) + "</b> zostaną usunięte z Uwagi_Product (dla wszystkich komputerów). Pozostałe dane produktu zostają.", "Usuń uwagi", true).then(async ok => {
+    if (!ok) return;
+    try { await mutateShared(sh => { if (sh.uwagi[k]) sh.uwagi[k] = Object.assign({}, sh.uwagi[k], { uwagi: "", at: new Date().toISOString(), pc: srv.pc }); }); }
+    catch (e) { toast("Nie usunięto: " + e.message, "err"); return; }
+    toast("Usunięto uwagi " + prodShow(product), "ok"); plog("uwagi", "Usunięto uwagi produktu " + prodShow(product)); render();
+  });
+}
+function pickNote() {
+  if (!S.job) return;
+  if (S.job.products.length === 1) return editNote(S.job.products[0]);
+  const md = modal('<div class="mh"><h3>Wpisz uwagi – wybierz produkt</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb"><div class="pa-sel">' +
+    S.job.products.map(p => '<button class="chk" data-np="' + esc(prodShow(p)) + '"><b>' + esc(prodShow(p)) + '</b></button>').join("") + '</div></div>');
+  $$("[data-np]", md.el).forEach(b => b.onclick = () => { md.close(); editNote(b.dataset.np); });
+}
+function previewHTML(ids) { return '<div class="pv-wrap" style="background:#666;padding:16px;display:grid;gap:16px;justify-items:center">' + ids.map(id => '<div style="background:#fff;width:1100px;padding:10px"><div style="zoom:' + (1080 / 1500).toFixed(4) + ';width:1500px">' + sheetHTML(LISTS.find(L => L.id === id), true) + '</div></div>').join("") + '</div>'; }
+function openPreview() {
+  if (!S.job) return;
+  const ids = LISTS.map(L => L.id);
+  modal('<div class="mh"><h3>Podgląd wydruku · A4 poziomo · ' + ids.length + ' listy</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb">' + previewHTML(ids) + '</div><div class="mf"><span class="sp"></span><button class="btn" data-x>Zamknij</button><button class="btn primary" data-pp>🖨 DRUKUJ…</button></div>', true);
+  const b = $("[data-pp]"); if (b) b.onclick = () => { b.closest(".overlay").remove(); openPrint(); };
+}
+async function savePdf() {
+  if (!S.job) return;
+  if (!srv.on) { toast("PDF zapisuje program ZleceniaSMT.exe", "info"); return; }
+  const ids = LISTS.map(L => L.id), name = ("Zbrojenie_Panasonic_" + (S.job.recipe || S.job.file) + "_" + stamp().slice(0, 10)).replace(/[^\w\-. ]+/g, "_") + ".pdf";
+  const doc = '<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><title>Zbrojenie Panasonic</title><style>' + $("#paCss").textContent + PRINT_CSS + '</style></head><body>' + buildPrintPages(ids) + '</body></html>';
+  const t = toast("Tworzę PDF…", "info", { duration: 60000 });
+  try {
+    const r = await fetch("/api/pdf", { method: "POST", headers: { "Content-Type": "text/html; charset=utf-8" }, body: doc });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || "HTTP " + r.status); }
+    if (fsT()) { const blob = await r.blob(); t.remove(); const p = await fsSaveBlob(blob, name, "pa:pdf"); if (p) toast("Zapisano PDF: " + p, "ok", { duration: 12000, action: "Pokaż w folderze", onAction: () => fetch("/api/openfolder?what=path&file=" + encodeURIComponent(p)) }); return; }
+    const sres = await fetch("/api/savedl?name=" + encodeURIComponent(name), { method: "POST", body: await r.blob() });
+    const j = await sres.json(); if (!sres.ok || !j.path) throw new Error(j.error || "zapis pliku");
+    t.remove(); toast("Zapisano PDF: " + j.path, "ok", { duration: 12000, action: "Pokaż w folderze", onAction: () => fetch("/api/openfolder?what=path&file=" + encodeURIComponent(j.path)) });
+  } catch (e) { t.remove(); toast("Nie udało się zapisać PDF: " + e.message, "err", { duration: 9000 }); }
+}
+
+/* ---------- drukowanie (jak „PODGLĄD 4x i DRUK” w Excelu) + wysłanie zleceń ---------- */
+function orderLines() {
+  const out = [], bad = [];
+  S.job.products.forEach(p => {
+    const o = ordOf(p);
+    const list = multiOf(o) ? o.multi.map(x => ({ nr: x.nr, qty: x.qty })) : [{ nr: o.nr, qty: o.qty }];
+    list.forEach(x => {
+      const q = qtySum(x.qty), d = nrDigits(x.nr);
+      if (!d && !String(x.qty || "").trim()) return;
+      if (d.length !== NR_DIG || !(q > 0)) { bad.push(prodShow(p) + ": " + (d.length !== NR_DIG ? "numer zlecenia musi mieć M i " + NR_DIG + " cyfr" : "brak ilości")); return; }
+      out.push({ psmd: prodShow(p), nr: "M" + d, qty: q });
+    });
+  });
+  return { out: out, bad: bad };
+}
+function openPrint() {
+  if (!S.job) return;
+  const avail = listsWithRows(), sel = new Set(S.prn.lists && S.prn.lists.length ? S.prn.lists.filter(id => avail.some(L => L.id === id)) : avail.map(L => L.id));
+  if (!sel.size) avail.forEach(L => sel.add(L.id));
+  const ol = orderLines();
+  const md = modal('<div class="mh"><h3>🖨 Drukuj listy</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb">' +
+    '<div class="help" style="margin-bottom:8px">Listy do wydruku (kolejność jak w Excelu: 1/1, 1/2, 2/1, 2/2 – każda lista na osobnej kartce A4 poziomo):</div><div class="pa-sel">' +
+    avail.map(L => '<label class="chk"><input type="checkbox" data-l="' + L.id + '"' + (sel.has(L.id) ? " checked" : "") + '><span class="t"><b>' + esc(listName(L)) + '</b><br><small>' + listRows(L).length + ' pozycji</small></span></label>').join("") + '</div>' +
+    '<div style="margin-top:14px">' + (ol.out.length ? '<div class="msg info">Do Zlecenia SMT Panasonic: ' + ol.out.map(x => '<b>' + esc(x.nr) + '</b> (' + esc(x.psmd) + ', ' + fmtI(x.qty) + ' szt.)').join(", ") + '</div>' : '<div class="msg warn">Brak numeru zlecenia i ilości – wydruk bez wysyłania zleceń.</div>') +
+    (ol.bad.length ? '<div class="msg err">Popraw: ' + ol.bad.map(esc).join("; ") + '</div>' : "") + '</div></div>' +
+    '<div class="mf"><button class="btn" data-x>Anuluj</button>' + (ol.out.length ? '<button class="btn" data-sendonly>Tylko wyślij</button>' : "") + '<button class="btn" data-only>Tylko drukuj</button><button class="btn print" data-go>' + (ol.out.length ? "DRUKUJ (drukuj i wyślij)" : "DRUKUJ") + '</button></div>');
+  const lists = () => $$("[data-l]", md.el).filter(x => x.checked).map(x => x.dataset.l);
+  const run = async (send, print) => {
+    if (ol.bad.length && send) { toast("Popraw numer zlecenia / ilość: " + ol.bad.join("; "), "err", { duration: 8000 }); return; }
+    const ids = lists();
+    if (print && !ids.length) { toast("Zaznacz co najmniej jedną listę", "warn"); return; }
+    S.prn.lists = ids; saveLocal();
+    md.close();
+    if (send && ol.out.length) { if (!await sendOrders(ol.out)) return; }
+    if (print && await printLists(ids)) await recordUsage();   // zużycie tylko przy wydruku (nie przy „Tylko wyślij”)
+  };
+  $("[data-go]", md.el).onclick = () => run(S.prn.send !== false, true);
+  $("[data-only]", md.el).onclick = () => run(false, true);
+  const so = $("[data-sendonly]", md.el); if (so) so.onclick = () => run(true, false);
+}
+async function sendOrders(list) {
+  const ts = stamp();
+  // job (grupa) w Zlecenia SMT Panasonic: numery produktów z tego wydruku; uwagi z Uwagi_Product jako uwaga automatyczna
+  const jobName = Array.from(new Set(list.map(x => x.psmd.replace(/^PSMD\s*[-_]?\s*/i, "")))).join(", ");
+  const note = ps => { const u = uwOf(ps); return u && u.uwagi && u.uwagi !== "***" ? String(u.uwagi).replace(/[\r\n\t]+/g, " ").replace(/,/g, ";").trim() : ""; };
+  const body = (jobName ? "JOB=" + jobName + "\r\n" : "") + list.map(x => { const n = note(x.psmd); return "ZLECENIE=" + x.psmd + "\t" + ts + ", " + x.nr + ", " + x.qty + " szt" + (n ? ", " + n : ""); }).join("\r\n");
+  try {
+    if (srv.on) {
+      const r = await fetch("/api/inbox/send?line=pana", { method: "POST", headers: { "Content-Type": "text/plain; charset=utf-8" }, body: body });
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || ("HTTP " + r.status)); }
+    } else throw new Error("wysyłanie działa w programie ZleceniaSMT.exe");
+    await mutateShared(sh => { list.forEach(x => sh.sent.push({ at: new Date().toISOString(), pc: srv.pc, psmd: x.psmd, nr: x.nr, qty: x.qty, file: S.job ? S.job.file : "" })); if (sh.sent.length > 1000) sh.sent = sh.sent.slice(-1000); }).catch(() => {});
+    toast("Wysłano do Zlecenia SMT Panasonic: " + list.map(x => x.nr + " (" + x.psmd + ", " + x.qty + " szt.)").join(", "), "ok", { duration: 8000 });
+    return true;
+  } catch (e) { toast("Nie udało się wysłać zleceń: " + e.message + " – nic nie wydrukowano", "err", { duration: 10000 }); return false; }
+}
+const PRINT_CSS = '@page{size:A4 landscape;margin:5mm}html,body{background:#fff!important;margin:0!important}.pa-page{page-break-after:always;break-after:page;background:#fff}.pa-page:last-child{page-break-after:auto;break-after:auto}.pa-page tr{break-inside:avoid;page-break-inside:avoid}.pa-page thead{display:table-header-group}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}';
+function buildPrintPages(ids) {
+  // każda lista od nowej kartki A4 poziomo: arkusz 1500 px dopasowany do szerokości kartki; długa lista ciągnie się na kolejnych kartkach (bez zmniejszania)
+  const pageW = (297 - 10) / 25.4 * 96 - 4, pageH = ((210 - 10) / 25.4 * 96) * 0.94;
+  const box = document.createElement("div"); box.style.cssText = "position:absolute;left:-30000px;top:0;width:1500px;background:#fff"; document.body.appendChild(box);
+  const pages = ids.map(id => { const L = LISTS.find(x => x.id === id); box.innerHTML = sheetHTML(L, true); const k = Math.min(1, pageW / 1500); /* v1.15.6: zawsze pełna szerokość kartki – co się nie mieści, przechodzi na kolejną kartkę */ return '<div class="pa-page"><div style="zoom:' + k.toFixed(4) + ';width:1500px">' + box.innerHTML + '</div></div>'; });
+  box.remove();
+  return pages.join("");
+}
+let printSeq = 0; const printWait = {};
+if (WV) WV.addEventListener("message", e => { const m = String(e.data || ""); if (!m.startsWith("printed:pa")) return; const p = m.slice(8).split(":"), id = p[0], r = p.slice(1).join(":"); if (printWait[id]) { printWait[id](r); delete printWait[id]; } });
+// cichy wydruk: strona trafia na chwilę do ukrytego obszaru głównego okna, program drukuje ją na wybranej drukarce (PrintAsync)
+function silentPrint(html) {
+  const P = window.parent, d = P.document;
+  let host = d.getElementById("paPrintArea");
+  if (!host) {
+    host = d.createElement("div"); host.id = "paPrintArea"; d.body.appendChild(host); host.attachShadow({ mode: "open" });
+    const st = d.createElement("style"); st.id = "paPrintBase";
+    st.textContent = "#paPrintArea{display:none}@media print{body.pa-printing>*:not(#paPrintArea){display:none!important}body.pa-printing #paPrintArea{display:block!important}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body.pa-printing{display:block!important;margin:0!important}@page{size:A4 landscape;margin:5mm}}";
+    d.head.appendChild(st);
+  }
+  host.shadowRoot.innerHTML = '<style>:host{all:initial;display:block;color:#000;background:#fff}' + $("#paCss").textContent + PRINT_CSS.replace(/@page\{[^}]*\}/, "") + '</style>' + html;
+  d.body.classList.add("pa-printing");
+  return new Promise(res => {
+    const id = "pa" + (++printSeq);
+    const t = setTimeout(() => { delete printWait[id]; res("err:Brak odpowiedzi drukarki (2 min)"); }, 120000);
+    printWait[id] = r => { clearTimeout(t); res(r); };
+    WV.postMessage("print|id=" + id + "|printer=" + encodeURIComponent(S.prn.printer || "") + "|copies=" + (S.prn.copies || 1) + "|orient=landscape|ml=5|mt=5|mr=5|mb=5");
+  }).finally(() => { d.body.classList.remove("pa-printing"); host.shadowRoot.innerHTML = ""; });
+}
+async function printLists(ids) {
+  const html = buildPrintPages(ids);
+  if (S.prn.silent && WV && EMBED) {
+    const t = toast("Drukuję " + ids.length + " " + plural(ids.length, "listę", "listy", "list") + " na " + (S.prn.printer || "domyślnej drukarce") + "…", "info", { duration: 120000 });
+    const r = await silentPrint(html); t.remove();
+    if (r !== "ok") { toast("Nie wydrukowano: " + r.replace(/^err:/, ""), "err", { duration: 9000 }); return false; }
+    toast("Wydrukowano " + ids.length + " " + plural(ids.length, "listę", "listy", "list"), "ok");
+  } else {
+    const area = $("#printArea");
+    $("#pageCss").textContent = "@media print{" + PRINT_CSS + "}";
+    area.innerHTML = html;
+    await sleep(120);
+    try { window.print(); } catch (e) { toast("Drukowanie nie powiodło się: " + e.message, "err"); }
+    area.innerHTML = "";
+  }
+  plog("druk", "Wydrukowano " + ids.length + " " + plural(ids.length, "listę", "listy", "list") + " (" + (S.job.recipe || S.job.file) + ")");
+  return true;
+}
+
+/* ---------- Ustawienia (jak w Zbrojeniu JUKI) ---------- */
+let printers = null;
+async function loadPrinters() {
+  if (printers || !srv.on) return printers || { default: "", list: [] };
+  try { printers = await (await fetch("/api/printers", { cache: "no-store" })).json(); } catch (e) { printers = null; }
+  if (!printers || !Array.isArray(printers.list)) printers = { default: "", list: [] };
+  return printers;
+}
+async function renderSettings() {
+  await loadPrinters();
+  const o = S.prn, pl = printers || { default: "", list: [] }, sent = (SH.sent || []).slice(-30).reverse();
+  let h = '<section class="view"><div class="grid">';
+  h += '<div class="card"><h3><span class="num">🖨</span>Drukowanie</h3><div class="sub">Ustawienia tego komputera. Każda lista drukuje się na osobnej kartce A4 poziomo (jak w Excelu).</div>' +
+    '<label class="fld"><span>Drukarka</span><select id="psPrinter" class="search" style="width:100%;height:40px"><option value="">Domyślna drukarka Windows' + (pl.default ? " (" + esc(pl.default) + ")" : "") + '</option>' + pl.list.map(n => '<option' + (n === o.printer ? " selected" : "") + '>' + esc(n) + '</option>').join("") + '</select></label>' +
+    '<label class="fld"><span>Kopie</span><input id="psCopies" type="number" min="1" max="20" value="' + (o.copies || 1) + '" style="max-width:120px"></label>' +
+    '<label class="chk"><input type="checkbox" id="psSilent"' + (o.silent ? " checked" : "") + (WV ? "" : " disabled") + '><span class="t"><b>Drukuj od razu na wybranej drukarce (bez okna drukowania)</b><br><small>' + (WV ? "Wyłączone – przy każdym wydruku otwiera się okno drukowania Windows." : "Działa w programie ZleceniaSMT.exe.") + '</small></span></label>' +
+    '<label class="chk"><input type="checkbox" id="psSend"' + (o.send !== false ? " checked" : "") + '><span class="t"><b>DRUKUJ wysyła zlecenia do Zlecenia SMT Panasonic</b><br><small>Wyłączone – przycisk DRUKUJ tylko drukuje (wysyłać można przyciskiem „Tylko wyślij”).</small></span></label></div>';
+  h += '<div class="card"><h3><span class="num">≡</span>Listy</h3><div class="sub">Wspólne dla tego komputera.</div>' +
+    '<label class="chk"><input type="checkbox" id="psHide"' + (S.cfg.hideEmpty ? " checked" : "") + '><span class="t"><b>Ukryj puste sloty (Part 0)</b><br><small>Wyłączone (jak wydruk z Excela) – puste sloty są na liście z „0” w kolumnie Part.</small></span></label>' +
+    '<div class="help" style="margin-top:10px">Plik CSV: <b>' + esc(S.job ? S.job.file : "brak") + '</b>' + (S.job && S.job.v !== 2 ? ' · <span style="color:var(--red)">wczytany starszą wersją – wczytaj go ponownie, aby były puste sloty</span>' : "") + '<br>Stany: <b>' + esc(ST.file || "brak") + '</b>' + (ST.at ? " · " + esc(dtPL(ST.at)) : "") + '<br>Uwagi_Product: <b>' + Object.keys(SH.uwagi).length + '</b> produktów</div></div>';
+  h += '<div class="card"><h3><span class="num">📋</span>Uwagi_Product – wklej z Excela</h3><div class="sub">Zaznacz w arkuszu Uwagi_Product (plik FEEDER_SET_PANASONIC) kolumny A–L, skopiuj (Ctrl+C) i wklej tutaj. Produkty zostaną dodane / zaktualizowane po PRODUCT albo cała tabela zastąpiona. Wspólne dla wszystkich komputerów.</div><button class="btn primary" id="psPaste">📋 Wklej z Excela…</button><div class="help" style="margin-top:8px">Teraz w tabeli: <b>' + Object.keys(SH.uwagi).length + '</b> produktów.</div></div>';
+  const P = S.paths || {}, pathRow = (k, lab, hint) => '<label class="fld"><span>' + lab + '</span><div style="display:flex;gap:6px"><input id="path_' + k + '" value="' + esc(P[k] || "") + '" placeholder="' + hint + '" spellcheck="false" style="flex:1">' +
+    (srv.on ? '<button class="btn" data-pathpick="' + k + '" title="Wybierz folder">📁 Wybierz…</button>' : "") + '<button class="btn" data-pathclr="' + k + '" title="Wyczyść – zwykłe okno wyboru pliku">✕</button></div></label>';
+  h += '<div class="card"><h3><span class="num">📁</span>Foldery plików</h3><div class="sub">Po kliknięciu <b>Import CSV</b> albo <b>Import stanów</b> okno wyboru pliku otworzy się zawsze w tym folderze (jak w Zbrojeniu JUKI). Ustawienie dotyczy tylko tego komputera. Puste pole – zwykłe okno (ostatnio używany folder).</div>' +
+    pathRow("csv", "Folder z plikami CSV Panasonic (Feeder Setup)", "np. \\\\serwer\\SMT\\Panasonic\\CSV") + pathRow("stock", "Folder ze stanami magazynowymi (CSV)", "np. \\\\serwer\\Magazyn\\Stany") + '</div>';
+  const single = !!(SH.cfg && SH.cfg.singlePc);
+  h += '<div class="card"><h3><span class="num">🖥</span>Praca na jednym komputerze</h3><div class="sub">Ustawienie wspólne dla wszystkich komputerów.</div>' +
+    '<label class="chk"><input type="checkbox" id="psSingle"' + (single ? " checked" : "") + '><span class="t"><b>Zbrojenie Panasonic tylko na 1 komputerze</b><br><small>Gdy Zbrojenie Panasonic jest otwarte na innym komputerze, tutaj pokaże się komunikat z nazwą tamtego komputera (i przyciskiem „Wymuś zamknięcie na tamtym komputerze”). Zlecenia SMT i Narzędzia działają normalnie.</small></span></label></div>';
+  h += '<div class="card" style="grid-column:1/-1"><h3><span class="num">' + sent.length + '</span>Wysłane do Zlecenia SMT Panasonic</h3><div class="sub">Ostatnie zlecenia wysłane przyciskiem DRUKUJ albo Tylko wyślij (wszystkie komputery).</div>' +
+    (sent.length ? '<div class="scrollbox"><table class="list"><thead><tr><th>Kiedy</th><th>Product</th><th>Zlecenie</th><th class="r">Ilość</th><th>Komputer</th><th>Plik</th></tr></thead><tbody>' + sent.map(x => '<tr><td>' + esc(dtPL(x.at)) + '</td><td>' + esc(x.psmd) + '</td><td><b>' + esc(x.nr) + '</b></td><td class="r">' + esc(x.qty) + '</td><td>' + esc(x.pc || "") + '</td><td class="help">' + esc(x.file || "") + '</td></tr>').join("") + '</tbody></table></div>' : '<div class="empty">Brak wysłanych zleceń.</div>') + '</div>';
+  h += '</div></section>';
+  $("#main").innerHTML = h;
+  $("#psPrinter").onchange = e => { S.prn.printer = e.target.value; saveLocal(); toast("Drukarka: " + (e.target.value || "domyślna Windows"), "ok", { duration: 2000 }); };
+  $("#psCopies").onchange = e => { const n = Math.min(20, Math.max(1, parseInt(e.target.value, 10) || 1)); e.target.value = n; S.prn.copies = n; saveLocal(); };
+  $("#psSilent").onchange = e => { S.prn.silent = e.target.checked; saveLocal(); };
+  $("#psSend").onchange = e => { S.prn.send = e.target.checked; saveLocal(); };
+  $("#psPaste").onclick = pasteUwagi;
+  $("#psHide").onchange = e => { S.cfg.hideEmpty = e.target.checked; saveLocal(); render(); };
+  const savePath = (k, v) => { S.paths = Object.assign({}, S.paths || {}, { [k]: String(v || "").trim() }); saveLocal(); toast(v ? "Folder zapisany" : "Folder wyczyszczony – zwykłe okno wyboru pliku", "ok", { duration: 1600 }); };
+  ["csv", "stock"].forEach(k => { const i = $("#path_" + k); i.onchange = () => savePath(k, i.value); });
+  $$("[data-pathpick]").forEach(b => b.onclick = async () => {
+    const k = b.dataset.pathpick;
+    const ttl = k === "csv" ? "Wybierz folder z plikami CSV Panasonic" : "Wybierz folder ze stanami magazynowymi";
+    if (fsT()) { const r = await fsPick({ mode: "folder", title: ttl, start: (S.paths || {})[k] || "", key: "padir:" + k }); if (r) { $("#path_" + k).value = r.path; savePath(k, r.path); } return; }
+    try { const j = await fetch("/api/pickfolder?start=" + encodeURIComponent((S.paths || {})[k] || "") + "&title=" + encodeURIComponent(ttl), { cache: "no-store" }).then(r => r.json());
+      if (j.path) { $("#path_" + k).value = j.path; savePath(k, j.path); } } catch (e) { toast("Nie udało się otworzyć okna wyboru folderu", "err"); }
+  });
+  $$("[data-pathclr]").forEach(b => b.onclick = () => { const k = b.dataset.pathclr; $("#path_" + k).value = ""; savePath(k, ""); });
+  $("#psSingle").onchange = async e => {
+    const on = e.target.checked;
+    try { await mutateShared(sh => { sh.cfg = Object.assign({}, sh.cfg || {}, { singlePc: on }); }); toast(on ? "Zbrojenie Panasonic będzie działać tylko na 1 komputerze naraz" : "Zbrojenie Panasonic może być otwarte na kilku komputerach", "ok"); plog("ustawienia", (on ? "Włączono" : "Wyłączono") + " tryb „Zbrojenie Panasonic tylko na 1 komputerze”"); }
+    catch (er) { toast("Nie zapisano: " + er.message, "err"); e.target.checked = !on; }
+  };
+}
+
+/* ---------- Stany magazynowe (osobny import dla Panasonic) ---------- */
+let stockQ = "";
+function renderStock() {
+  let h = '<section class="view"><div class="grid">';
+  h += '<div class="card"><h3><span class="num">' + (ST.n || 0) + '</span>Stany magazynowe Panasonic</h3><div class="sub">Plik CSV ze stanami (SYMBOL;ILOSC;OPIS) – osobny import, niezależny od Zbrojenia JUKI. Stany są wspólne dla wszystkich komputerów.</div>' +
+    '<div class="drop"><div class="ic">📦</div><div class="tx"><b>' + (ST.file ? esc(ST.file) : "Brak stanów") + '</b><small>' + (ST.at ? "wczytano " + esc(dtPL(ST.at)) + (ST.pc ? " · " + esc(ST.pc) : "") + " · " + fmtI(ST.n) + " pozycji" : "") + '</small></div><button class="btn primary lg" id="stockPick">📦 Import stanów</button></div></div>';
+  // zużycie z wydrukowanych projektów – do odjęcia od stanu (jak w Zbrojeniu JUKI)
+  const us = USE.list.slice().reverse().slice(0, 40), sel = S.useSel || {}, nSel = us.filter(u => sel[u.id]).length;
+  h += '<div class="card" style="grid-column:1/-1"><h3><span class="num">−</span>Odejmij zużycie z wydrukowanych projektów <span class="help" style="margin-left:8px">' + (nSel ? "wybrano " + nSel + " – stany pomniejszone" : "nic nie wybrano – stany jak w pliku") + '</span></h3>' +
+    '<div class="sub">Po każdym DRUKUJ (i Tylko drukuj) zapisuje się, ile materiałów zużył projekt (kolumna SUM ze wszystkich list). Zaznacz projekty wydrukowane po wczytaniu stanów – ich zużycie zostanie odjęte od stanu (QTY, QTY.Rem i braki), żeby przygotować kolejny projekt.</div>';
+  h += us.length ? '<div class="use-list">' + us.map(u => '<label class="chk use' + (sel[u.id] ? " on" : "") + '"><input type="checkbox" data-use="' + esc(u.id) + '"' + (sel[u.id] ? " checked" : "") + '><span class="t"><b>' + esc(u.name || u.file) + '</b>' +
+      ((u.orders || []).length ? ' <span class="help">· ' + u.orders.map(o => esc(o.nr) + " (" + esc(o.qty) + " szt.)").join(", ") + '</span>' : "") +
+      '<br><small>wydrukowano ' + esc(dtPL(u.at)) + (u.pc ? " · " + esc(u.pc) : "") + ' · ' + u.items.length + ' ' + plural(u.items.length, "element", "elementy", "elementów") + ' · ' + fmtI(u.items.reduce((a, x) => a + x.q, 0)) + ' szt. · ' + esc(u.file || "") + '</small></span>' +
+      '<button class="btn sm" data-useshow="' + esc(u.id) + '" title="Pokaż listę materiałów">Lista</button><button class="btn sm danger" data-usedel="' + esc(u.id) + '" title="Usuń z listy">✕</button></label>').join("") + '</div>' +
+      (nSel ? '<div style="margin-top:8px"><button class="btn sm" id="useNone">Odznacz wszystkie</button></div>' : "")
+    : '<div class="empty">Jeszcze nic nie wydrukowano – zużycie zapisze się po pierwszym DRUKUJ.</div>';
+  h += '</div>';
+  // materiały bieżącego projektu i obok – tylko braki
+  const pl = S.job ? projectItems() : [], stOk = !!ST.n;
+  const rowsOf = list => list.map(x => { const b = stockBase(x.n), m = stockOf(x.n), d = m == null ? null : m - x.q, used = usedMap.get(symKey(x.n)) || 0;
+    return '<tr><td><b>' + esc(x.n) + '</b></td><td class="help">' + esc(x.lists) + '</td><td class="r">' + fmtI(x.q) + '</td><td class="r' + (m == null ? " red-t" : "") + '"' + (used && b != null ? ' title="Stan z pliku ' + fmtI(b) + ' − zużyte ' + fmtI(used) + '"' : "") + '>' + (m == null ? "#N/D" : fmtI(m) + (used ? " *" : "")) + '</td><td class="r' + (d != null && d < 0 ? " red-t" : "") + '"><b>' + (d == null ? "" : fmtI(d)) + '</b></td></tr>'; }).join("");
+  const table = list => '<div class="scrollbox" style="max-height:420px"><table class="list"><thead><tr><th>Part</th><th>Lista</th><th class="r">Potrzeba (SUM)</th><th class="r">MAG</th><th class="r">Różnica</th></tr></thead><tbody>' + rowsOf(list) + '</tbody></table></div>';
+  const isShort = x => { const m = stockOf(x.n); return m == null || m < x.q; }, sh = pl.filter(isShort);
+  h += '<div class="job-pair">';
+  h += '<div class="card"><h3><span class="num">' + pl.length + '</span>Materiały bieżącego projektu</h3><div class="sub">' + (S.job ? esc(S.job.file) + " – potrzebna ilość (SUM z 4 list, wg wpisanych ilości) i stan w magazynie (MAG)" : "Wczytaj plik CSV") + '</div>';
+  if (S.job) h += !stOk ? '<div class="empty">Wczytaj stany, aby porównać.</div>' : table(pl);
+  h += '</div><div class="card"><h3><span class="num' + (sh.length ? " red" : "") + '">' + (S.job && stOk ? sh.length : 0) + '</span>Braki bieżącego projektu</h3><div class="sub">' + (S.job ? esc(S.job.file) + " – tylko elementy, których brakuje (MAG mniejszy niż potrzeba albo brak w stanach)" : "Wczytaj plik CSV") + '</div>';
+  if (S.job) h += !stOk ? '<div class="empty">Wczytaj stany, aby porównać.</div>' : sh.length ? table(sh) : '<div class="msg ok">✓ Wszystkie elementy projektu są w magazynie w wystarczającej ilości.</div>';
+  h += '</div></div>';
+  if (ST.n) h += '<div class="card" style="grid-column:1/-1"><h3>Wszystkie stany</h3><div class="pa-tools"><input class="search" id="stockQ" placeholder="Szukaj symbolu…" value="' + esc(stockQ) + '" style="width:320px"><span class="sp"></span><span class="help" id="stockCnt"></span></div><div class="scrollbox" style="max-height:520px"><table class="list"><thead><tr><th>Symbol</th><th class="r">Ilość</th><th>Opis</th></tr></thead><tbody id="stockBody"></tbody></table></div></div>';
+  h += '</div></section>';
+  $("#main").innerHTML = h;
+  $("#stockPick").onclick = () => pickPa("stock");
+  const q = $("#stockQ"); if (q) { q.oninput = () => { stockQ = q.value; stockRows(); }; stockRows(); }
+  $$("[data-use]").forEach(cb => cb.onchange = () => { S.useSel = S.useSel || {}; if (cb.checked) S.useSel[cb.dataset.use] = true; else delete S.useSel[cb.dataset.use]; saveLocal(); rebuildUsed(); render(); });
+  const un = $("#useNone"); if (un) un.onclick = () => { S.useSel = {}; saveLocal(); rebuildUsed(); render(); };
+  $$("[data-usedel]").forEach(b => b.onclick = async e => {
+    e.preventDefault(); const u = USE.list.find(x => x.id === b.dataset.usedel); if (!u) return;
+    if (!await confirmBox("Usunąć z listy?", "Usunąć zapisane zużycie <b>" + esc(u.name) + "</b> z " + esc(dtPL(u.at)) + "?", "Usuń", true)) return;
+    try { await mutateUsage(us => { us.list = us.list.filter(x => x.id !== u.id); }); if (S.useSel) delete S.useSel[u.id]; saveLocal(); rebuildUsed(); render(); } catch (er) { toast("Nie usunięto: " + er.message, "err"); }
+  });
+  $$("[data-useshow]").forEach(b => b.onclick = e => {
+    e.preventDefault(); const u = USE.list.find(x => x.id === b.dataset.useshow); if (!u) return;
+    modal('<div class="mh"><h3>Materiały: ' + esc(u.name) + '</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb"><div class="help" style="margin-bottom:8px">Wydrukowano ' + esc(dtPL(u.at)) + (u.pc ? " · " + esc(u.pc) : "") + ' · ' + esc(u.file || "") + '</div><div class="scrollbox" style="max-height:60vh"><table class="list"><thead><tr><th>Part</th><th class="r">Ilość</th></tr></thead><tbody>' +
+      u.items.map(it => '<tr><td><b>' + esc(it.n) + '</b></td><td class="r">' + fmtI(it.q) + '</td></tr>').join("") + '</tbody></table></div></div><div class="mf"><button class="btn" data-x>Zamknij</button></div>');
+  });
+}
+function stockRows() {
+  const q = symKey(stockQ), ks = Object.keys(ST.map).filter(k => !q || k.includes(q) || symKey(ST.desc[k] || "").includes(q));
+  ks.sort();
+  $("#stockBody").innerHTML = ks.slice(0, 300).map(k => '<tr><td><b>' + esc(k) + '</b></td><td class="r">' + fmtI(ST.map[k]) + '</td><td class="wrap help">' + esc(ST.desc[k] || "") + '</td></tr>').join("") || '<tr><td colspan="3" class="empty">Brak wyników</td></tr>';
+  $("#stockCnt").textContent = ks.length > 300 ? "pokazano 300 z " + fmtI(ks.length) : fmtI(ks.length) + " " + plural(ks.length, "pozycja", "pozycje", "pozycji");
+}
+function parseStock(rows) {
+  let h = -1, cS = 0, cQ = 1, cD = 2;
+  for (let r = 0; r < Math.min(15, rows.length); r++) {
+    const c = rows[r].map(x => String(x || "").trim().toUpperCase().replace(/Ś/g, "S").replace(/Ć/g, "C"));
+    const s = c.findIndex(x => /^(SYMBOL|INDEKS|KOD)/.test(x)), q = c.findIndex(x => /^(ILOSC|STAN|QTY)/.test(x));
+    if (s >= 0 && q >= 0) { h = r; cS = s; cQ = q; cD = c.findIndex(x => /^(OPIS|NAZWA)/.test(x)); break; }
+  }
+  const map = {}, desc = {}; let n = 0, bad = 0;
+  for (let r = h + 1; r < rows.length; r++) {
+    const row = rows[r]; if (!row) continue;
+    const sym = symKey(String(row[cS] == null ? "" : row[cS]).replace(/\*/g, "%")); if (!sym) continue;   // „*” w pliku stanów = „%” (np. RS 1206 100 1* → RS 1206 100 1%)
+    const q = num(row[cQ]); if (isNaN(q)) { bad++; continue; }
+    if (!Object.prototype.hasOwnProperty.call(map, sym)) n++;
+    map[sym] = q; if (cD >= 0 && row[cD]) desc[sym] = String(row[cD]).trim();
+  }
+  return { map: map, desc: desc, n: n, bad: bad };
+}
+$("#fileStock").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const t = await readFileText(f), sep = (t.split(";").length >= t.split(",").length) ? ";" : ",";
+    const p = parseStock(parseCSV(t, sep));
+    if (!p.n) { toast("Nie znaleziono pozycji – oczekiwane kolumny SYMBOL;ILOSC;OPIS", "err", { duration: 9000 }); return; }
+    if (!await confirmBox("Wczytać stany?", "Plik <b>" + esc(f.name) + "</b>: " + fmtI(p.n) + " pozycji" + (p.bad ? " (pominięto " + p.bad + " wierszy bez ilości)" : "") + ". Obecne stany Panasonic zostaną zastąpione.", "Wczytaj")) return;
+    const o = { file: f.name, at: new Date().toISOString(), pc: srv.pc, map: p.map, desc: p.desc, n: p.n };
+    stRev = await FS.put("panasonic-stany", o, null); ST = o;
+    toast("Wczytano stany: " + fmtI(p.n) + " pozycji", "ok"); plog("stany", "Wczytano stany " + f.name + " (" + p.n + " pozycji)");
+    render();
+  } catch (er) { toast("Nie udało się wczytać stanów: " + er.message, "err"); }
+};
+
+/* ---------- INSTRUKCJA PANASONIC (edytor jak w Wordzie: tekst, nagłówki, listy, tabele z pełną edycją, zdjęcia, linki) ----------
+   kod edytora przeniesiony ze Zbrojenia JUKI; plik danych: zbrojenie-panasonic-instrukcja.json (wspólny dla wszystkich komputerów) */
+const DOC_FILE = "pana-instrukcja";
+let DOC = null, DOCrev = null, docEdit = false, docDirty = false;
+async function loadDoc() { const g = await FS.get(DOC_FILE); DOC = g.obj || { html: "", at: "", pc: "" }; DOCrev = g.rev; }
+// wydruk instrukcji – osobna ramka z tymi samymi stylami (A4 pionowo)
+function docPrint() {
+  const css = Array.from(document.querySelectorAll("style")).map(x => x.textContent).join("\n");
+  const fr = document.createElement("iframe"); fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0"; document.body.appendChild(fr);
+  const d = fr.contentDocument; d.open(); d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + css + '@page{size:A4 portrait;margin:12mm}html,body{background:#fff!important;color:#000}</style></head><body><div class="doc-body doc-print">' + cleanHTML(DOC.html || "") + '</div></body></html>'); d.close();
+  setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) {} setTimeout(() => fr.remove(), 1500); }, 250);
+}
+// ---- tabele: pasek narzędzi nad tabelą, gdy kursor jest w komórce ----
+const TB_COLORS = ["", "#fef08a", "#bbf7d0", "#bfdbfe", "#fecaca", "#e9d5ff", "#fed7aa", "#e5e7eb", "#111827"];
+function docTableTools(ed) {
+  const page = $("#docPage"), tbHost = $(".doc-tb"); if (!page || !tbHost) return;
+  const bar = document.createElement("div"); bar.className = "tb-bar"; bar.id = "tbBar";   // drugi wiersz paska narzędzi – nie zasłania tekstu
+  const B = (a, t, ti) => '<button data-tb="' + a + '" title="' + esc(ti) + '">' + t + '</button>';
+  bar.innerHTML = '<span class="tb-l">Tabela</span>' +
+    B("rowUp", "＋↑ wiersz", "Wstaw wiersz powyżej") + B("rowDown", "＋↓ wiersz", "Wstaw wiersz poniżej") + B("colLeft", "＋← kol.", "Wstaw kolumnę z lewej") + B("colRight", "＋→ kol.", "Wstaw kolumnę z prawej") + '<i></i>' +
+    B("delRow", "− wiersz", "Usuń wiersz") + B("delCol", "− kol.", "Usuń kolumnę") + '<i></i>' +
+    B("mergeR", "⇥ scal →", "Scal komórkę z komórką po prawej") + B("mergeD", "⤓ scal ↓", "Scal komórkę z komórką poniżej") + B("split", "✂ rozdziel", "Rozdziel scaloną komórkę") + '<i></i>' +
+    B("head", "▤ nagłówek", "Wiersz nagłówka (pogrubiony, szare tło) – włącz / wyłącz") + B("aL", ICO_AL("l"), "Tekst w komórce do lewej") + B("aC", ICO_AL("c"), "Tekst w komórce na środek") + B("aR", ICO_AL("r"), "Tekst w komórce do prawej") + B("vT", "⤒", "Do góry komórki") + B("vM", "↕", "Na środek komórki (pionowo)") + '<i></i>' +
+    '<span class="tb-cols" title="Tło komórki (zaznacz kilka komórek przeciągając myszą)">' + TB_COLORS.map(c => '<button data-tbbg="' + c + '" style="--c:' + (c || "transparent") + '" class="tb-sw' + (c ? "" : " none") + '" title="' + (c ? "Tło " + c : "Bez tła") + '"></button>').join("") + '<input type="color" data-tbbgc value="#fde68a" title="Inny kolor tła"></span><i></i>' +
+    B("wAuto", "↔ auto", "Szerokość tabeli: dopasowana do treści") + B("w50", "50%", "Szerokość tabeli 50%") + B("w100", "100%", "Szerokość tabeli: cała strona") + B("colN", "kol. −", "Węższa kolumna") + B("colW", "kol. +", "Szersza kolumna") + '<i></i>' +
+    B("bAll", "▦ ramki", "Wszystkie ramki") + B("bH", "☰ poziome", "Tylko ramki poziome") + B("bNone", "▢ bez ramek", "Bez ramek") + B("bThick", "▣ grube", "Grube ramki – włącz / wyłącz") + B("zebra", "▥ paski", "Co drugi wiersz szary – włącz / wyłącz") + '<i></i>' +
+    B("delTable", "🗑 tabela", "Usuń całą tabelę");
+  tbHost.appendChild(bar);
+  let cell = null;
+  const cellOf = n => { while (n && n !== ed) { if (n.nodeType === 1 && /^(TD|TH)$/.test(n.tagName)) return n; n = n.parentNode; } return null; };
+  const show = () => {
+    const sel = getSelection(); const c = sel.rangeCount ? cellOf(sel.anchorNode) : null;
+    if (!c || !ed.contains(c)) { if (!bar.contains(document.activeElement)) { bar.style.display = "none"; cell = null; } return; }
+    cell = c; bar.style.display = "flex";
+    $$("td.tb-cur,th.tb-cur", ed).forEach(x => x.classList.remove("tb-cur")); c.classList.add("tb-cur");
+  };
+  document.addEventListener("selectionchange", () => { if ($("#docEd") === ed) show(); });
+  ed.addEventListener("input", show);
+  // zaznaczanie kilku komórek przeciąganiem (do tła i wyrównania)
+  let selCells = [];
+  ed.addEventListener("pointerdown", e => {
+    const c0 = cellOf(e.target); $$(".tb-sel", ed).forEach(x => x.classList.remove("tb-sel")); selCells = []; if (!c0) return;
+    const t = c0.closest("table");
+    const mv = ev => { const el = document.elementFromPoint(ev.clientX, ev.clientY), c1 = el && cellOf(el); if (!c1 || c1.closest("table") !== t || c1 === c0) return;
+      const r0 = Math.min(c0.parentNode.rowIndex, c1.parentNode.rowIndex), r1 = Math.max(c0.parentNode.rowIndex, c1.parentNode.rowIndex), k0 = Math.min(c0.cellIndex, c1.cellIndex), k1 = Math.max(c0.cellIndex, c1.cellIndex);
+      $$(".tb-sel", t).forEach(x => x.classList.remove("tb-sel")); selCells = [];
+      Array.from(t.rows).slice(r0, r1 + 1).forEach(tr => Array.from(tr.cells).slice(k0, k1 + 1).forEach(x => { x.classList.add("tb-sel"); selCells.push(x); })); };
+    const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+  });
+  bar.addEventListener("mousedown", e => { if (!e.target.matches("input")) e.preventDefault(); });
+  const targets = () => selCells.length ? selCells : cell ? [cell] : [];
+  const newCell = tag => { const x = document.createElement(tag || "td"); x.innerHTML = "&nbsp;"; return x; };
+  const done = () => { docDirty = true; docStatus(); docToc(ed); show(); };
+  const setBg = v => { targets().forEach(x => { x.style.backgroundColor = v || ""; if (v === "#111827") x.style.color = "#fff"; else if (x.style.color === "rgb(255, 255, 255)") x.style.color = ""; if (!x.getAttribute("style")) x.removeAttribute("style"); }); done(); };
+  bar.addEventListener("click", e => {
+    const sw = e.target.closest("[data-tbbg]"); if (sw) { if (cell) setBg(sw.dataset.tbbg); return; }
+    const b = e.target.closest("[data-tb]"); if (!b || !cell) return;
+    const a = b.dataset.tb, t = cell.closest("table"), tr = cell.parentNode, ri = tr.rowIndex, ci = cell.cellIndex, rows = Array.from(t.rows);
+    const tog = k => { t.classList.toggle(k); if (!t.className) t.removeAttribute("class"); };
+    if (a === "rowUp" || a === "rowDown") { const n = document.createElement("tr"); Array.from(tr.cells).forEach(c => { for (let i = 0; i < c.colSpan; i++) n.appendChild(newCell(c.tagName === "TH" && a === "rowUp" ? "th" : "td")); }); tr.parentNode.insertBefore(n, a === "rowUp" ? tr : tr.nextSibling); }
+    else if (a === "colLeft" || a === "colRight") rows.forEach(r => { const ref = r.cells[Math.min(ci, r.cells.length - 1)]; const n = newCell(ref && ref.tagName === "TH" ? "th" : "td"); if (!ref) r.appendChild(n); else r.insertBefore(n, a === "colLeft" ? ref : ref.nextSibling); });
+    else if (a === "delRow") { if (rows.length <= 1) { t.remove(); cell = null; bar.style.display = "none"; done(); return; } tr.remove(); cell = null; }
+    else if (a === "delCol") { if (Math.max(...rows.map(r => r.cells.length)) <= 1) { t.remove(); cell = null; bar.style.display = "none"; done(); return; } rows.forEach(r => { const c = r.cells[Math.min(ci, r.cells.length - 1)]; if (c) { if (c.colSpan > 1) c.colSpan--; else c.remove(); } }); cell = null; }
+    else if (a === "mergeR") { const nx = cell.nextElementSibling; if (!nx) { toast("Po prawej nie ma komórki", "info", { duration: 1800 }); return; } if (nx.textContent.trim()) cell.innerHTML += " " + nx.innerHTML; cell.colSpan += nx.colSpan; nx.remove(); }
+    else if (a === "mergeD") { const below = rows[ri + cell.rowSpan]; const nx = below && below.cells[Math.min(ci, below.cells.length - 1)]; if (!nx) { toast("Poniżej nie ma komórki", "info", { duration: 1800 }); return; } if (nx.textContent.trim()) cell.innerHTML += "<br>" + nx.innerHTML; cell.rowSpan += nx.rowSpan; nx.remove(); }
+    else if (a === "split") { const cs = cell.colSpan, rs = cell.rowSpan; if (cs === 1 && rs === 1) { toast("Ta komórka nie jest scalona", "info", { duration: 1800 }); return; }
+      cell.colSpan = 1; cell.rowSpan = 1; for (let i = 1; i < cs; i++) tr.insertBefore(newCell(cell.tagName), cell.nextSibling);
+      for (let r = 1; r < rs; r++) { const rr = rows[ri + r]; if (!rr) break; for (let i = 0; i < cs; i++) { const ref = rr.cells[ci]; const n = newCell(); if (ref) rr.insertBefore(n, ref); else rr.appendChild(n); } } }
+    else if (a === "head") { const isH = Array.from(tr.cells).every(c => c.tagName === "TH"); Array.from(tr.cells).forEach(c => { const n = document.createElement(isH ? "td" : "th"); Array.from(c.attributes).forEach(at => n.setAttribute(at.name, at.value)); n.innerHTML = c.innerHTML; c.replaceWith(n); if (c === cell) cell = n; }); }
+    else if (/^a[LCR]$/.test(a)) { targets().forEach(x => { x.style.textAlign = { aL: "left", aC: "center", aR: "right" }[a]; }); }
+    else if (a === "vT" || a === "vM") { targets().forEach(x => { x.style.verticalAlign = a === "vT" ? "top" : "middle"; }); }
+    else if (a === "wAuto") t.style.width = "";
+    else if (a === "w50") t.style.width = "50%";
+    else if (a === "w100") t.style.width = "100%";
+    else if (a === "colN" || a === "colW") { const cw = cell.getBoundingClientRect().width, tw = t.getBoundingClientRect().width || 1, nw = Math.max(4, Math.min(90, Math.round((cw / tw * 100) + (a === "colW" ? 5 : -5)))); rows.forEach(r => { const c = r.cells[Math.min(ci, r.cells.length - 1)]; if (c && c.colSpan === 1) c.style.width = nw + "%"; }); }
+    else if (a === "bAll") { t.classList.remove("tb-none", "tb-h"); if (!t.className) t.removeAttribute("class"); }
+    else if (a === "bH") { t.classList.remove("tb-none"); t.classList.add("tb-h"); }
+    else if (a === "bNone") { t.classList.remove("tb-h"); t.classList.add("tb-none"); }
+    else if (a === "bThick") tog("tb-thick");
+    else if (a === "zebra") tog("tb-zebra");
+    else if (a === "delTable") { t.remove(); cell = null; bar.style.display = "none"; }
+    done();
+  });
+  const cc = $("[data-tbbgc]", bar); cc.onchange = () => { if (cell) setBg(cc.value); };
+}
+function cleanHTML(html) {
+  const ok = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, STRIKE: 1, DEL: 1, P: 1, BR: 1, H1: 1, H2: 1, H3: 1, UL: 1, OL: 1, LI: 1, TABLE: 1, THEAD: 1, TBODY: 1, TR: 1, TD: 1, TH: 1, IMG: 1, SPAN: 1, DIV: 1, A: 1, HR: 1, BLOCKQUOTE: 1, FONT: 1, MARK: 1, SUB: 1, SUP: 1, FIGURE: 1, FIGCAPTION: 1 };
+  const d = new DOMParser().parseFromString("<body>" + html + "</body>", "text/html");
+  const walk = el => Array.from(el.children).forEach(c => {
+    if (!ok[c.tagName]) { if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|META|LINK|TITLE|XML)$/.test(c.tagName)) c.remove(); else { walk(c); c.replaceWith(...c.childNodes); } return; }
+    Array.from(c.attributes).forEach(a => {
+      const n = a.name.toLowerCase();
+      if (n === "src" && c.tagName === "IMG" && /^data:image\//i.test(a.value)) return;
+      if (n === "href" && c.tagName === "A" && /^https?:/i.test(a.value)) return;
+      if (n === "class" && c.tagName === "TABLE") { const cl = a.value.split(/\s+/).filter(x => /^tb-(none|h|zebra|thick|fixed)$/.test(x)).join(" "); if (cl) { c.setAttribute("class", cl); return; } }
+      if (n === "style") { const st = a.value.split(";").filter(x => /^\s*(color|background-color|font-weight|font-style|font-size|font-family|text-decoration|text-decoration-line|text-align|width|line-height|margin-left|margin-right|margin|padding-left|float|display|vertical-align|border-color|height)\s*:/i.test(x) && !/url\(|expression|javascript:/i.test(x)).join(";"); if (st) c.setAttribute("style", st); else c.removeAttribute("style"); return; }
+      if ((n === "colspan" || n === "rowspan" || n === "color" || n === "data-w" || n === "size" || n === "align") && /^[\w#%-]+$/.test(a.value)) return;
+      if (n === "face" && /^[\w ,'"-]+$/.test(a.value)) return;
+      c.removeAttribute(a.name);
+    });
+    walk(c);
+  });
+  walk(d.body);
+  return d.body.innerHTML;
+}
+// zdjęcie → zmniejszone (maks. 1600 px) JPEG/PNG w treści instrukcji
+function imgToData(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = () => rej(new Error("nie udało się odczytać zdjęcia"));
+    fr.onload = () => { const im = new Image(); im.onerror = () => rej(new Error("nieobsługiwany format zdjęcia")); im.onload = () => {
+      const mx = 1600, sc = Math.min(1, mx / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      const png = /png|gif/i.test(file.type) && c.width * c.height < 600000;
+      res(c.toDataURL(png ? "image/png" : "image/jpeg", 0.85)); }; im.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+async function insertImages(files) {
+  const ed = $("#docEd"); if (!ed) return;
+  ed.focus();
+  for (const f of files) {
+    if (!/^image\//.test(f.type)) continue;
+    try { const url = await imgToData(f); document.execCommand("insertHTML", false, '<img src="' + url + '" data-w="100">&nbsp;'); docDirty = true; }
+    catch (e) { toast("Zdjęcie " + f.name + ": " + e.message, "err"); }
+  }
+  docStatus();
+}
+function docStatus() { const el = $("#docSt"); if (!el) return; const kb = Math.round(($("#docEd") ? $("#docEd").innerHTML.length : 0) / 1024); el.innerHTML = (docDirty ? '<span style="color:var(--orange)">● niezapisane zmiany</span> · ' : "") + kb + " KB"; }
+/* ---- instrukcja: dodatkowe narzędzia edycji (jak w Wordzie), zdjęcia z uchwytami, spis treści ---- */
+const DOC_FONTS = ["Segoe UI", "Aptos", "Calibri", "Arial", "Verdana", "Tahoma", "Times New Roman", "Georgia", "Courier New", "Consolas"];
+const DOC_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 60, 72];
+const docCol = { fg: "#e00000", bg: "#fff59d" };
+const ICO_AL = k => '<svg width="16" height="14" viewBox="0 0 16 14" fill="currentColor">' + [0, 4, 8, 12].map((y, i) => { const full = i % 2 === 0 || k === "j", w = full ? 16 : 10, x = k === "c" ? (16 - w) / 2 : k === "r" ? 16 - w : 0; return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="2" rx="1"/>'; }).join("") + '</svg>';
+let docSavedRange = null;
+function docSaveSel() { const ed = $("#docEd"), sel = getSelection(); if (ed && sel.rangeCount && ed.contains(sel.anchorNode)) docSavedRange = sel.getRangeAt(0).cloneRange(); }
+function docRestoreSel() { const ed = $("#docEd"); if (!ed || !docSavedRange) return; const sel = getSelection(); if (sel.rangeCount && ed.contains(sel.anchorNode)) return; sel.removeAllRanges(); sel.addRange(docSavedRange); }
+// owinięcie zaznaczenia stylem (rozmiar / czcionka / interlinia) – przez znacznik <font size=7>, potem zamiana na <span style>
+function docWrapStyle(prop, val) {
+  const ed = $("#docEd"); if (!ed) return; ed.focus(); docRestoreSel();
+  const sel = getSelection(); if (!sel.rangeCount) return;
+  if (sel.isCollapsed) { toast("Zaznacz tekst, który chcesz zmienić", "warn", { duration: 2000 }); return; }
+  document.execCommand("styleWithCSS", false, false);
+  document.execCommand("fontSize", false, "7");
+  ed.querySelectorAll('font[size="7"]').forEach(f => {
+    const sp = document.createElement("span"); sp.style[prop] = val;
+    while (f.firstChild) sp.appendChild(f.firstChild);
+    sp.querySelectorAll("span").forEach(x => { if (x.style[prop]) x.style[prop] = ""; if (!x.getAttribute("style")) x.replaceWith(...x.childNodes); });
+    f.replaceWith(sp);
+  });
+  docDirty = true; docStatus(); docSaveSel();
+}
+function docLineHeight(v) {
+  const ed = $("#docEd"); if (!ed) return; ed.focus(); docRestoreSel();
+  const sel = getSelection(); if (!sel.rangeCount) return;
+  const r = sel.getRangeAt(0), blocks = new Set();
+  const blk = n => { while (n && n !== ed) { if (n.nodeType === 1 && /^(P|DIV|H1|H2|H3|LI|BLOCKQUOTE|TD|TH)$/.test(n.tagName)) return n; n = n.parentNode; } return null; };
+  const w = document.createTreeWalker(ed, NodeFilter.SHOW_ELEMENT, { acceptNode: n => r.intersectsNode(n) ? 1 : 2 });
+  let n; while ((n = w.nextNode())) { const b = blk(n); if (b) blocks.add(b); }
+  const b0 = blk(r.startContainer); if (b0) blocks.add(b0);
+  if (!blocks.size) { document.execCommand("formatBlock", false, "P"); const b1 = blk(getSelection().anchorNode); if (b1) blocks.add(b1); }
+  blocks.forEach(b => { b.style.lineHeight = v; });
+  docDirty = true; docStatus();
+}
+function docToolbarExtra(ed) {
+  ["keyup", "mouseup", "input"].forEach(ev => ed.addEventListener(ev, docSaveSel));
+  const f = $("#dtFont"), z = $("#dtSize"), l = $("#dtLine"), c = $("#dtColor"), m = $("#dtMark");
+  f.onchange = () => { if (f.value) docWrapStyle("fontFamily", f.value); f.value = ""; };
+  z.onchange = () => { if (z.value) docWrapStyle("fontSize", z.value + "pt"); z.value = ""; };
+  l.onchange = () => { if (l.value) docLineHeight(l.value); l.value = ""; };
+  c.oninput = () => { docCol.fg = c.value; $("#dtColBar").style.background = c.value; };
+  c.onchange = () => { ed.focus(); docRestoreSel(); document.execCommand("foreColor", false, docCol.fg); docDirty = true; docStatus(); };
+  m.oninput = () => { docCol.bg = m.value; $(".dt-col .dt-a[style]").style.background = m.value; };
+  m.onchange = () => { ed.focus(); docRestoreSel(); document.execCommand("hiliteColor", false, docCol.bg); docDirty = true; docStatus(); };
+  [f, z, l].forEach(x => x.addEventListener("mousedown", docSaveSel));
+}
+function docTable() {
+  docSaveSel();
+  const md = modal('<div class="mh"><h3>▦ Wstaw tabelę</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+    '<label class="fld"><span>Wiersze</span><input type="number" id="tbR" min="1" max="60" value="3"></label><label class="fld"><span>Kolumny</span><input type="number" id="tbC" min="1" max="12" value="3"></label></div>' +
+    '<label class="chk"><input type="checkbox" id="tbH" checked><span class="t">Pierwszy wiersz jako nagłówek</span></label></div>' +
+    '<div class="mf"><span class="sp"></span><button class="btn" data-x>Anuluj</button><button class="btn primary" data-ok>Wstaw</button></div>', true);
+  $("[data-ok]", md.el).onclick = () => {
+    const R = Math.min(60, Math.max(1, +$("#tbR", md.el).value || 3)), C = Math.min(12, Math.max(1, +$("#tbC", md.el).value || 3)), H = $("#tbH", md.el).checked;
+    md.close(); const ed = $("#docEd"); ed.focus(); docRestoreSel();
+    document.execCommand("insertHTML", false, '<table><tbody>' + Array.from({ length: R }, (_, r) => '<tr>' + Array.from({ length: C }, () => r === 0 && H ? "<th>&nbsp;</th>" : "<td>&nbsp;</td>").join("") + '</tr>').join("") + '</tbody></table><p><br></p>');
+    docDirty = true; docStatus();
+  };
+}
+function docLink() {
+  docSaveSel();
+  const sel = getSelection(), txt = sel.rangeCount ? sel.toString() : "";
+  const md = modal('<div class="mh"><h3>🔗 Wstaw link</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb">' +
+    '<label class="fld"><span>Adres strony</span><input id="lnU" placeholder="https://…" spellcheck="false"></label>' +
+    '<label class="fld"><span>Tekst linku</span><input id="lnT" value="' + esc(txt) + '" placeholder="taki jak adres"></label></div>' +
+    '<div class="mf"><span class="sp"></span><button class="btn" data-x>Anuluj</button><button class="btn primary" data-ok>Wstaw</button></div>', true);
+  setTimeout(() => $("#lnU", md.el).focus(), 30);
+  $("[data-ok]", md.el).onclick = () => {
+    let u = $("#lnU", md.el).value.trim(); const t = $("#lnT", md.el).value.trim();
+    if (!u) return; if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+    md.close(); const ed = $("#docEd"); ed.focus(); docRestoreSel();
+    document.execCommand("insertHTML", false, '<a href="' + esc(u) + '">' + esc(t || u) + '</a>');
+    docDirty = true; docStatus();
+  };
+}
+// zdjęcia: zaznaczenie kliknięciem, zmiana rozmiaru przeciąganiem narożników, wyrównanie i gotowe rozmiary
+let imgSel = null, docImgGlobal = false, docImgSelFn = () => {};
+function docImgTools(ed) {
+  const page = $("#docPage");
+  const box = document.createElement("div"); box.className = "img-box"; box.id = "imgBox";
+  box.innerHTML = ["nw", "ne", "sw", "se"].map(k => '<i class="ih ' + k + '" data-h="' + k + '"></i>').join("") +
+    '<div class="img-bar"><button data-ia="l" title="Do lewej (tekst obok)">' + ICO_AL("l") + '</button><button data-ia="c" title="Na środku">' + ICO_AL("c") + '</button><button data-ia="r" title="Do prawej (tekst obok)">' + ICO_AL("r") + '</button><span class="sep"></span>' +
+    [25, 50, 75, 100].map(w => '<button data-iw="' + w + '">' + w + '%</button>').join("") + '<span class="sep"></span><button data-ia="del" title="Usuń zdjęcie">🗑</button></div><span class="img-sz" id="imgSz"></span>';
+  page.appendChild(box);
+  const sel = im => { imgSel = im; box.style.display = im ? "block" : "none"; if (im) imgBox(); };
+  let dragJust = false;
+  ed.addEventListener("click", e => { if (dragJust) { dragJust = false; return; } if (e.target.tagName === "IMG") { sel(e.target); getSelection().removeAllRanges(); ed.focus({ preventScroll: true }); } else sel(null); });
+  // przeciąganie zdjęcia w dowolne miejsce tekstu (złap zdjęcie i upuść tam, gdzie pokazuje niebieska kreska)
+  ed.addEventListener("pointerdown", e => {
+    if (e.target.tagName !== "IMG" || e.button !== 0) return;
+    e.preventDefault();
+    const im = e.target, x0 = e.clientX, y0 = e.clientY;
+    let drag = false, ghost = null, mark = null, rng = null;
+    const where = ev => {
+      let r = document.caretRangeFromPoint ? document.caretRangeFromPoint(ev.clientX, ev.clientY) : null;
+      if (!r || !ed.contains(r.startContainer) || im.contains(r.startContainer) || r.startContainer === im) return null;
+      return r;
+    };
+    const mv = ev => {
+      if (!drag) { if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 6) return; drag = true; sel(null); im.style.opacity = ".35";
+        ghost = document.createElement("img"); ghost.src = im.src; ghost.className = "img-ghost"; document.body.appendChild(ghost);
+        mark = document.createElement("div"); mark.className = "img-drop"; document.body.appendChild(mark); document.body.classList.add("img-dragging"); }
+      ghost.style.left = (ev.clientX + 12) + "px"; ghost.style.top = (ev.clientY + 12) + "px";
+      rng = where(ev);
+      if (rng) { const rc = rng.getClientRects()[0] || rng.startContainer.getBoundingClientRect && rng.startContainer.getBoundingClientRect() || null;
+        if (rc) { Object.assign(mark.style, { display: "block", left: rc.left + "px", top: rc.top + "px", height: Math.max(18, rc.height) + "px" }); } else mark.style.display = "none"; }
+      else mark.style.display = "none";
+      // przewijanie przy krawędzi okna
+      const mn = $("main"), mr = mn.getBoundingClientRect();
+      if (ev.clientY < mr.top + 60) mn.scrollTop -= 18; else if (ev.clientY > mr.bottom - 60) mn.scrollTop += 18;
+    };
+    const up = ev => {
+      window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up);
+      if (!drag) return;
+      dragJust = true; setTimeout(() => { dragJust = false; }, 50);
+      im.style.opacity = ""; if (ghost) ghost.remove(); if (mark) mark.remove(); document.body.classList.remove("img-dragging");
+      const r = where(ev) || rng;
+      if (r) { r.insertNode(im); docDirty = true; docStatus(); docToc(ed); }
+      sel(im);
+    };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+  });
+  docImgSelFn = sel;
+  if (!docImgGlobal) {   // nasłuchy na całe okno – tylko raz
+    docImgGlobal = true;
+    document.addEventListener("mousedown", e => { const bx = $("#imgBox"); if (imgSel && bx && !bx.contains(e.target) && e.target !== imgSel) docImgSelFn(null); }, true);
+    window.addEventListener("resize", () => imgSel && imgBox());
+  }
+  ed.addEventListener("keydown", e => { if (imgSel && (e.key === "Delete" || e.key === "Backspace") && !getSelection().rangeCount) { e.preventDefault(); imgSel.remove(); sel(null); docDirty = true; docStatus(); } });
+  const mn = $("main"); if (!mn._imgScroll) { mn._imgScroll = true; mn.addEventListener("scroll", () => imgSel && imgBox(), { passive: true }); }
+  box.addEventListener("mousedown", e => { if (!e.target.closest("[data-h]")) e.preventDefault(); });
+  box.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || !imgSel) return;
+    if (b.dataset.iw) { imgSel.style.width = b.dataset.iw + "%"; imgSel.removeAttribute("data-w"); }
+    const a = b.dataset.ia;
+    if (a === "del") { imgSel.remove(); sel(null); docDirty = true; docStatus(); return; }
+    if (a === "l") { imgSel.style.float = "left"; imgSel.style.margin = "4px 14px 8px 0"; imgSel.style.display = ""; }
+    if (a === "r") { imgSel.style.float = "right"; imgSel.style.margin = "4px 0 8px 14px"; imgSel.style.display = ""; }
+    if (a === "c") { imgSel.style.float = ""; imgSel.style.display = "block"; imgSel.style.margin = "8px auto"; }
+    docDirty = true; docStatus(); imgBox();
+  });
+  box.addEventListener("pointerdown", e => {
+    const h = e.target.dataset.h; if (!h || !imgSel) return;
+    e.preventDefault(); h && e.target.setPointerCapture(e.pointerId);
+    const x0 = e.clientX, w0 = imgSel.getBoundingClientRect().width, max = ed.clientWidth, left = h === "nw" || h === "sw";
+    const mv = ev => { const dx = (ev.clientX - x0) * (left ? -1 : 1), w = Math.max(40, Math.min(max, w0 + dx));
+      imgSel.style.width = Math.round(w / max * 1000) / 10 + "%"; imgSel.removeAttribute("data-w"); imgBox(); };
+    const up = () => { e.target.removeEventListener("pointermove", mv); e.target.removeEventListener("pointerup", up); docDirty = true; docStatus(); };
+    e.target.addEventListener("pointermove", mv); e.target.addEventListener("pointerup", up);
+  });
+}
+function imgBox() {
+  const box = $("#imgBox"), page = $("#docPage"); if (!box || !imgSel || !page || !imgSel.isConnected) { if (box) box.style.display = "none"; imgSel = null; return; }
+  const r = imgSel.getBoundingClientRect(), pr = page.getBoundingClientRect(), ed = $("#docEd");
+  Object.assign(box.style, { display: "block", left: (r.left - pr.left) + "px", top: (r.top - pr.top) + "px", width: r.width + "px", height: r.height + "px" });
+  $("#imgSz").textContent = Math.round(r.width / ed.clientWidth * 100) + "% · " + Math.round(r.width) + "×" + Math.round(r.height) + " px";
+}
+// spis treści z nagłówków H1–H3 (po lewej stronie, klik = przewinięcie do rozdziału)
+function docToc(body) {
+  const toc = $("#docToc"); if (!toc) return;
+  const hs = body ? Array.from(body.querySelectorAll("h1,h2,h3")).filter(h => h.textContent.trim()) : [];
+  const n = [0, 0, 0];
+  toc.innerHTML = '<div class="toc-t">Spis treści</div>' + (hs.length ? hs.map((h, i) => {
+    const lv = +h.tagName[1]; n[lv - 1]++; for (let k = lv; k < 3; k++) n[k] = 0;
+    const num = n.slice(0, lv).map(x => x || 1).join(".");
+    return '<a class="toc-i l' + lv + '" data-toc="' + i + '"><span>' + num + '</span>' + esc(h.textContent.trim()) + '</a>'; }).join("")
+    : '<div class="toc-e">Dodaj nagłówki <b>H1 / H2 / H3</b>, a pojawią się tutaj.</div>');
+  toc.onclick = e => {
+    const a = e.target.closest("[data-toc]"); if (!a) return;
+    const h = hs[+a.dataset.toc]; if (!h) return;
+    const mn = $("main"), top = h.getBoundingClientRect().top - mn.getBoundingClientRect().top + mn.scrollTop - (docEdit ? 130 : 20);
+    mn.scrollTo({ top: top });
+    toc.querySelectorAll(".on").forEach(x => x.classList.remove("on")); a.classList.add("on");
+  };
+}
+async function renderDoc() {
+  if (!DOC) { $("#main").innerHTML = '<section class="view"><div class="empty">Wczytuję instrukcję…</div></section>'; try { await loadDoc(); } catch (e) { DOC = { html: "" }; toast("Nie udało się wczytać instrukcji: " + e.message, "err"); } if (S.tab !== "doc") return; }
+  const empty = !String(DOC.html || "").replace(/<[^>]+>|&nbsp;|\s/g, "") && !/<img/i.test(DOC.html || "");
+  let h = '<section class="view doc-view"><div class="doc-top"><h2 style="margin:0;flex:1">📖 Instrukcja Panasonic</h2>';
+  if (!docEdit) {
+    h += '<span class="help">' + (DOC.at ? "ostatnia zmiana " + esc(dtPL(DOC.at)) + (DOC.pc ? " · " + esc(DOC.pc) : "") : "") + '</span>' +
+      (empty ? "" : '<button class="btn" data-act="docPrint">' + ICON.print + 'Drukuj</button>') + '<button class="btn primary" data-act="docEdit">' + ICON.note + 'Edytuj</button></div>';
+    h += empty ? '<div class="card doc-empty"><div style="font-size:42px">📖</div><h3 style="justify-content:center">Instrukcja jest pusta</h3><div class="help">Kliknij <b>Edytuj</b> i wpisz własną instrukcję. Możesz wklejać zdjęcia (Ctrl+V), zrzuty ekranu, tekst i tabele z Worda / Excela.</div><button class="btn primary lg" data-act="docEdit" style="margin-top:14px">' + ICON.note + 'Zacznij pisać</button></div>'
+      : '<div class="doc-wrap"><aside class="doc-toc" id="docToc"></aside><div class="doc-main"><div class="doc-page"><div class="doc-body" id="docView">' + cleanHTML(DOC.html) + '</div></div></div></div>';
+  } else {
+    const tb = [["undo", "↶", "Cofnij (Ctrl+Z)"], ["redo", "↷", "Ponów (Ctrl+Y)"], ["|"],
+      ["@font"], ["@size"], ["|"],
+      ["bold", "<b>B</b>", "Pogrubienie (Ctrl+B)"], ["italic", "<i>I</i>", "Kursywa (Ctrl+I)"], ["underline", "<u>U</u>", "Podkreślenie (Ctrl+U)"], ["strikeThrough", "<s>S</s>", "Przekreślenie"],
+      ["superscript", "x²", "Indeks górny"], ["subscript", "x₂", "Indeks dolny"], ["|"],
+      ["@color"], ["@mark"], ["|"],
+      ["h1", "H1", "Nagłówek 1 – trafia do spisu treści"], ["h2", "H2", "Nagłówek 2 – trafia do spisu treści"], ["h3", "H3", "Nagłówek 3 – trafia do spisu treści"], ["p", "¶", "Zwykły tekst"], ["blockquote", "❝", "Cytat / ramka z uwagą"], ["|"],
+      ["justifyLeft", ICO_AL("l"), "Wyrównaj do lewej"], ["justifyCenter", ICO_AL("c"), "Wyśrodkuj"], ["justifyRight", ICO_AL("r"), "Wyrównaj do prawej"], ["justifyFull", ICO_AL("j"), "Wyjustuj"], ["|"],
+      ["insertUnorderedList", "• Lista", "Lista punktowana"], ["insertOrderedList", "1. Lista", "Lista numerowana"], ["outdent", "⇤", "Zmniejsz wcięcie"], ["indent", "⇥", "Zwiększ wcięcie"], ["@line"], ["|"],
+      ["img", "🖼 Zdjęcie", "Wstaw zdjęcie z pliku (albo wklej Ctrl+V / przeciągnij)"], ["table", "▦ Tabela", "Wstaw tabelę"], ["link", "🔗 Link", "Wstaw link do strony (http…)"], ["hr", "―", "Linia pozioma"], ["|"],
+      ["removeFormat", "⌫ Format", "Usuń formatowanie zaznaczenia"]];
+    const tbItem = b => {
+      if (b[0] === "|") return '<span class="sep"></span>';
+      if (b[0] === "@font") return '<select class="dt-sel" id="dtFont" title="Czcionka"><option value="">Czcionka</option>' + DOC_FONTS.map(f => '<option value="' + esc(f) + '" style="font-family:' + esc(f) + '">' + esc(f) + '</option>').join("") + '</select>';
+      if (b[0] === "@size") return '<select class="dt-sel sm" id="dtSize" title="Rozmiar czcionki (pt)"><option value="">Rozmiar</option>' + DOC_SIZES.map(z => '<option value="' + z + '">' + z + '</option>').join("") + '</select>';
+      if (b[0] === "@line") return '<select class="dt-sel sm" id="dtLine" title="Odstęp między wierszami"><option value="">Interlinia</option>' + ["1", "1.15", "1.5", "2"].map(z => '<option value="' + z + '">' + z.replace(".", ",") + '</option>').join("") + '</select>';
+      if (b[0] === "@color") return '<span class="dt-col" title="Kolor tekstu"><button data-cmd="foreColor" title="Kolor tekstu (ostatnio wybrany)"><span class="dt-a">A</span><i id="dtColBar" style="background:' + docCol.fg + '"></i></button><label class="dt-pick" title="Wybierz kolor tekstu">▾<input type="color" id="dtColor" value="' + docCol.fg + '"></label></span>' +
+        ['#e00000', '#2563eb', '#16a34a', '#111111'].map(c => '<button class="dt-sw" data-fg="' + c + '" style="--c:' + c + '" title="Kolor ' + c + '"></button>').join("");
+      if (b[0] === "@mark") return '<span class="dt-col" title="Zakreślenie"><button data-cmd="hilite" title="Zakreślenie (ostatnio wybrane)"><span class="dt-a" style="background:' + docCol.bg + '">ab</span></button><label class="dt-pick" title="Wybierz kolor zakreślenia">▾<input type="color" id="dtMark" value="' + docCol.bg + '"></label></span><button data-cmd="unmark" title="Usuń zakreślenie">⊘</button>';
+      return '<button data-cmd="' + b[0] + '" title="' + esc(b[2]) + '">' + b[1] + '</button>';
+    };
+    h += '<span class="help" id="docSt"></span><button class="btn" data-act="docCancel">Anuluj</button><button class="btn primary" data-act="docSave">Zapisz instrukcję</button></div>' +
+      '<div class="doc-tb">' + tb.map(tbItem).join("") + '</div>' +
+      '<div class="doc-wrap"><aside class="doc-toc" id="docToc"></aside><div class="doc-main"><div class="doc-page" id="docPage"><div class="doc-body" id="docEd" contenteditable="true" spellcheck="true">' + cleanHTML(DOC.html || "") + '</div></div>' +
+      '<div class="help" style="margin-top:8px">Wskazówki: zdjęcia wklejasz <b>Ctrl+V</b> (np. zrzut ekranu z Win+Shift+S) albo przeciągasz plik. <b>Kliknij zdjęcie</b> i przeciągnij za narożnik, aby je zmniejszyć / powiększyć; <b>złap zdjęcie</b> i upuść w dowolnym miejscu tekstu (niebieska kreska pokazuje miejsce); nad zdjęciem są przyciski wyrównania i gotowych rozmiarów. Nagłówki H1–H3 tworzą <b>spis treści</b> po lewej. Zapis jest wspólny dla wszystkich komputerów.</div></div></div>';
+  }
+  h += '</section><input type="file" id="docImg" accept="image/*" multiple class="hidden">';
+  $("#main").innerHTML = h;
+  $(".doc-view").addEventListener("click", async e => {
+    const b = e.target.closest("[data-act]"); if (!b) return; const act = b.dataset.act;
+    if (act === "docEdit") { docEdit = true; docDirty = false; try { await loadDoc(); } catch (er) {} return renderDoc(); }
+    if (act === "docCancel") { if (docDirty && !await confirmBox("Odrzucić zmiany?", "Niezapisane zmiany w instrukcji zostaną utracone.", "Odrzuć", true)) return; docEdit = false; docDirty = false; return renderDoc(); }
+    if (act === "docSave") return saveDoc(false);
+    if (act === "docPrint") return docPrint();
+  });
+  docToc(docEdit ? $("#docEd") : $("#docView"));
+  if (docEdit) {
+    const ed = $("#docEd"); ed.focus(); docStatus();
+    try { document.execCommand("styleWithCSS", false, false); } catch (e) {}
+    ed.addEventListener("input", () => { docDirty = true; docStatus(); clearTimeout(ed._toc); ed._toc = setTimeout(() => docToc(ed), 400); imgSel && imgBox(); });
+    docImgTools(ed);
+    docTableTools(ed);
+    docToolbarExtra(ed);
+    ed.addEventListener("paste", async e => {
+      const cd = e.clipboardData; if (!cd) return;
+      const files = Array.from(cd.files || []).filter(f => /^image\//.test(f.type));
+      if (files.length) { e.preventDefault(); await insertImages(files); return; }
+      const html = cd.getData("text/html");
+      if (html) { e.preventDefault(); const imgs = /<img[^>]+src="file:/i.test(html); document.execCommand("insertHTML", false, cleanHTML(html)); docDirty = true; docStatus(); if (imgs) toast("Część zdjęć z wklejki nie mogła zostać skopiowana – wklej je osobno (Ctrl+V)", "warn", { duration: 7000 }); }
+    });
+    ed.addEventListener("dragover", e => { e.preventDefault(); e.stopPropagation(); });
+    ed.addEventListener("drop", async e => { const fs = Array.from((e.dataTransfer && e.dataTransfer.files) || []).filter(f => /^image\//.test(f.type)); if (fs.length) { e.preventDefault(); e.stopPropagation(); await insertImages(fs); } });
+    $(".doc-tb").addEventListener("mousedown", e => { if (e.target.closest("[data-cmd],[data-fg]")) e.preventDefault(); });
+    $(".doc-tb").addEventListener("click", e => {
+      const sw = e.target.closest("[data-fg]");
+      if (sw) { docCol.fg = sw.dataset.fg; $("#dtColBar").style.background = docCol.fg; $("#dtColor").value = docCol.fg; ed.focus(); docRestoreSel(); document.execCommand("foreColor", false, docCol.fg); docDirty = true; docStatus(); return; }
+      const b = e.target.closest("[data-cmd]"); if (!b) return;
+      const c = b.dataset.cmd; ed.focus();
+      docRestoreSel();
+      if (/^h[123]$|^p$|^blockquote$/.test(c)) {
+        document.execCommand("formatBlock", false, c === "p" ? "P" : c.toUpperCase());
+        if (/^h/.test(c)) {   // nagłówek ma własny rozmiar – usuń ręczny rozmiar / czcionkę w środku
+          let n = getSelection().anchorNode; while (n && n !== ed && !/^H[123]$/.test(n.nodeName)) n = n.parentNode;
+          if (n && n !== ed) n.querySelectorAll("span[style]").forEach(x => { x.style.fontSize = ""; x.style.fontFamily = ""; if (!x.getAttribute("style")) x.replaceWith(...x.childNodes); });
+        }
+      }
+      else if (c === "foreColor") document.execCommand("foreColor", false, docCol.fg);
+      else if (c === "hilite") document.execCommand("hiliteColor", false, docCol.bg);
+      else if (c === "unmark") document.execCommand("hiliteColor", false, "transparent");
+      else if (c === "img") { $("#docImg").value = ""; $("#docImg").click(); return; }
+      else if (c === "table") { docTable(); return; }
+      else if (c === "link") { docLink(); return; }
+      else if (c === "hr") document.execCommand("insertHorizontalRule");
+      else document.execCommand(c);
+      docDirty = true; docStatus(); docToc(ed);
+    });
+    $("#docImg").onchange = e => insertImages(Array.from(e.target.files || []));
+  }
+}
+async function saveDoc(force) {
+  const ed = $("#docEd"); if (!ed) return;
+  $$(".tb-cur,.tb-sel", ed).forEach(x => x.classList.remove("tb-cur", "tb-sel"));
+  const html = cleanHTML(ed.innerHTML);
+  const obj = { v: 1, html: html, at: new Date().toISOString(), pc: srv.pc };
+  try {
+    const rev = await FS.put(DOC_FILE, obj, force ? null : DOCrev);
+    DOC = obj; DOCrev = rev; docEdit = false; docDirty = false; render();
+    toast("Zapisano instrukcję (" + Math.round(html.length / 1024) + " KB)", "ok"); plog("instrukcja", "Zapisano instrukcję Panasonic (" + Math.round(html.length / 1024) + " KB)");
+  } catch (e) {
+    if (e.conflict) { if (await confirmBox("Instrukcja zmieniona na innym komputerze", "Ktoś zapisał instrukcję w czasie Twojej edycji. Nadpisać ją Twoją wersją?", "Nadpisz", true)) return saveDoc(true); return; }
+    toast("Nie zapisano instrukcji: " + e.message, "err");
+  }
+}
+
+/* ---------- Uwagi_Product (jak arkusz Excela – wklejanie z Excela) ---------- */
+let uwQ = "";
+function renderUwagi() {
+  const n = Object.keys(SH.uwagi).length;
+  let h = '<section class="view"><div class="card"><h3><span class="num">' + n + '</span>Uwagi_Product</h3><div class="sub">Dane produktów jak w arkuszu Excela: PRODUCT, OBWÓD, PANEL, PCB, SITO, X, Y, Parts, Placements, TimePWB, UWAGI ZALECENIA, Historia zmian. Wspólne dla wszystkich komputerów. Przyciski <b>✎ Edytuj</b> i <b>🗑 Usuń</b> na końcu wiersza.</div>' +
+    '<div class="pa-tools"><input class="search" id="uwQ" placeholder="Szukaj produktu, obwodu, uwag…" value="' + esc(uwQ) + '" style="width:340px"><span class="sp"></span><button class="btn primary" id="uwAdd">+ Dodaj produkt</button></div>' +
+    '<div class="scrollbox" style="max-height:calc(100vh - 300px)"><table class="list pa-tbl"><thead><tr>' + UW_COLS.map(c => '<th' + (["pcb", "x", "y", "parts", "placements", "timePwb"].includes(c[0]) ? ' class="r"' : "") + '>' + esc(c[1]) + '</th>').join("") + '<th></th></tr></thead><tbody id="uwBody"></tbody></table></div></div></section>';
+  $("#main").innerHTML = h;
+  const q = $("#uwQ"); q.oninput = () => { uwQ = q.value; uwRows(); }; uwRows();
+  $("#uwAdd").onclick = () => editUwagi("");
+
+  $("#uwBody").onclick = async e => {
+    const ed = e.target.closest("[data-uwe]"), dl = e.target.closest("[data-uwd]");
+    if (ed) { const u = SH.uwagi[ed.dataset.uwe]; if (u) editUwagi(u.product); return; }
+    if (dl) {
+      const k = dl.dataset.uwd, u = SH.uwagi[k]; if (!u) return;
+      if (!await confirmBox("Usunąć produkt?", "<b>" + esc(prodShow(u.product)) + "</b> zostanie usunięty z Uwagi_Product (dla wszystkich komputerów).", "Usuń", true)) return;
+      try { await mutateShared(sh => { delete sh.uwagi[k]; }); } catch (er) { toast("Nie usunięto: " + er.message, "err"); return; }
+      toast("Usunięto " + prodShow(u.product), "ok"); plog("uwagi", "Usunięto Uwagi_Product: " + prodShow(u.product)); render();
+    }
+  };
+}
+function uwRows() {
+  const q = uwQ.trim().toLowerCase();
+  const list = Object.keys(SH.uwagi).map(k => SH.uwagi[k]).filter(u => !q || UW_COLS.some(c => String(u[c[0]] || "").toLowerCase().includes(q))).sort((a, b) => prodKey(a.product).localeCompare(prodKey(b.product), "pl", { numeric: true }));
+  $("#uwBody").innerHTML = list.map(u => '<tr data-k="' + esc(prodKey(u.product)) + '">' + UW_COLS.map(c => '<td' + (c[0] === "product" ? "" : ["uwagi", "hist", "obwod"].includes(c[0]) ? ' class="wrap help"' : ["pcb", "x", "y", "parts", "placements", "timePwb"].includes(c[0]) ? ' class="r"' : "") + '>' + (c[0] === "product" ? "<b>" + esc(prodShow(u.product)) + "</b>" : esc(u[c[0]])) + '</td>').join("") + '<td><div class="uw-acts"><button class="btn sm" data-uwe="' + esc(prodKey(u.product)) + '">✎ Edytuj</button><button class="btn sm danger" data-uwd="' + esc(prodKey(u.product)) + '">🗑 Usuń</button></div></td></tr>').join("") || '<tr><td colspan="13" class="empty">' + (q ? "Brak wyników" : "Brak produktów – kliknij „Wklej z Excela…” i wklej arkusz Uwagi_Product") + '</td></tr>';
+}
+// brakujące dane produktu na arkuszu: PCB (do ilości), SITO, OBWÓD, szerokość transportu (Y)
+const PF = [["sito", "SITO", "np. SPJ345"], ["obwod", "OBWÓD", "np. P991.1"], ["y", "Szerokość transportu (Y)", "np. 118.76"]];
+const prodMissing = p => { const u = uwOf(p); return !u || !(num(u.pcb) > 0) || PF.some(x => !String(u[x[0]] == null ? "" : u[x[0]]).trim()); };
+/* ---------- szukanie sita w grupie Sita (po PCB / OBWODZIE i stronie: PSMD…B = Bottom, PSMD…T = Top) ----------
+   pomija wiersze oznaczone kolorem (do chowania – żółty, schowane – czerwony, inne kolory) i bierze najnowsze pasujące sito */
+let SITA = null, sitaRev = null, sitaAt = 0;
+async function loadSita(force) {
+  if (!srv.on) return SITA;
+  if (!force && SITA && Date.now() - sitaAt < 4000) return SITA;
+  try {
+    const rv = await (await fetch("/api/revs", { cache: "no-store" })).json();
+    if (!force && SITA && rv.sita === sitaRev) { sitaAt = Date.now(); return SITA; }
+    const r = await fetch("/api/file?name=sita", { cache: "no-store" }); if (!r.ok) return SITA;
+    const t = (await r.text()).trim(); SITA = t && t !== "null" ? JSON.parse(t) : null; sitaRev = rv.sita; sitaAt = Date.now();
+  } catch (e) {}
+  return SITA;
+}
+function sitaMarked(r, st) {
+  const f = k => String(((st || [])[(r.s || [])[k]] || {}).fill || "").toUpperCase();
+  return [0, 1, 2, 3].some(k => { const v = f(k); return v && v !== "FFFFFF" && !(k === 0 && v === "E6E6E6"); });
+}
+// strona płytki z nazwy PSMD / OBWODU: B = Bottom, T = Top, "" = nie wiadomo
+function sitaSide(s) {
+  s = String(s || "").toUpperCase().replace(/\s+/g, "").replace(/V\d+$/, "");
+  if (/(BOT|BOTTOM)$/.test(s) || /_B$/.test(s) || /\dB$/.test(s)) return "B";
+  if (/TOP$/.test(s) || /_T$/.test(s) || /\dT$/.test(s)) return "T";
+  return "";
+}
+const sitaRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// warianty nazwy płytki: „P548v1_B” → P548.1, P548V1; „ET0146-4” → ET0146-4
+function sitaPcbs(pcb) {
+  let s = String(pcb || "").trim().toUpperCase().replace(/[–—]/g, "-").replace(/\s+/g, "");
+  const out = [], add = x => { if (x && x.length >= 2 && !out.includes(x)) out.push(x); };
+  const base = s.replace(/_(B|T|BOT|BOTTOM|TOP)$/, "");
+  [s, base].forEach(x => { add(x.replace(/^(.*\d)V(\d+)$/, "$1.$2")); add(x); });
+  return out;
+}
+function findSito(pcb, psmd) {
+  if (!SITA || !Array.isArray(SITA.rows) || !String(pcb || "").trim()) return null;
+  const side = sitaSide(psmd) || sitaSide(pcb), cands = sitaPcbs(pcb), st = SITA.styles || [];
+  const hits = [];
+  SITA.rows.forEach((r, i) => {
+    if (!r.a || !String(r.b || "").trim() || sitaMarked(r, st)) return;
+    const d = " " + String(r.b).toUpperCase().replace(/[–—]/g, "-").replace(/\s+/g, " ") + " ";
+    const ok = cands.some(c => new RegExp("(^|[^A-Z0-9])" + sitaRe(c) + "(?![A-Z0-9]|\\.\\d|-\\d)").test(d));
+    if (!ok) return;
+    const sB = /(^|[^A-Z])(BOT|BOTTOM)([^A-Z]|$)/.test(d), sT = /(^|[^A-Z])TOP([^A-Z]|$)/.test(d);
+    hits.push({ i: i, a: r.a, b: r.b, c: r.c || "", side: sB && !sT ? "B" : sT && !sB ? "T" : "" });
+  });
+  if (!hits.length) return null;
+  let pick;
+  if (side) pick = hits.filter(h => h.side === side); else pick = hits.filter(h => !h.side);
+  if (!pick.length && side) pick = hits.filter(h => !h.side);          // sito jednostronne (bez Top / Bottom w opisie)
+  if (!pick.length) return null;                                          // nie wiadomo, która strona – nie zgadujemy
+  const h = pick[pick.length - 1];                                        // najnowsze (najdalej na liście)
+  return { spj: String(h.a).trim(), opis: h.b, uwagi: h.c };
+}
+// pytanie po wpisaniu PCB / OBWODU: „Znaleziono sito SPJ… – opis – uwagi” → Dodaj sito / Pomiń
+const sitaAsked = new Set();
+function offerSito(h, psmd) {
+  return new Promise(res => {
+    const m = modal('<div class="mh"><h3>Znaleziono sito w grupie Sita</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb">' +
+      '<div class="help" style="margin-bottom:10px">Dla <b>' + esc(psmd) + '</b> pasuje sito z listy Sita (wiersz bez oznaczenia kolorem):</div>' +
+      '<div style="display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline;padding:14px 16px;border:1px solid var(--border2);border-radius:12px;background:var(--bg2)">' +
+      '<span class="help">Sito</span><b style="font-size:22px;letter-spacing:.3px">' + esc(h.spj) + '</b>' +
+      '<span class="help">Opis</span><b>' + esc(h.opis || "—") + '</b>' +
+      '<span class="help">Uwagi</span><span>' + esc(h.uwagi || "—") + '</span></div>' +
+      '<div class="help" style="margin-top:10px">Dodać to sito do programu?</div></div>' +
+      '<div class="mf"><span class="sp"></span><button class="btn" data-skip>Pomiń</button><button class="btn primary" data-ok>Dodaj sito</button></div>');
+    let done = false; m.onclose = () => { if (!done) res(false); };
+    m.el.querySelector("[data-ok]").onclick = () => { done = true; m.close(); res(true); };
+    m.el.querySelector("[data-skip]").onclick = () => { done = true; m.close(); res(false); };
+    setTimeout(() => m.el.querySelector("[data-ok]").focus(), 40);
+  });
+}
+
+// brakujące SITO: gdy jest OBWÓD, a w grupie Sita jest pasujące (nieoznaczone) sito – wpisuje się samo do Uwagi_Product
+const sitaTried = new Set();
+let sitaT = null;
+function paSitaSoon() { clearTimeout(sitaT); sitaT = setTimeout(() => paSitaAuto().catch(() => {}), 600); }
+async function paSitaAuto() {
+  if (TOOLS || !S.job || !srv.on) return;
+  const need = S.job.products.map(p => ({ p: p, u: uwOf(p) })).filter(x => x.u && !String(x.u.sito || "").trim() && String(x.u.obwod || "").trim() && !sitaTried.has(prodKey(x.p) + "|" + x.u.obwod));
+  if (!need.length) return;
+  await loadSita(); if (!SITA) return;
+  const found = [];
+  need.forEach(x => { sitaTried.add(prodKey(x.p) + "|" + x.u.obwod); const h = findSito(x.u.obwod, prodShow(x.p)); if (h) found.push({ k: prodKey(x.p), p: prodShow(x.p), spj: h.spj }); });
+  if (!found.length) return;
+  try { await mutateShared(sh => { found.forEach(f => { const u = sh.uwagi[f.k]; if (u && !String(u.sito || "").trim()) sh.uwagi[f.k] = Object.assign({}, u, { sito: f.spj, at: new Date().toISOString(), pc: srv.pc }); }); }); }
+  catch (e) { return; }
+  const t = found.map(f => f.p + " → " + f.spj).join(", ");
+  toast("SITO z grupy Sita wpisane automatycznie: " + t, "ok", { duration: 8000 }); plog("sita", "Uzupełniono SITO z grupy Sita: " + t); render();
+}
+// pełne okno produktu (wszystkie kolumny Uwagi_Product); przy „Uzupełnij” puste pola potrzebne na arkuszu (PCB, SITO, OBWÓD, Y) na czerwono
+const NEED_F = ["product", "obwod", "panel", "pcb", "sito", "y"];
+function editUwagi(product, focusF) {
+  const k = prodKey(product), u = SH.uwagi[k] ? Object.assign({}, SH.uwagi[k]) : { product: product ? prodShow(product) : "" };
+  const isNew = !SH.uwagi[k], fillMode = !!product && (focusF || prodMissing(product));
+  const md = modal('<div class="mh"><h3>' + (isNew ? (product ? "Uzupełnij – nowy produkt " + esc(prodShow(product)) : "Nowy produkt") : (fillMode ? "Uzupełnij – " : "Produkt ") + esc(prodShow(u.product))) + '</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb">' +
+    (fillMode ? '<div class="help" style="margin-bottom:10px">Widać wszystkie dane produktu z <b>Uwagi_Product</b>. Pola potrzebne na arkuszu, które są puste, są zaznaczone na czerwono. <b>Enter</b> – następne pole. Zapis dla wszystkich komputerów.</div>' : "") + '<div class="pa-grid2">' +
+    UW_COLS.map(c => '<label class="fld' + (["uwagi", "hist"].includes(c[0]) ? " full" : "") + '"><span>' + esc(c[1]) + '</span>' + (["uwagi", "hist"].includes(c[0]) ? '<textarea data-f="' + c[0] + '" rows="3">' + esc(u[c[0]] || "") + '</textarea>' : '<input data-f="' + c[0] + '" value="' + esc(c[0] === "product" ? prodShow(u.product) : u[c[0]] || "") + '" spellcheck="false" autocomplete="off">') + '</label>').join("") +
+    '</div></div><div class="mf">' + (isNew ? "" : '<button class="btn danger" data-del>Usuń</button><span class="sp"></span>') + '<button class="btn" data-x>Anuluj</button><button class="btn primary" data-ok>Zapisz</button></div>', true);
+  const needIt = (inp) => fillMode && NEED_F.includes(inp.dataset.f) && !inp.value.trim();
+  $$("[data-f]", md.el).forEach((inp, i, all) => {
+    const fl = inp.closest(".fld"); if (fl && needIt(inp)) fl.classList.add("need");
+    inp.addEventListener("input", () => { if (fl && fillMode && NEED_F.includes(inp.dataset.f)) fl.classList.toggle("need", !inp.value.trim()); });
+    if (inp.tagName === "INPUT") inp.addEventListener("keydown", e => { if (e.key !== "Enter") return; e.preventDefault(); const nx = all[i + 1]; if (nx) nx.focus(); else $("[data-ok]", md.el).click(); });
+  });
+  // SITO z grupy Sita po wpisaniu OBWODU (gdy pole SITO jest puste)
+  loadSita().then(() => {
+    const oi = $('[data-f="obwod"]', md.el), si = $('[data-f="sito"]', md.el), pi = $('[data-f="product"]', md.el); if (!oi || !si) return;
+    // po wpisaniu OBWODU (wyjście z pola / Enter) – okienko z propozycją sita (Dodaj / Pomiń)
+    const look = async () => { const ob = oi.value.trim(), pr = pi ? pi.value : product; if (!ob || si.value.trim() || sitaAsked.has(prodKey(pr) + "|" + ob)) return; const h = findSito(ob, pr); if (!h) return; sitaAsked.add(prodKey(pr) + "|" + ob); sitaTried.add(prodKey(pr) + "|" + ob); if (await offerSito(h, prodShow(pr))) { si.value = h.spj; si.title = "Z grupy Sita: " + h.opis; const fl = si.closest(".fld"); if (fl) fl.classList.remove("need"); } };
+    oi.addEventListener("change", look);
+    if (oi.value.trim() && !si.value.trim()) look();
+  });
+  setTimeout(() => {
+    const f = (focusF && $('[data-f="' + focusF + '"]', md.el)) || (fillMode && $$("[data-f]", md.el).find(needIt)) || $(isNew && !product ? '[data-f="product"]' : '[data-f="uwagi"]', md.el);
+    if (f) { f.focus(); if (f.select) f.select(); }
+  }, 40);
+  $("[data-ok]", md.el).onclick = async () => {
+    const o = {}; UW_COLS.forEach(c => { o[c[0]] = $('[data-f="' + c[0] + '"]', md.el).value.trim(); });
+    const nk = prodKey(o.product); if (!nk) { toast("Wpisz PRODUCT (np. PSMD1067v5)", "warn"); return; }
+    o.product = prodShow(o.product); o.at = new Date().toISOString(); o.pc = srv.pc;
+    try { await mutateShared(sh => { if (nk !== k) delete sh.uwagi[k]; sh.uwagi[nk] = o; }); } catch (e) { toast("Nie zapisano: " + e.message, "err"); return; }
+    md.close(); toast("Zapisano " + o.product, "ok"); plog("uwagi", (isNew ? "Dodano" : "Zmieniono") + " Uwagi_Product: " + o.product); render();
+  };
+  const del = $("[data-del]", md.el); if (del) del.onclick = async () => {
+    if (!await confirmBox("Usunąć produkt?", "<b>" + esc(prodShow(u.product)) + "</b> zostanie usunięty z Uwagi_Product.", "Usuń", true)) return;
+    try { await mutateShared(sh => { delete sh.uwagi[k]; }); } catch (e) { toast("Nie usunięto: " + e.message, "err"); return; }
+    md.close(); toast("Usunięto " + prodShow(u.product), "ok"); plog("uwagi", "Usunięto Uwagi_Product: " + prodShow(u.product)); render();
+  };
+}
+// wklejanie arkusza Uwagi_Product z Excela: kolumny A–L (PRODUCT … Historia zmian), z nagłówkiem albo bez
+function parseUwagiPaste(text) {
+  const rows = parseTSV(text);
+  let start = 0;
+  if (rows.length && /^product$/i.test(String(rows[0][0] || "").trim())) start = 1;
+  const out = [], bad = [];
+  for (let r = start; r < rows.length; r++) {
+    const a = rows[r], p = String(a[0] || "").trim();
+    if (!p) continue;
+    if (!prodKey(p)) { bad.push(r + 1); continue; }
+    const o = {}; UW_COLS.forEach((c, i) => { o[c[0]] = String(a[i] == null ? "" : a[i]).trim(); });
+    o.product = prodShow(o.product);
+    out.push(o);
+  }
+  return { items: out, bad: bad, header: start === 1 };
+}
+function pasteUwagi() {
+  const md = modal('<div class="mh"><h3>Wklej Uwagi_Product z Excela</h3><button class="x" data-x>' + ICON.close + '</button></div><div class="mb">' +
+    '<div class="help" style="margin-bottom:8px">W Excelu zaznacz w arkuszu <b>Uwagi_Product</b> kolumny <b>A–L</b> (PRODUCT, OBWÓD, PANEL, PCB, SITO, X, Y, Parts, Placements, TimePWB, UWAGI ZALECENIA, Historia zmian) – z nagłówkiem albo bez – <b>Ctrl+C</b>, potem tutaj <b>Ctrl+V</b>.</div>' +
+    '<textarea class="pa-paste" id="uwTxt" placeholder="Wklej tutaj (Ctrl+V)…"></textarea><div id="uwPrev" class="help" style="margin-top:8px"></div>' +
+    '<label class="chk" style="margin-top:8px"><input type="checkbox" id="uwRepl"><span class="t"><b>Zastąp całą tabelę</b><br><small>Wyłączone – wklejone produkty są dodawane albo aktualizowane (po PRODUCT), pozostałe zostają.</small></span></label></div>' +
+    '<div class="mf"><button class="btn" data-x>Anuluj</button><button class="btn primary" data-ok disabled>Zapisz</button></div>', true);
+  const ta = $("#uwTxt", md.el), ok = $("[data-ok]", md.el), pv = $("#uwPrev", md.el);
+  let res = null;
+  const chk = () => {
+    res = parseUwagiPaste(ta.value);
+    const upd = res.items.filter(o => SH.uwagi[prodKey(o.product)]).length;
+    pv.innerHTML = res.items.length ? "Rozpoznano <b>" + res.items.length + "</b> " + plural(res.items.length, "produkt", "produkty", "produktów") + (res.header ? " (z nagłówkiem)" : "") + " · nowe: <b>" + (res.items.length - upd) + "</b> · do aktualizacji: <b>" + upd + "</b>" + (res.bad.length ? " · pominięte wiersze: " + res.bad.join(", ") : "") : (ta.value.trim() ? '<span style="color:var(--red)">Nie rozpoznano produktów – pierwsza kolumna musi zawierać PRODUCT (np. „Product: PSMD1001”).</span>' : "");
+    ok.disabled = !res.items.length;
+  };
+  ta.oninput = chk; setTimeout(() => ta.focus(), 40);
+  ok.onclick = async () => {
+    const repl = $("#uwRepl", md.el).checked, items = res.items, now = new Date().toISOString();
+    if (repl && !await confirmBox("Zastąpić całą tabelę?", "Obecne " + Object.keys(SH.uwagi).length + " produktów zostanie zastąpione " + items.length + " wklejonymi.", "Zastąp", true)) return;
+    try { await mutateShared(sh => { if (repl) sh.uwagi = {}; items.forEach(o => { sh.uwagi[prodKey(o.product)] = Object.assign(o, { at: now, pc: srv.pc }); }); }); }
+    catch (e) { toast("Nie zapisano: " + e.message, "err"); return; }
+    md.close(); toast("Zapisano Uwagi_Product: " + items.length + " " + plural(items.length, "produkt", "produkty", "produktów"), "ok");
+    plog("uwagi", "Wklejono Uwagi_Product z Excela: " + items.length + " produktów" + (repl ? " (zastąpiono tabelę)" : ""));
+    render();
+  };
+}
+
+/* ---------- przeciąganie plików ---------- */
+document.addEventListener("dragover", e => { if (!TOOLS) e.preventDefault(); });
+document.addEventListener("drop", async e => {
+  if (TOOLS) return; e.preventDefault();
+  const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return;
+  const t = (await readFileText(f)).slice(0, 4000);
+  if (/Feeder Setup|^Recipe\s*:/im.test(t)) importCsvFile(f);
+  else if (/SYMBOL|ILOSC|ILOŚĆ/i.test(t)) { const dt = new DataTransfer(); dt.items.add(f); $("#fileStock").files = dt.files; $("#fileStock").dispatchEvent(new Event("change")); }
+  else toast("Nieznany plik – przeciągnij plik Feeder Setup (CSV) albo plik stanów", "warn");
+});
+// Ctrl+V w zakładce Uwagi_Product – od razu okno wklejania
+document.addEventListener("paste", e => {
+  if (S.tab !== "uwagi" || TOOLS || document.querySelector(".overlay") || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) return;
+  const t = e.clipboardData.getData("text"); if (!t) return;
+  e.preventDefault(); pasteUwagi(); setTimeout(() => { const ta = $("#uwTxt"); if (ta) { ta.value = t; ta.dispatchEvent(new Event("input")); } }, 60);
+});
+
+/* ---------- osadzenie w oknie programu (przełącznik części, motyw, Zamknij) ---------- */
+window.pbMode = m => { TOOLS = m === "tools"; document.body.classList.toggle("tools", TOOLS); render(); syncSw(); singleCheck(); };
+window.pbShown = async () => { await Promise.all([loadShared(), loadStock()]); render(); singleCheck(); };
+
+/* ---------- tryb „Zbrojenie Panasonic tylko na 1 komputerze” (jak w JUKI) ---------- */
+// ten komputer ma otwarte Zbrojenie Panasonic (zakładka widoczna, nie Narzędzia)
+const paVisible = () => { if (TOOLS) return false; try { return !EMBED || window.parent.curApp === "pzbrojenie"; } catch (e) { return true; } };
+let singleBlocked = false, kickSt = null, kickSeen = "";
+const KICK_MAX = 45000;
+async function singleCheck() {
+  if (!srv.on) return;
+  const on = !!(SH.cfg && SH.cfg.singlePc), vis = paVisible();
+  if (!vis) { hideSingle(); return; }
+  let others = [];
+  if (on) {
+    try { const j = await (await fetch("/api/presence?app=panasonic", { cache: "no-store" })).json(); others = (j.list || []).filter(x => x.pc !== j.me); } catch (e) { others = []; }
+  }
+  if (on && others.length) { singleBlocked = true; showSingle(others); return; }
+  singleBlocked = false; hideSingle();
+  fetch("/api/presence/beat?app=panasonic", { cache: "no-store" }).catch(() => {});
+}
+function hideSingle() { const o = $("#singleOv"); if (o && !kickSt) o.remove(); }
+function showSingle(others) {
+  let o = $("#singleOv");
+  if (!o) { o = document.createElement("div"); o.id = "singleOv"; o.className = "single-ov"; document.body.appendChild(o); }
+  const names = others.map(x => "<b>" + esc(x.pc) + "</b>" + (x.user ? " (" + esc(x.user) + ")" : "")).join(", ");
+  const kp = kickSt ? '<div class="kp">' + (kickSt.fail ? "Tamten komputer nie odpowiedział w ciągu 45 s – może jest wyłączony. Spróbuj ponownie albo poczekaj, aż zniknie z listy (do 1 min)." : kickSt.ack ? "✓ Zamknięto Zbrojenie Panasonic na tamtym komputerze – sprawdzam…" : "Wysłano polecenie zamknięcia… czekam na potwierdzenie (" + Math.round((Date.now() - kickSt.t0) / 1000) + " s)") + '</div>' : "";
+  o.innerHTML = '<div class="single-box"><div class="single-ic">🖥</div><h3>Zbrojenie Panasonic jest już otwarte na innym komputerze</h3><p>' + names + '</p><p>Włączony jest tryb <b>„Zbrojenie Panasonic tylko na 1 komputerze”</b> (Ustawienia). Zlecenia SMT i pozostałe części działają normalnie.</p>' + kp +
+    '<div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap"><button class="btn" id="sgRe">Sprawdź ponownie</button>' + (EMBED ? '<button class="btn primary" id="sgBack">Wróć do Zlecenia SMT Panasonic</button>' : "") +
+    '</div><button class="btn" data-kick style="margin-top:10px;background:#dc2626;border-color:#dc2626;color:#fff;font-weight:700"' + (kickSt && !kickSt.fail ? " disabled" : "") + '>Wymuś zamknięcie na tamtym komputerze</button></div>';
+  $("#sgRe", o).onclick = () => singleCheck();
+  const bk = $("#sgBack", o); if (bk) bk.onclick = () => { try { window.parent.appSwitch("pzlecenia"); } catch (e) {} };
+  $("[data-kick]", o).onclick = async () => {
+    if (!await confirmBox("Wymusić zamknięcie?", "Zbrojenie Panasonic na komputerze „" + esc(others[0].pc) + "” zostanie zamknięte (przełączy się na Zlecenia SMT Panasonic). Wpisane tam zlecenia i plik CSV zostają zapisane na tamtym komputerze.", "Wymuś zamknięcie", true)) return;
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    try { await mutateShared(sh => { sh.kick = { id: id, pcs: others.map(x => x.pc), by: srv.pc, at: new Date().toISOString() }; }); } catch (e) { toast("Nie wysłano polecenia: " + e.message, "err"); return; }
+    plog("system", "Wymuszono zamknięcie Zbrojenia Panasonic na: " + others.map(x => x.pc).join(", "));
+    kickSt = { id: id, t0: Date.now(), ack: false, fail: false };
+    const tick = setInterval(async () => {
+      try { const g = await FS.get("panasonic"); const a = g.obj && g.obj.kickAck; if (a && a.id === id) kickSt.ack = true; } catch (e) {}
+      if (kickSt.ack) { clearInterval(tick); setTimeout(() => { kickSt = null; singleCheck(); }, 2500); }
+      else if (Date.now() - kickSt.t0 > KICK_MAX) { kickSt.fail = true; clearInterval(tick); setTimeout(() => { kickSt = null; }, 8000); }
+      showSingle(others);
+    }, 2000);
+    showSingle(others);
+  };
+}
+// polecenie „Wymuś zamknięcie” z innego komputera – ten komputer opuszcza Zbrojenie Panasonic
+async function checkKick() {
+  const k = SH.kick; if (!k || !k.id || k.id === kickSeen || !Array.isArray(k.pcs) || !k.pcs.includes(srv.pc)) return;
+  kickSeen = k.id;
+  if (Date.now() - new Date(k.at).getTime() > 120000) return;
+  try { await doSaveLocal(); } catch (e) {}
+  fetch("/api/presence/beat?app=panasonic&leave=1", { cache: "no-store" }).catch(() => {});
+  if (paVisible() && EMBED) { try { window.parent.appSwitch("pzlecenia"); if (window.parent.toast) window.parent.toast("Zbrojenie Panasonic zostało zamknięte zdalnie z komputera " + (k.by || "?") + " – tam ktoś teraz pracuje w Zbrojeniu Panasonic", "warn", { duration: 30000 }); } catch (e) {} }
+  try { await mutateShared(sh => { sh.kickAck = { id: k.id, pc: srv.pc, at: new Date().toISOString() }; }); } catch (e) {}
+}
+function syncSw() { $$(".app-sw .as-b").forEach(b => b.classList.toggle("on", b.dataset.app === (TOOLS ? "pnarzedzia" : "pzbrojenie"))); }
+function initEmbed() {
+  const P = window.parent, pd = P.document;
+  try {
+    const st = document.createElement("style"); st.textContent = (P.APP_SW_CSS || "") + (P.APP_SW2_CSS || "") + (P.HDR_CSS || "") + ".embed .brand>svg,.embed .brand>h1{display:none!important}"; document.head.appendChild(st);
+    const br = $(".brand"); br.insertAdjacentHTML("afterbegin", P.appSwHTML(TOOLS ? "pnarzedzia" : "pzbrojenie").replace(/id="(lgHs|lgHp|zgS|zgP)"/g, 'id="$1e"').replace(/url\(#(lgHs|lgHp|zgS|zgP)\)/g, "url(#$1e)"));
+    br.querySelector(".app-sw").addEventListener("click", e => { const b = e.target.closest("[data-app]"); if (b && b.dataset.app !== (TOOLS ? "pnarzedzia" : "pzbrojenie")) P.appSwitch(b.dataset.app); });
+  } catch (e) {}
+  const sync = () => { const t = pd.documentElement.dataset.theme === "light" ? "light" : "dark"; document.documentElement.dataset.theme = t; $$("#themeSeg [data-th]").forEach(b => b.classList.toggle("on", b.dataset.th === t)); };
+  sync(); new MutationObserver(sync).observe(pd.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  $("#themeSeg").onclick = e => { const b = e.target.closest("[data-th]"); if (!b) return; if (pd.documentElement.dataset.theme !== b.dataset.th) { const tb = pd.getElementById("themeBtn"); if (tb) tb.click(); } };
+  $("#quitBtn").onclick = async () => { try { await doSaveLocal(); } catch (e) {} const q = pd.getElementById("quitBtn"); if (q) q.click(); };
+}
+
+/* ---------- start ---------- */
+async function loadCss() {
+  // wygląd jak Zbrojenie JUKI: wszystkie style ze strony zbrojenie.html (bez ustawień strony wydruku)
+  try {
+    const t = await (await fetch("/zbrojenie.html", { cache: "no-store" })).text();
+    const re = /<style( id="(\w+)")?>([\s\S]*?)<\/style>/g; let m; const parts = [];
+    while ((m = re.exec(t))) { if (m[2] === "pageCss") continue; parts.push(m[3]); }
+    const st = document.createElement("style"); st.id = "zbCss"; st.textContent = parts.join("\n");
+    document.head.insertBefore(st, $("#paCss"));
+  } catch (e) {}
+}
+(async function boot() {
+  $("#verBadge").textContent = "v" + APP_VERSION;
+  await loadCss();
+  try { const r = await fetch("/api/ping", { cache: "no-store" }); if (r.ok) { const j = await r.json(); if (j && j.ok) { srv.on = true; srv.pc = j.machine || ""; srv.user = j.winUser || ""; } } } catch (e) {}
+  if (EMBED) { document.documentElement.classList.add("embed"); initEmbed(); }
+  else { $$("#themeSeg [data-th]").forEach(b => b.classList.toggle("on", b.dataset.th === "dark")); $("#themeSeg").onclick = e => { const b = e.target.closest("[data-th]"); if (b) { document.documentElement.dataset.theme = b.dataset.th; $$("#themeSeg [data-th]").forEach(x => x.classList.toggle("on", x === b)); } }; $("#quitBtn").style.display = "none"; }
+  document.body.classList.toggle("tools", TOOLS);
+  await Promise.all([loadLocal(), loadShared(), loadStock()]);
+  await loadUsage();
+  render();
+  document.body.classList.remove("loading");
+  // dane wspólne zmieniane na innych komputerach (Uwagi_Product, stany) – odświeżenie co 5 s
+  if (srv.on) setInterval(() => { if (!kickSt) singleCheck(); }, 5000);
+  if (srv.on) setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      const rv = await (await fetch("/api/revs", { cache: "no-store" })).json();
+      let ch = false;
+      if (rv.panasonic && rv.panasonic !== shRev) { await loadShared(); ch = true; checkKick(); }
+      if (rv["panasonic-stany"] && rv["panasonic-stany"] !== stRev) { await loadStock(); ch = true; }
+      if (rv["pana-zuzycie"] && rv["pana-zuzycie"] !== useRev) { await loadUsage(); ch = true; }
+      if (ch && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) render();
+    } catch (e) {}
+  }, 5000);
+})();
+</script>
+</body>
+</html>

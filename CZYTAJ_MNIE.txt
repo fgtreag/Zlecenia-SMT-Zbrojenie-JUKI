@@ -1,13 +1,17 @@
-ZLECENIA SMT + ZBROJENIE JUKI v1.13.27
+ZLECENIA SMT (JUKI + PANASONIC) v1.15.10
 ===================================
 
 BUDOWANIE PLIKU .EXE (ok. 5 sekund)
 1. Rozpakuj pliki do folderu z aplikacją (nadpisz stare) – dane zostaną.
 2. Zamknij Zlecenia SMT i kliknij dwukrotnie  ZBUDUJ_EXE.bat
 3. Powstanie jeden program:  ZleceniaSMT.exe  (2 w 1)
-     U góry, w miejscu nazwy, przełączasz:  [Zlecenia SMT]  [Zbrojenie JUKI]
-     Zlecenia SMT  – ewidencja zleceń
-     Zbrojenie JUKI – listy zbrojenia maszyn (RX / 2070 / 2080); DRUKUJ wysyła zlecenie do Zlecenia SMT
+     U góry dwie grupy:
+       JUKI:      [Zlecenia SMT JUKI] [Zbrojenie JUKI] [Narzędzia]
+       PANASONIC: [Zlecenia SMT Panasonic] [Zbrojenie Panasonic] [Narzędzia]
+     Zlecenia SMT JUKI / Panasonic – ewidencja zleceń (osobne listy dla każdej linii)
+     Zbrojenie JUKI – listy zbrojenia maszyn (RX / 2070 / 2080); DRUKUJ wysyła zlecenie do Zlecenia SMT JUKI
+     Zbrojenie Panasonic – listy NPM-1 / NPM-2 z pliku Feeder Setup; DRUKUJ wysyła zlecenie do Zlecenia SMT Panasonic
+     (w folderze muszą być index.html, zbrojenie.html, panasonic.html i sita.html)
    (stary ZbrojenieSMT.exe i ZleceniaSMT-Admin.exe zostaną usunięte – wszystko jest w ZleceniaSMT.exe)
 
 WŁASNE OKNO (bez paska przeglądarki)
@@ -22,7 +26,13 @@ GDZIE SĄ DANE (obok pliku .exe)
   zlecenia-ustawienia.json   – liczba cyfr numeru, statusy, rodzaje usług, kopie, logi
   zlecenia-logi.jsonl        – logi
   skrzynka\                  – zlecenia wysłane przez makro Excela
-  kopie\                     – kopie zapasowe (o wybranej godzinie, 10 najnowszych)
+  kopie\                     – kopie zapasowe (o wybranej godzinie, 10 najnowszych .zip)
+                               + podfoldery JUKI\Zlecenia, JUKI\Powiazania, JUKI\Uwagi,
+                                 PANASONIC\Zlecenia, PANASONIC\Uwagi_Product (osobne pliki .json)
+  zlecenia-panasonic-dane.json – zlecenia i joby linii PANASONIC
+  panasonic-dane.json        – Uwagi_Product i historia wysłanych zleceń (Zbrojenie Panasonic)
+  panasonic-stany.json       – stany magazynowe dla Panasonic
+  skrzynka-panasonic\        – zlecenia ze Zbrojenia Panasonic
   zlecenia-notatki.json      – notatki
   notatki-zdjecia\, notatki-zalaczniki\ – zdjęcia i załączniki z notatek (załącznik do 5 GB, zdjęcie w treści do 2 GB; pliki > 1 GB nie trafiają do kopii)
   historia-zapisow\          – 60 ostatnich wersji pliku zleceń (przywracanie w Ustawieniach)
